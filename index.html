@@ -493,7 +493,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <svg width="26" height="26" viewBox="0 0 24 24" fill="#78b159" aria-hidden="true"><path d="M19.5 4.5c-5.5 0-10.5 2.2-13 6.8-1.4 2.6-1.5 5.6-.5 8.2l1.8-1.8c1.9-1.9 4.5-3 7.2-3 2.5 0 4.5-2 4.5-4.5V4.5Z"/></svg>
               A Cleaner, Healthier New York
             </h1>
-            <p>Together, we can keep our city rodent-free! Click any chart to cross-filter like Power BI.</p>
+            <p>Historical evidence and current public signals to support NYC rodent-control decisions. A person approves every deployment.</p>
           </div>
           <div class="hero-controls">
             <select id="globalMonthSelect" class="pill-select" aria-label="Filter by Month">
@@ -559,7 +559,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <div class="kpi-value" id="kpiOpBoards">8</div>
               <div class="kpi-label">Operational Boards</div>
               <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiOpBoardsNote">✓ 24 crews ready</span>
+                <span class="kpi-delta" id="kpiOpBoardsNote">✓ 3 crews shared city-wide</span>
                 <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
               </div>
             </div>
@@ -587,7 +587,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <span>Click point to filter</span>
             </div>
             <div class="chart-wrap short"><canvas id="monthlyChart"></canvas></div>
-            <div class="legend-note">Monthly totals aggregated across 2020–2026. Peak in Jul & Aug.</div>
+            <div class="legend-note">Average complaints per complete year by month; December uses six complete years.</div>
           </article>
 
           <article class="panel" id="panel-types">
@@ -629,7 +629,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <div>
             <div class="eyebrow">Historical evidence</div>
             <h1>Complaint Analytics</h1>
-            <p>Click any category card, month bar, or weekday bar to cross-filter the statistics below.</p>
+            <p>Explore historical descriptor, month, borough and weekday totals. Combined multi-filter intersections are not available in the saved aggregate snapshot.</p>
           </div>
           <button type="button" class="leaf-reset-btn" onclick="resetAllFilters()">Reset Data ↺</button>
         </div>
@@ -722,7 +722,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         <div class="kpis">
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCount">8</div><div class="kpi-label">Boards in view</div></div></article>
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiSites">53</div><div class="kpi-label">Sensitive sites</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">24</div><div class="kpi-label">Crews available</div></div></article>
+          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">3</div><div class="kpi-label">Crews available</div></div></article>
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiAge">40 days</div><div class="kpi-label" id="bKpiAgeNote">Staten Island 01</div></div></article>
         </div>
         <article class="panel">
@@ -775,12 +775,12 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           </article>
         </div>
         <article class="panel" style="margin-top:14px">
-          <div class="panel-head"><h2>Recommended deployment</h2><span>Live inputs not connected yet</span></div>
-          <div class="alert"><div>i</div><div><b>Dispatch recommendation is intentionally withheld.</b>The policy is documented, but the latest 7-day NYC 311 counts and tomorrow’s Open-Meteo forecast are not yet connected. Historical thresholds alone cannot identify today’s top three boards.</div></div>
+          <div class="panel-head"><h2>Recommended deployment</h2><span>Live sources refresh on page load</span></div>
+          <div class="alert"><div>i</div><div><b>Dispatch recommendation is intentionally withheld.</b>Live NYC 311 counts, the Open-Meteo forecast and the published Sheet are checked on page load. If a required input is unavailable, the allocation is withheld.</div></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Board</th><th>Priority score</th><th>Recommended crews</th><th>Reason</th><th>Policy status</th></tr></thead>
-              <tbody><tr><td colspan="5" style="text-align:center;color:#78877b;padding:20px">Awaiting approved decision policy</td></tr></tbody>
+              <tbody><tr><td colspan="5" style="text-align:center;color:#78877b;padding:20px">Waiting for live sources and operational Sheet</td></tr></tbody>
             </table>
           </div>
         </article>
@@ -899,7 +899,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Cold weather</span><b>Forecast maximum &lt; 10°C: lower one level</b></div>
             <div class="metric-line"><span>Notes</span><b>RAISE / LOWER adjusts one level</b></div>
             <div class="metric-line"><span>Capacity</span><b>3 crews shared city-wide</b></div>
-            <p class="legend-note">Within each level: rank by 7-day total ÷ P90, then 28-day total, sensitive sites, and board name. Live counts and forecast must be refreshed before dispatch.</p>
+            <p class="legend-note">Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. The 28-day count is context only.</p>
           </article>
           <article class="panel">
             <div class="panel-head"><h2>AI assistant boundaries</h2><span>Governance</span></div>
@@ -1529,11 +1529,11 @@ const RAW_DATA = {
   types: ["Rat sighting","Condition attracting rodents","Signs of rodents","Mouse sighting","Rodent bite"],
   typeValues: [155577, 46094, 26984, 17481, 56],
   weekdays: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
-  weekdayAvg: [114.2, 113.0, 109.4, 105.9, 96.7, 69.6, 73.5],
+  weekdayAvg: [114.2, 113.0, 109.2, 105.8, 96.6, 69.6, 73.5],
   boroughs: ["BROOKLYN","MANHATTAN","BRONX","QUEENS","STATEN ISLAND"],
   boroughShares: {
-    "MANHATTAN": 0.368,
-    "BROOKLYN": 0.262,
+    "MANHATTAN": 0.262,
+    "BROOKLYN": 0.368,
     "QUEENS": 0.173,
     "BRONX": 0.162,
     "STATEN ISLAND": 0.035
