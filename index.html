@@ -71,7 +71,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
 #pipGuide .guide-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
 #pipGuide button{border:1px solid #cbd9ce;border-radius:20px;padding:7px 11px;background:#fff;color:#315d4a;font-size:12px;font-weight:700;pointer-events:auto}
 #pipGuide button.primary{background:#28564a;color:#fff;border-color:#28564a}
-#pipGuide .guide-avatar{width:230px;height:285px;flex:0 0 230px;background:transparent;pointer-events:none;filter:drop-shadow(0 12px 12px rgba(35,42,30,.2))}
+#pipGuide .guide-avatar{width:260px;height:320px;flex:0 0 260px;background:transparent;pointer-events:none;filter:drop-shadow(0 12px 12px rgba(35,42,30,.2))}
 #pipGuide .guide-avatar canvas{width:100%;height:100%;display:block}
 #tourSpotlight{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
 #tourSpotlight.active{display:block}
@@ -90,7 +90,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
  #pipGuide{left:6px;bottom:70px;gap:4px;max-width:calc(100vw - 12px)}
  #pipGuide .guide-copy{max-width:min(250px,calc(100vw - 112px));padding:11px 12px;margin-bottom:60px}
  #pipGuide strong{font-size:13px}#pipGuide p{font-size:12px}
- #pipGuide .guide-avatar{width:145px;height:190px;flex-basis:145px}
+ #pipGuide .guide-avatar{width:160px;height:210px;flex-basis:160px}
  #pipToggle{left:12px;right:auto;bottom:73px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -507,7 +507,7 @@ document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefau
  let step=-1;
  function say(t,txt,actions){title.textContent=t;copy.textContent=txt;const box=guide.querySelector(".guide-actions");box.innerHTML="";(actions||[]).forEach(a=>{const b=document.createElement("button");b.textContent=a.label;b.className=a.primary?"primary":"";b.addEventListener("click",a.run);box.appendChild(b)});}
  function finish(){step=-1;window.pipIsTouring=false;guide.style.transform="translateX(0)";spotlight.classList.remove("active");say("Need a hand?","I’m here if you want help finding a chart, understanding a board or navigating the workspace.",[{label:"Show me the tour",primary:true,run:next},{label:"Hide Pip",run:hide}]);}
- function next(){step++;window.pipIsTouring=true;guide.style.transform=step%2?"translateX(0)":"translateX(0)";if(step>=steps.length){finish();return}const v=steps[step];showPage(v.page);spotlight.classList.add("active");label.textContent=v.label;say(v.title,v.text,[{label:step===steps.length-1?"Finish tour":"Next",primary:true,run:next},{label:"Exit tour",run:finish}]);}
+ function next(){step++;window.pipIsTouring=true;guide.style.transform=window.innerWidth<720?(step%2?"translateX(0)":"translateX(8vw)"):(step%2?"translateX(0)":"translateX(min(38vw, 520px))");if(step>=steps.length){finish();return}const v=steps[step];showPage(v.page);spotlight.classList.add("active");label.textContent=v.label;say(v.title,v.text,[{label:step===steps.length-1?"Finish tour":"Next",primary:true,run:next},{label:"Exit tour",run:finish}]);}
  function hide(){window.pipIsTouring=false;guide.style.display="none";toggle.style.display="block";spotlight.classList.remove("active");}
  function show(){window.pipIsTouring=false;guide.style.transform="translateX(0)";guide.style.display="flex";toggle.style.display="none";say("Hi, I’m Pip!","Welcome to Rodent Watch. Would you like a quick tour of the dashboard?",[{label:"Take the tour",primary:true,run:next},{label:"Maybe later",run:finish}]);}
  start.addEventListener("click",next);later.addEventListener("click",finish);toggle.addEventListener("click",show);
