@@ -40,7 +40,7 @@ body{
 button,input,select{font:inherit}
 button{cursor:pointer}
 
-/* Fullscreen Pixar-Style Illustrated NYC Street Backdrop */
+/* Fullscreen illustrated NYC street backdrop */
 #bg{
   position:fixed;
   inset:0;
@@ -441,7 +441,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 </style>
 </head>
 <body>
-<!-- Pixar Ratatouille-Inspired NYC Café Street Backdrop -->
+<!-- Illustrated NYC street backdrop -->
 <div id="bg" aria-hidden="true"></div>
 
 <!-- Guided Tour Banner -->
@@ -465,9 +465,9 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
   <aside class="sidebar">
     <div class="brand">
       <svg class="brand-ears" viewBox="0 0 64 42" fill="currentColor" aria-hidden="true">
-        <circle cx="19" cy="15" r="11"/>
-        <circle cx="45" cy="15" r="11"/>
-        <path d="M18 38 C18 24 46 24 46 38 Z"/>
+        <circle cx="27" cy="19" r="12" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M36 28 L50 40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        <path d="M21 21c0-6 4-9 11-9 0 6-4 10-11 9z"/>
       </svg>
       <b>Rodent<br>Watch</b>
     </div>
@@ -794,7 +794,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="panel-head"><h2>Decision inputs</h2><span>Current operational fields</span></div>
             <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">53 across 8 boards</b></div>
             <div class="metric-line"><span>Inspection history*</span><b id="respBoards">8 illustrative values</b></div>
-            <div class="metric-line"><span>Crew demand</span><b>Up to 3 selected boards</b></div>
+            <div class="metric-line"><span>Crew demand</span><b>Set by crews_needed in the Sheet</b></div>
             <div class="metric-line"><span>Crew availability</span><b id="respCrews">3 shared city-wide</b></div>
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
           </article>
@@ -854,7 +854,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <h1>Ask Pip</h1>
             <p>Your friendly neighbourhood guide to help interpret the charts and active filters.</p>
           </div>
-          <span class="pill gray">Interactive guide · Rule-based preview</span>
+          <span class="pill gray">AI explains · code decides</span>
         </div>
         <div class="assistant">
           <aside class="pip-card">
@@ -941,7 +941,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         </div>
       </section>
 
-      <div class="footer">RODENT WATCH · Professional Operations Intelligence<br>AI can make mistakes; a person makes the final decision. · Not for live dispatch</div>
+      <div class="footer">RODENT WATCH · Professional Operations Intelligence<br>AI can make mistakes; a person makes the final decision. · Not for live dispatch<br>Sheet values (sensitive sites, inspection age, crews, notes) are assumptions (fictional). · Weather data by Open-Meteo.com</div>
     </div>
   </main>
 
@@ -956,7 +956,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 
 <script>
 /* ============================================================================
-1. PIXAR RATATOUILLE-INSPIRED ILLUSTRATED NYC CAFÉ STREET + EXPRESSIVE PIP
+1. ILLUSTRATED NYC STREET BACKDROP + PIP MASCOT
    ============================================================================ */
 (function(){
   window.pipIsTouring = false;
@@ -1257,7 +1257,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
     });
   }
 
-  /* Expressive Pixar-style Pip Mascot Renderer */
+  /* Pip mascot renderer */
   function createIllustratedPip(containerId, baseScale){
     const host = document.getElementById(containerId);
     if(!host) return null;
@@ -1526,6 +1526,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
   let last = performance.now(), t = 0, running = true;
   function frame(now){
     if(!running) return;
+    if(document.hidden){ last = now; requestAnimationFrame(frame); return; }
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     t += dt;
@@ -1830,7 +1831,7 @@ function applyCrossFilters(){
   const weekdayFactor = filterState.weekday
     ? RAW_DATA.weekdayAvg[RAW_DATA.weekdays.indexOf(filterState.weekday)] / RAW_DATA.weekdayAvg.reduce((a,b)=>a+b,0)
     : 1;
-  const boardFactor = filterState.board ? 0.38 : 1;
+  const boardFactor = 1; /* legacy preview only: runtime replaces this function; no estimate is made for a single board */
 
   const totalFactor = monthFactor * typeFactor * boroughFactor * weekdayFactor * boardFactor;
   const filteredTotal = Math.max(1, Math.round(RAW_DATA.totalRecords * totalFactor));
