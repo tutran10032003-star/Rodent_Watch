@@ -1791,5 +1791,396 @@
     "December pooled count includes 89 records from the partial 2026 period; count_complete_years and avg_per_year use six complete Decembers.",
     "Daily series contains 2,527 days; weather analysis uses 2,524 days.",
     "Weather correlation is descriptive, not causal: overall r=0.55 versus within-month average r=0.22."
-  ]
+  ],
+  "board_descriptor": {
+    "BRONX 01": {
+      "Rat Sighting": 1795,
+      "Condition Attracting Rodents": 609,
+      "Signs of Rodents": 420,
+      "Mouse Sighting": 243,
+      "Rodent Bite - PCS Only": 3
+    },
+    "BRONX 02": {
+      "Rat Sighting": 1497,
+      "Condition Attracting Rodents": 373,
+      "Mouse Sighting": 237,
+      "Signs of Rodents": 178,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BRONX 03": {
+      "Rat Sighting": 1774,
+      "Condition Attracting Rodents": 437,
+      "Mouse Sighting": 385,
+      "Signs of Rodents": 224,
+      "Rodent Bite - PCS Only": 3
+    },
+    "BRONX 04": {
+      "Rat Sighting": 3490,
+      "Condition Attracting Rodents": 743,
+      "Mouse Sighting": 439,
+      "Signs of Rodents": 385,
+      "Rodent Bite - PCS Only": 2
+    },
+    "BRONX 05": {
+      "Rat Sighting": 2099,
+      "Condition Attracting Rodents": 721,
+      "Mouse Sighting": 420,
+      "Signs of Rodents": 355
+    },
+    "BRONX 06": {
+      "Rat Sighting": 1720,
+      "Condition Attracting Rodents": 465,
+      "Mouse Sighting": 323,
+      "Signs of Rodents": 274
+    },
+    "BRONX 07": {
+      "Rat Sighting": 3454,
+      "Condition Attracting Rodents": 878,
+      "Mouse Sighting": 480,
+      "Signs of Rodents": 398,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BRONX 08": {
+      "Rat Sighting": 1902,
+      "Condition Attracting Rodents": 416,
+      "Signs of Rodents": 262,
+      "Mouse Sighting": 208
+    },
+    "BRONX 09": {
+      "Rat Sighting": 2522,
+      "Condition Attracting Rodents": 758,
+      "Signs of Rodents": 343,
+      "Mouse Sighting": 293,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BRONX 10": {
+      "Rat Sighting": 593,
+      "Condition Attracting Rodents": 460,
+      "Mouse Sighting": 194,
+      "Signs of Rodents": 191
+    },
+    "BRONX 11": {
+      "Rat Sighting": 1950,
+      "Condition Attracting Rodents": 759,
+      "Mouse Sighting": 283,
+      "Signs of Rodents": 239,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BRONX 12": {
+      "Rat Sighting": 1978,
+      "Condition Attracting Rodents": 934,
+      "Mouse Sighting": 387,
+      "Signs of Rodents": 335,
+      "Rodent Bite - PCS Only": 4
+    },
+    "BROOKLYN 01": {
+      "Rat Sighting": 5914,
+      "Condition Attracting Rodents": 1312,
+      "Signs of Rodents": 851,
+      "Mouse Sighting": 293,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 02": {
+      "Rat Sighting": 3970,
+      "Condition Attracting Rodents": 849,
+      "Signs of Rodents": 652,
+      "Mouse Sighting": 226,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 03": {
+      "Rat Sighting": 8002,
+      "Condition Attracting Rodents": 2489,
+      "Signs of Rodents": 1036,
+      "Mouse Sighting": 349,
+      "Rodent Bite - PCS Only": 2
+    },
+    "BROOKLYN 04": {
+      "Rat Sighting": 4928,
+      "Condition Attracting Rodents": 1263,
+      "Signs of Rodents": 773,
+      "Mouse Sighting": 249,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 05": {
+      "Rat Sighting": 2484,
+      "Condition Attracting Rodents": 964,
+      "Signs of Rodents": 392,
+      "Mouse Sighting": 373,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 06": {
+      "Rat Sighting": 3946,
+      "Condition Attracting Rodents": 820,
+      "Signs of Rodents": 556,
+      "Mouse Sighting": 147
+    },
+    "BROOKLYN 07": {
+      "Rat Sighting": 3188,
+      "Condition Attracting Rodents": 769,
+      "Signs of Rodents": 377,
+      "Mouse Sighting": 237
+    },
+    "BROOKLYN 08": {
+      "Rat Sighting": 5220,
+      "Condition Attracting Rodents": 1184,
+      "Signs of Rodents": 844,
+      "Mouse Sighting": 377,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 09": {
+      "Rat Sighting": 3224,
+      "Condition Attracting Rodents": 744,
+      "Signs of Rodents": 592,
+      "Mouse Sighting": 493,
+      "Rodent Bite - PCS Only": 3
+    },
+    "BROOKLYN 10": {
+      "Rat Sighting": 2490,
+      "Condition Attracting Rodents": 652,
+      "Signs of Rodents": 287,
+      "Mouse Sighting": 216,
+      "Rodent Bite - PCS Only": 1
+    },
+    "BROOKLYN 11": {
+      "Rat Sighting": 1494,
+      "Condition Attracting Rodents": 624,
+      "Signs of Rodents": 334,
+      "Mouse Sighting": 211
+    },
+    "BROOKLYN 12": {
+      "Rat Sighting": 1962,
+      "Condition Attracting Rodents": 581,
+      "Signs of Rodents": 279,
+      "Mouse Sighting": 235
+    },
+    "BROOKLYN 13": {
+      "Rat Sighting": 1341,
+      "Condition Attracting Rodents": 439,
+      "Signs of Rodents": 191,
+      "Mouse Sighting": 185
+    },
+    "BROOKLYN 14": {
+      "Rat Sighting": 4280,
+      "Condition Attracting Rodents": 1035,
+      "Signs of Rodents": 533,
+      "Mouse Sighting": 529,
+      "Rodent Bite - PCS Only": 3
+    },
+    "BROOKLYN 15": {
+      "Rat Sighting": 1418,
+      "Condition Attracting Rodents": 750,
+      "Mouse Sighting": 267,
+      "Signs of Rodents": 230
+    },
+    "BROOKLYN 16": {
+      "Rat Sighting": 1790,
+      "Condition Attracting Rodents": 551,
+      "Mouse Sighting": 217,
+      "Signs of Rodents": 195,
+      "Rodent Bite - PCS Only": 2
+    },
+    "BROOKLYN 17": {
+      "Rat Sighting": 2263,
+      "Condition Attracting Rodents": 898,
+      "Signs of Rodents": 431,
+      "Mouse Sighting": 254,
+      "Rodent Bite - PCS Only": 3
+    },
+    "BROOKLYN 18": {
+      "Rat Sighting": 1296,
+      "Condition Attracting Rodents": 918,
+      "Signs of Rodents": 222,
+      "Mouse Sighting": 219,
+      "Rodent Bite - PCS Only": 2
+    },
+    "MANHATTAN 01": {
+      "Rat Sighting": 881,
+      "Condition Attracting Rodents": 148,
+      "Signs of Rodents": 106,
+      "Mouse Sighting": 55
+    },
+    "MANHATTAN 02": {
+      "Rat Sighting": 2159,
+      "Condition Attracting Rodents": 524,
+      "Signs of Rodents": 310,
+      "Mouse Sighting": 236
+    },
+    "MANHATTAN 03": {
+      "Rat Sighting": 3370,
+      "Condition Attracting Rodents": 796,
+      "Signs of Rodents": 433,
+      "Mouse Sighting": 342,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 04": {
+      "Rat Sighting": 2279,
+      "Condition Attracting Rodents": 464,
+      "Signs of Rodents": 373,
+      "Mouse Sighting": 345
+    },
+    "MANHATTAN 05": {
+      "Rat Sighting": 802,
+      "Condition Attracting Rodents": 181,
+      "Signs of Rodents": 132,
+      "Mouse Sighting": 127
+    },
+    "MANHATTAN 06": {
+      "Rat Sighting": 1427,
+      "Condition Attracting Rodents": 322,
+      "Signs of Rodents": 266,
+      "Mouse Sighting": 168,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 07": {
+      "Rat Sighting": 7517,
+      "Condition Attracting Rodents": 1345,
+      "Signs of Rodents": 937,
+      "Mouse Sighting": 471,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 08": {
+      "Rat Sighting": 4761,
+      "Condition Attracting Rodents": 950,
+      "Signs of Rodents": 605,
+      "Mouse Sighting": 481,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 09": {
+      "Rat Sighting": 3087,
+      "Condition Attracting Rodents": 732,
+      "Signs of Rodents": 375,
+      "Mouse Sighting": 290,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 10": {
+      "Rat Sighting": 7190,
+      "Condition Attracting Rodents": 1461,
+      "Signs of Rodents": 906,
+      "Mouse Sighting": 533
+    },
+    "MANHATTAN 11": {
+      "Signs of Rodents": 5795,
+      "Rat Sighting": 2784,
+      "Condition Attracting Rodents": 655,
+      "Mouse Sighting": 371,
+      "Rodent Bite - PCS Only": 1
+    },
+    "MANHATTAN 12": {
+      "Rat Sighting": 4213,
+      "Condition Attracting Rodents": 906,
+      "Mouse Sighting": 832,
+      "Signs of Rodents": 524,
+      "Rodent Bite - PCS Only": 2
+    },
+    "QUEENS 01": {
+      "Rat Sighting": 4836,
+      "Condition Attracting Rodents": 1258,
+      "Signs of Rodents": 553,
+      "Mouse Sighting": 399
+    },
+    "QUEENS 02": {
+      "Rat Sighting": 2507,
+      "Condition Attracting Rodents": 626,
+      "Signs of Rodents": 296,
+      "Mouse Sighting": 203,
+      "Rodent Bite - PCS Only": 1
+    },
+    "QUEENS 03": {
+      "Rat Sighting": 1846,
+      "Condition Attracting Rodents": 665,
+      "Signs of Rodents": 209,
+      "Mouse Sighting": 183,
+      "Rodent Bite - PCS Only": 1
+    },
+    "QUEENS 04": {
+      "Rat Sighting": 1395,
+      "Condition Attracting Rodents": 474,
+      "Signs of Rodents": 202,
+      "Mouse Sighting": 164,
+      "Rodent Bite - PCS Only": 1
+    },
+    "QUEENS 05": {
+      "Rat Sighting": 4380,
+      "Condition Attracting Rodents": 1261,
+      "Signs of Rodents": 571,
+      "Mouse Sighting": 269,
+      "Rodent Bite - PCS Only": 2
+    },
+    "QUEENS 06": {
+      "Rat Sighting": 1552,
+      "Condition Attracting Rodents": 384,
+      "Signs of Rodents": 204,
+      "Mouse Sighting": 184
+    },
+    "QUEENS 07": {
+      "Rat Sighting": 1693,
+      "Condition Attracting Rodents": 860,
+      "Signs of Rodents": 261,
+      "Mouse Sighting": 232
+    },
+    "QUEENS 08": {
+      "Rat Sighting": 1462,
+      "Condition Attracting Rodents": 686,
+      "Signs of Rodents": 228,
+      "Mouse Sighting": 183,
+      "Rodent Bite - PCS Only": 2
+    },
+    "QUEENS 09": {
+      "Rat Sighting": 913,
+      "Condition Attracting Rodents": 525,
+      "Signs of Rodents": 192,
+      "Mouse Sighting": 189,
+      "Rodent Bite - PCS Only": 2
+    },
+    "QUEENS 10": {
+      "Rat Sighting": 1119,
+      "Condition Attracting Rodents": 744,
+      "Signs of Rodents": 212,
+      "Mouse Sighting": 203
+    },
+    "QUEENS 11": {
+      "Rat Sighting": 515,
+      "Condition Attracting Rodents": 334,
+      "Signs of Rodents": 110,
+      "Mouse Sighting": 87
+    },
+    "QUEENS 12": {
+      "Rat Sighting": 1747,
+      "Condition Attracting Rodents": 1339,
+      "Signs of Rodents": 333,
+      "Mouse Sighting": 324
+    },
+    "QUEENS 13": {
+      "Rat Sighting": 754,
+      "Condition Attracting Rodents": 740,
+      "Signs of Rodents": 173,
+      "Mouse Sighting": 155,
+      "Rodent Bite - PCS Only": 1
+    },
+    "QUEENS 14": {
+      "Rat Sighting": 702,
+      "Condition Attracting Rodents": 376,
+      "Signs of Rodents": 180,
+      "Mouse Sighting": 160
+    },
+    "STATEN ISLAND 01": {
+      "Rat Sighting": 2211,
+      "Condition Attracting Rodents": 1254,
+      "Mouse Sighting": 299,
+      "Signs of Rodents": 293,
+      "Rodent Bite - PCS Only": 1
+    },
+    "STATEN ISLAND 02": {
+      "Rat Sighting": 889,
+      "Condition Attracting Rodents": 712,
+      "Signs of Rodents": 210,
+      "Mouse Sighting": 193
+    },
+    "STATEN ISLAND 03": {
+      "Rat Sighting": 1445,
+      "Condition Attracting Rodents": 782,
+      "Signs of Rodents": 257,
+      "Mouse Sighting": 97
+    }
+  }
 }
