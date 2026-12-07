@@ -523,7 +523,7 @@ function renderDecision(){
       '<td>'+(r.site===null?"—":fmt(r.site))+' sites<div class="muted-note">'+(r.age===null?"inspection age —":fmt(r.age)+" days since inspection")+'</div></td>'+
       '<td>'+note+'</td><td>'+priority+'<div class="muted-note">'+esc(r.baseLevel===r.finalLevel?"No priority change":"Adjusted from "+r.baseLevel)+'</div></td><td>'+allocation+'</td></tr>';
   }).join("");
-  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew data error ("+esc(d.crewErrorReason||"invalid or conflicting crew capacity data")+"). Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+(r.site===null?"—":fmt(r.site))+' / '+(r.age===null?"—":fmt(r.age))+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
+  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew data error ('+esc(d.crewErrorReason||"invalid or conflicting crew capacity data")+'). Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+(r.site===null?"—":fmt(r.site))+' / '+(r.age===null?"—":fmt(r.age))+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
 }
 async function loadOperationalAndLive(){
   const status=$("decisionStatus");
