@@ -256,7 +256,7 @@ function renderEvidencePage(){
   if($("evidenceChecks")){
     const passed=Number(e.checks?.passed||0),total=Number(e.checks?.total||0);
     $("evidenceCheckStatus").textContent=passed+"/"+total+" passed";
-    $("evidenceChecks").innerHTML='<div class="evidence-good">'+passed+' of '+total+' validation checks passed in the supplied notebook output.</div>'+
+    $("evidenceChecks").innerHTML='<div class="evidence-good">'+passed+' of '+total+' validation checks recorded in this evidence snapshot.</div>'+
       '<div class="metric-line"><span>Daily complaint series</span><b>2,527 days</b></div>'+
       '<div class="metric-line"><span>Matched weather analysis</span><b>'+fmt(weather.days_used)+' days</b></div>'+
       '<div class="metric-line"><span>Board-month aggregation</span><b>'+fmt(e.meta.valid_board_rows)+' rows</b></div>'+
