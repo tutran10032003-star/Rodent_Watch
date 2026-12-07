@@ -49,13 +49,22 @@ These browser/network checks must be completed after opening the deployed page. 
 - [ ] Open the deployed site in a browser and check end-to-end rendering, charts, mobile layout, and Pip Worker replies.
 
 ### Evidence rebuild status
-- [ ] Rebuild `data/evidence.json` and `data/evidence_log.txt` from the original `rodent_311_full.csv` source file. The source CSV is not present in the repository, so the existing aggregate snapshot/log have not been independently regenerated in this update.
+- [x] Restored the missing BRONX 08 row in the saved aggregate snapshot using the complete 59-board evidence values supplied earlier: board total 2,788; board-month, board-year and descriptor subtotals restored.
+- [x] Reconciled saved snapshot totals: 59 Boards; board_total = board_month = board_year = board_descriptor = 244,744 valid-board rows; borough totals = 246,192 records after restoring the Unspecified count to 13.
+- [x] Updated `build_evidence.py` to trim/normalise blank borough values to `Unspecified`, include exact weekday counts on a fresh rebuild, and check board totals, board-year totals, descriptor totals, borough totals and weekday count fields.
+- [x] Updated `scripts/validate_data.py` to check the saved board and borough aggregate reconciliations.
+- [ ] Rebuild `data/evidence.json` and `data/evidence_log.txt` from the original `rodent_311_full.csv`. The source CSV is not present in the repository; the restored snapshot is reconciled to the previously supplied complete aggregate output but has not been freshly regenerated from raw CSV in this commit.
+- [ ] Verify the fresh rebuild output and replace the saved aggregate/log only after the CSV-based run succeeds.
 
 **Status:** Source changes and documentation are committed; runtime/API and source-data rebuild checks remain outstanding. Do not use this log as evidence of live operational readiness.
 
 
 ### CI follow-up
 - GitHub Actions run #26 (run ID `47925784187`) caught a syntax error introduced while changing the Pip weather-rule wording: an apostrophe terminated a single-quoted JavaScript string. The wording has been corrected to "Same-day forecast maximum..." in the latest commit. The correction passed in GitHub Actions run #28 (run ID `47925854511`); both validation steps completed successfully.
+
+## Separate eight-question evaluation record
+- The brief-aligned question list and precomputed expected answers are in [TEST_LOG_8_questions.md](TEST_LOG_8_questions.md).
+- Its rows remain NOT RUN until the user submits each question to the deployed Pip and records the actual answer/evidence.
 
 ## Required 8-question evaluation log
 
