@@ -1791,8 +1791,8 @@
     "credit": "Weather data by Open-Meteo.com (CC BY 4.0)"
   },
   "checks": {
-    "passed": 10,
-    "total": 10
+    "passed": 15,
+    "total": 15
   },
   "notes": [
     "2026 is partial through 2026-12-02; last complete day is 2026-12-01.",
