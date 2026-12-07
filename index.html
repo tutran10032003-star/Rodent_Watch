@@ -705,7 +705,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <div>
             <div class="eyebrow">Community board view</div>
             <h1>Board Monitoring</h1>
-            <p>Click any row in the register to cross-filter KPIs and charts for that Community Board.</p>
+            <p>Historical thresholds for the 8 selected boards. *Sensitive-site and inspection values are illustrative Sheet assumptions.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <select id="boroughFilter" class="pill-select">
@@ -737,10 +737,10 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
                 <tr>
                   <th>Community board</th>
                   <th>Borough</th>
-                  <th>Sensitive sites</th>
-                  <th>Days since inspection</th>
-                  <th>Crews needed</th>
-                  <th>Crews available</th>
+                  <th>Sensitive sites*</th>
+                  <th>Days since inspection*</th>
+                  <th>Baseline P75</th>
+                  <th>Baseline P90</th>
                   <th>Notes</th>
                 </tr>
               </thead>
@@ -767,16 +767,16 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           </article>
           <article class="panel">
             <div class="panel-head"><h2>Decision inputs</h2><span>Current operational fields</span></div>
-            <div class="metric-line"><span>Sensitive sites</span><b id="respSites">53 across 8 boards</b></div>
-            <div class="metric-line"><span>Inspection history</span><b id="respBoards">8 board-level values</b></div>
-            <div class="metric-line"><span>Crew demand</span><b>1 per board in sample</b></div>
+            <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">53 across 8 boards</b></div>
+            <div class="metric-line"><span>Inspection history*</span><b id="respBoards">8 illustrative values</b></div>
+            <div class="metric-line"><span>Crew demand</span><b>Up to 3 selected boards</b></div>
             <div class="metric-line"><span>Crew availability</span><b id="respCrews">3 shared city-wide</b></div>
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
           </article>
         </div>
         <article class="panel" style="margin-top:14px">
-          <div class="panel-head"><h2>Recommended deployment</h2><span>Will populate after policy is confirmed</span></div>
-          <div class="alert"><div>i</div><div><b>No priority ranking is generated in this prototype.</b>The project’s exact scoring, thresholds, tie-breakers and crew allocation rules must be connected before the system can recommend deployment.</div></div>
+          <div class="panel-head"><h2>Recommended deployment</h2><span>Live inputs not connected yet</span></div>
+          <div class="alert"><div>i</div><div><b>Dispatch recommendation is intentionally withheld.</b>The policy is documented, but the latest 7-day NYC 311 counts and tomorrow’s Open-Meteo forecast are not yet connected. Historical thresholds alone cannot identify today’s top three boards.</div></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Board</th><th>Priority score</th><th>Recommended crews</th><th>Reason</th><th>Policy status</th></tr></thead>
@@ -1901,16 +1901,16 @@ function applyCrossFilters(){
 
   document.getElementById("respSites").textContent = `${sumSites} across ${activeBoardRows.length} board(s)`;
   document.getElementById("respBoards").textContent = `${activeBoardRows.length} board-level value(s)`;
-  document.getElementById("respCrews").textContent = `${sumCrews} available (${activeBoardRows.length} needed)`;
+  document.getElementById("respCrews").textContent = `${RAW_DATA.crewsAvailableCitywide} shared city-wide`;
 
   document.getElementById("boardRows").innerHTML = visibleBoards.map(b => `
     <tr class="${filterState.board === b.board ? 'row-selected' : ''}" data-board="${b.board}">
       <td><b>${b.board}</b></td>
       <td>${b.borough}</td>
-      <td>${b.sites}</td>
-      <td>${b.days}</td>
-      <td>${b.needed}</td>
-      <td>${b.available}</td>
+      <td>${b.sites}*</td>
+      <td>${b.days}*</td>
+      <td>${b.p75}</td>
+      <td>${b.p90}</td>
       <td>${b.note ? '<span class="pill amber">Has note</span>' : '<span class="pill gray">—</span>'}</td>
     </tr>
   `).join("") || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#82908d">No matching boards</td></tr>';
