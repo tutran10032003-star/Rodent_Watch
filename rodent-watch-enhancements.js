@@ -1,0 +1,538 @@
+/* Rodent Watch data-backed dashboard layer
+   Historical evidence, live NYC 311 + Open-Meteo, transparent policy, and Pip tabs.
+*/
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n||0).toLocaleString("en-US");
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => { const n=Number(String(v==null?"":v).trim()); return String(v==null?"":v).trim()!=="" && Number.isFinite(n) ? n : null; };
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTahBf16BuedRZu68hoWHtL47N6PUjn49oSouvWqoatGfdoniS5sEiTK74SRhIhQjdEzn2bKd-QXgbq/pub?gid=76265041&single=true&output=csv";
+const NYC_311 = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
+const OPEN_METEO = "https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.006&daily=temperature_2m_max&forecast_days=2&timezone=America%2FNew_York";
+const LEVELS = ["Watch","Medium","High"];
+const STATE = {evidence:null, baseline:[], sheet:[], live7:null, live28:null, weather:null, decision:null, loadedAt:null, errors:[]};
+window.RW_STATE = STATE;
+
+function parseCSV(input){
+  const rows=[]; let row=[], cell="", quoted=false;
+  for(let i=0;i<input.length;i++){
+    const c=input[i];
+    if(quoted){
+      if(c==='"' && input[i+1]==='"'){cell+='"';i++;}
+      else if(c==='"') quoted=false;
+      else cell+=c;
+    }else if(c==='"') quoted=true;
+    else if(c===","){row.push(cell);cell="";}
+    else if(c==="\n" || c==="\r"){
+      if(c==="\r" && input[i+1]==="\n") i++;
+      row.push(cell);cell="";rows.push(row);row=[];
+    }else cell+=c;
+  }
+  if(cell!=="" || row.length){row.push(cell);rows.push(row);}
+  const headers=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+  return rows.filter(r=>r.some(x=>String(x).trim()!=="")).map(r=>{
+    const o={}; headers.forEach((h,i)=>o[h]=(r[i]||"").trim()); return o;
+  });
+}
+function normBoard(raw){
+  const s=String(raw||"").trim().toUpperCase();
+  let m=s.match(/^(\d{1,2})\s+(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)$/);
+  if(m) return m[2]+" "+m[1].padStart(2,"0");
+  m=s.match(/^(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)\s+(\d{1,2})$/);
+  return m ? m[1]+" "+m[2].padStart(2,"0") : s;
+}
+async function getText(url){
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP "+r.status+" while loading "+url.split("?")[0]);
+  return r.text();
+}
+async function getJSON(url){
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP "+r.status+" while loading "+url.split("?")[0]);
+  return r.json();
+}
+function localIso(d){return d.toISOString().slice(0,19);}
+async function complaintCounts(days){
+  const since=new Date(Date.now()-days*86400000);
+  const params=new URLSearchParams({
+    "$select":"community_board,count(*) as n",
+    "$where":"complaint_type='Rodent' AND created_date >= '"+localIso(since)+"'",
+    "$group":"community_board",
+    "$limit":"200"
+  });
+  const rows=await getJSON(NYC_311+"?"+params.toString());
+  const out={};
+  rows.forEach(r=>{
+    const board=normBoard(r.community_board);
+    if(board) out[board]=(out[board]||0)+Number(r.n||0);
+  });
+  return out;
+}
+function shiftLevel(level,delta){
+  return LEVELS[Math.max(0,Math.min(2,LEVELS.indexOf(level)+delta))];
+}
+function etNow(){
+  const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  const o={};parts.forEach(p=>o[p.type]=p.value);
+  return {weekday:o.weekday,hour:Number(o.hour),minute:Number(o.minute),time:o.hour+":"+o.minute};
+}
+function loadHistoricalIntoDashboard(evidence, baseline){
+  STATE.evidence=evidence;
+  STATE.baseline=baseline;
+  const byMonth=evidence.by_month||[];
+  const byDesc=evidence.by_descriptor||[];
+  const byWeek=evidence.by_weekday||[];
+  const byBorough=evidence.by_borough||[];
+  const boroShares={};
+  byBorough.forEach(r=>{if(r.borough!=="Unspecified")boroShares[r.borough]=Number(r.pct)/100;});
+  const baselineMap={};
+  baseline.forEach(r=>baselineMap[normBoard(r.board_clean)]={mean:num(r.mean),p75:num(r.p75),p90:num(r.p90),weeks:num(r.weeks)});
+  const totals=evidence.board_total||{};
+  const boards=Object.keys(evidence.board_month||{}).sort().map(board=>({
+    board:board,borough:(evidence.board_borough||{})[board]||board.split(" ").slice(0,-1).join(" "),
+    total:Number(totals[board]||0),
+    mean:baselineMap[board] ? baselineMap[board].mean : null,
+    p75:baselineMap[board] ? baselineMap[board].p75 : null,
+    p90:baselineMap[board] ? baselineMap[board].p90 : null,
+    weeks:baselineMap[board] ? baselineMap[board].weeks : null
+  }));
+  RAW_DATA.totalRecords=Number(evidence.meta.rows);
+  RAW_DATA.residentialBoards=boards.length;
+  RAW_DATA.months=MONTHS.slice();
+  RAW_DATA.monthValues=byMonth.map(r=>Number(r.avg_per_year||0));
+  RAW_DATA.monthPooled=byMonth.map(r=>Number(r.pooled_all_rows||0));
+  RAW_DATA.monthValues=MONTHS.map((m,i)=>RAW_DATA.monthValues[i]||0);
+  RAW_DATA.types=byDesc.map(r=>r.descriptor);
+  RAW_DATA.typeValues=byDesc.map(r=>Number(r.count||0));
+  RAW_DATA.weekdays=byWeek.map(r=>r.weekday.slice(0,3));
+  RAW_DATA.weekdayAvg=byWeek.map(r=>Number(r.avg_per_day||0));
+  RAW_DATA.boroughs=byBorough.filter(r=>r.borough!=="Unspecified").map(r=>r.borough);
+  RAW_DATA.boroughShares=boroShares;
+  RAW_DATA.boards=boards;
+  RAW_DATA.boardTotals=totals;
+  RAW_DATA.baselineWindow="01 Dec 2024 to 29 Nov 2026 (105 calendar weeks)";
+  RAW_DATA.evidence=evidence;
+  const note=$(".legend-note");
+  const monthlyNote=document.querySelector("#panel-monthly .legend-note");
+  if(monthlyNote) monthlyNote.textContent="Average complaints per complete year by month; December uses 6 complete years. Source: historical NYC 311.";
+  const seasonalNote=document.querySelector("#page-analytics .grid2 .panel .alert.green");
+  if(seasonalNote){
+    const peak=byMonth.slice().sort((a,b)=>Number(b.avg_per_year)-Number(a.avg_per_year))[0];
+    seasonalNote.innerHTML="<div>i</div><div><b>Seasonality is clearly visible</b>Average monthly complaints per complete year peak in "+MONTHS[Number(peak.month)-1]+" ("+fmt(peak.avg_per_year)+"). This is descriptive evidence, not proof of causation.</div>";
+  }
+  const header=document.querySelector("#page-boards .page-head p");
+  if(header) header.textContent="Historical baselines for all 59 Community Boards. Sensitive-site and inspection fields appear only for the 8 operational Sheet rows and are fictional assumptions.";
+  const boardHead=document.querySelector("#boardRows")?.closest("table")?.querySelector("thead");
+  if(boardHead) boardHead.innerHTML="<tr><th>Community board</th><th>Borough</th><th>Historical 311 total</th><th>Mean / week</th><th>Baseline P75</th><th>Baseline P90</th><th>Baseline weeks</th></tr>";
+  const oldTypeCards=$("categoryKpis");
+  if(oldTypeCards){
+    const labels=["Rat Sighting","Condition Attracting Rodents","Signs of Rodents","Mouse Sighting","Rodent Bite - PCS Only"];
+    const icons=["◉","⌂","⌖","◎","+"];
+    oldTypeCards.innerHTML=byDesc.map((r,i)=>
+      '<article class="kpi" data-type="'+esc(r.descriptor)+'"><div class="kpi-badge"><span style="font-size:25px">'+icons[i]+'</span></div><div class="kpi-body"><div class="kpi-value" id="catVal'+i+'">'+fmt(r.count)+'</div><div class="kpi-label">'+esc(r.descriptor)+'</div><div class="kpi-trend-row"><span class="kpi-delta">'+Number(r.pct).toFixed(1)+'% · Click to filter</span></div></div></article>'
+    ).join("");
+    oldTypeCards.querySelectorAll(".kpi[data-type]").forEach(card=>card.addEventListener("click",()=>toggleFilter("type",card.dataset.type)));
+  }
+  const typePanel=document.querySelector("#panel-types .legend-note");
+  if(typePanel) typePanel.textContent="Descriptor distribution from 246,192 historical rodent records.";
+  const overviewText=document.querySelector(".hero-copy p");
+  if(overviewText) overviewText.textContent="Historical evidence and current public signals to support NYC rodent-control decisions. A person approves every deployment.";
+  const kpiLabels=document.querySelectorAll("#overviewKpis .kpi-label");
+  if(kpiLabels[0]) kpiLabels[0].textContent="Historical 311 complaints";
+  if(kpiLabels[1]) kpiLabels[1].textContent="Community Boards";
+  if(kpiLabels[2]) kpiLabels[2].textContent="Operational Sheet boards";
+  if(kpiLabels[3]) kpiLabels[3].textContent="Complaint descriptors";
+  const methodPage=$("page-method");
+  if(methodPage){
+    const text=methodPage.querySelector(".grid3 .panel");
+    if(text){
+      const lines=text.querySelectorAll(".metric-line b");
+      if(lines[0])lines[0].textContent=fmt(evidence.meta.rows);
+      if(lines[1])lines[1].textContent=String(boards.length);
+      if(lines[2])lines[2].textContent=evidence.meta.date_min+" to "+evidence.meta.date_max;
+    }
+  }
+  if(monthlyNote) monthlyNote.textContent="Average complaints per complete year by month. December uses six complete years.";
+}
+function addNavigationAndEvidencePage(){
+  const side=$("sideNav"), mobile=$("mobileNav");
+  if(side && !side.querySelector('[data-page="evidence"]')){
+    const b=document.createElement("button");b.dataset.page="evidence";b.innerHTML='<span class="ico">▤</span>Evidence';side.appendChild(b);
+    b.addEventListener("click",()=>showPage("evidence"));
+  }
+  if(mobile && !mobile.querySelector('[data-page="evidence"]')){
+    const b=document.createElement("button");b.dataset.page="evidence";b.innerHTML="<span>▤</span>Evidence";mobile.appendChild(b);
+    b.addEventListener("click",()=>showPage("evidence"));
+  }
+  if(!$("page-evidence")){
+    const section=document.createElement("section");
+    section.className="page";section.id="page-evidence";
+    section.innerHTML=
+      '<div class="page-head"><div><div class="eyebrow">Verified historical snapshot</div><h1>Evidence</h1><p>What the 311 dataset and saved analysis actually show — with dates, checks and limitations.</p></div><span class="pill gray">Historical · not live</span></div>'+
+      '<div class="kpis" id="evidenceKpis"></div>'+
+      '<div class="grid2"><article class="panel"><div class="panel-head"><h2>Annual 311 records</h2><span>2020–2026 · 2026 partial</span></div><div class="chart-wrap"><canvas id="evidenceYearChart"></canvas></div></article>'+
+      '<article class="panel"><div class="panel-head"><h2>Complaint descriptors</h2><span>Historical distribution</span></div><div class="chart-wrap"><canvas id="evidenceDescriptorChart"></canvas></div></article></div>'+
+      '<div class="grid2" style="margin-top:14px"><article class="panel"><div class="panel-head"><h2>Weather relationship</h2><span>Historical observations</span></div><div id="evidenceWeather"></div></article>'+
+      '<article class="panel"><div class="panel-head"><h2>Validation checks</h2><span id="evidenceCheckStatus"></span></div><div id="evidenceChecks"></div></article></div>'+
+      '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Data provenance & limitations</h2><span>Read before using</span></div><div id="evidenceProvenance"></div></article>';
+    const content=document.querySelector(".content"), footer=content?.querySelector(".footer");
+    if(content) content.insertBefore(section,footer||null);
+  }
+  const style=document.createElement("style");
+  style.textContent=
+    ".pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
+  document.head.appendChild(style);
+  const pipPage=$("page-pip");
+  const sug=pipPage?.querySelector(".suggestions");
+  if(sug && !pipPage.querySelector(".pip-tabs")){
+    const tabs=document.createElement("div");tabs.className="pip-tabs";tabs.setAttribute("role","tablist");
+    const panel=document.createElement("div");panel.className="pip-tab-panel";
+    sug.replaceWith(tabs,panel);
+    const configs=[
+      {id:"overview",label:"City overview",intro:"A quick reading of the historical city picture.",qs:["Give me a quick city overview","Which months have the highest average complaints?"]},
+      {id:"board",label:"Board insights",intro:"Explore a board's historical baseline and live complaint count.",qs:["Explain the selected Community Board","Compare Brooklyn and Manhattan complaint patterns"]},
+      {id:"decision",label:"Decision rules",intro:"Understand how priority levels and the shared crews are decided.",qs:["Explain the five decision steps","Why might a High board not receive a crew?"]},
+      {id:"evidence",label:"Evidence & limits",intro:"Ask where a number comes from and what it can or cannot prove.",qs:["Summarise the evidence checks","Explain the weather correlation and its limitations"]}
+    ];
+    function selectTab(id){
+      const c=configs.find(x=>x.id===id)||configs[0];
+      tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+      panel.innerHTML="<p>"+esc(c.intro)+"</p><div class='suggestions'>"+c.qs.map(q=>'<button type="button" data-pipq="'+esc(q)+'">'+esc(q)+'</button>').join("")+"</div>";
+      panel.querySelectorAll("[data-pipq]").forEach(b=>b.addEventListener("click",()=>askPip(b.dataset.pipq)));
+    }
+    configs.forEach((c,i)=>{
+      const b=document.createElement("button");b.type="button";b.className="pip-tab"+(i===0?" active":"");b.dataset.tab=c.id;b.setAttribute("role","tab");b.textContent=c.label;
+      b.addEventListener("click",()=>selectTab(c.id));tabs.appendChild(b);
+    });
+    selectTab("overview");
+  }
+  if(!$("pipWelcomeNudge")){
+    const n=document.createElement("div");n.id="pipWelcomeNudge";n.className="pip-welcome";
+    n.innerHTML="<b>Hi, I’m Pip.</b> Want a quick briefing on today’s rodent-control picture?<button type='button' id='pipBriefBtn'>Give me a briefing</button>";
+    document.body.appendChild(n);
+    $("pipBriefBtn").addEventListener("click",()=>{
+      n.remove();showPage("pip");askPip("Give me a concise briefing using the latest available dashboard data. Clearly distinguish historical evidence from live data and do not invent missing values.");
+    });
+    const close=document.createElement("button");close.type="button";close.textContent="×";close.setAttribute("aria-label","Dismiss Pip greeting");
+    close.style.cssText="position:absolute;right:5px;top:3px;margin:0;padding:0 5px;background:transparent;color:#60705d;font-size:17px";
+    close.addEventListener("click",()=>n.remove());n.appendChild(close);
+  }
+}
+function renderEvidencePage(){
+  const e=STATE.evidence;if(!e)return;
+  const k=$("evidenceKpis");
+  if(k)k.innerHTML=
+    '<article class="kpi evidence-kpi"><b>'+fmt(e.meta.rows)+'</b><span>311 rodent records</span></article>'+
+    '<article class="kpi evidence-kpi"><b>'+fmt(e.meta.valid_board_rows)+'</b><span>Valid Community Board rows</span></article>'+
+    '<article class="kpi evidence-kpi"><b>'+fmt(e.meta.flagged_board_rows)+'</b><span>Flagged board rows</span></article>'+
+    '<article class="kpi evidence-kpi"><b>'+Object.keys(e.board_month||{}).length+'</b><span>Residential Community Boards</span></article>';
+  const weather=e.weather||{};
+  if($("evidenceWeather")){
+    $("evidenceWeather").innerHTML=
+      '<div class="metric-line"><span>Overall temperature correlation</span><b>r = '+weather.corr_overall_temp_max+'</b></div>'+
+      '<div class="metric-line"><span>Average within-month correlation</span><b>r = '+weather.corr_within_month_avg+'</b></div>'+
+      '<div class="metric-line"><span>Below 10°C</span><b>'+fmt(weather.below_10C?.days)+' days · '+weather.below_10C?.avg_complaints+' complaints/day</b></div>'+
+      '<div class="metric-line"><span>10°C and above</span><b>'+fmt(weather.at_or_above_10C?.days)+' days · '+weather.at_or_above_10C?.avg_complaints+' complaints/day</b></div>'+
+      '<div class="evidence-warn">The overall relationship weakens within the same month (r = '+weather.corr_within_month_avg+'). Temperature is contextual evidence, not proof of causation. The live decision rule uses tomorrow’s forecast maximum, not these historical correlations.</div>'+
+      '<p class="muted-note">'+esc(weather.credit||"Weather data by Open-Meteo.com (CC BY 4.0)")+'</p>';
+  }
+  if($("evidenceChecks")){
+    const passed=Number(e.checks?.passed||0),total=Number(e.checks?.total||0);
+    $("evidenceCheckStatus").textContent=passed+"/"+total+" passed";
+    $("evidenceChecks").innerHTML='<div class="evidence-good">'+passed+' of '+total+' validation checks passed in the supplied notebook output.</div>'+
+      '<div class="metric-line"><span>Daily complaint series</span><b>2,527 days</b></div>'+
+      '<div class="metric-line"><span>Matched weather analysis</span><b>'+fmt(weather.days_used)+' days</b></div>'+
+      '<div class="metric-line"><span>Board-month aggregation</span><b>'+fmt(e.meta.valid_board_rows)+' rows</b></div>'+
+      '<p class="muted-note">The daily series and weather-matched series differ because the weather analysis drops unmatched/lagged observations.</p>';
+  }
+  if($("evidenceProvenance")){
+    $("evidenceProvenance").innerHTML=
+      '<div class="metric-line"><span>Source</span><b>NYC Open Data · 311 Service Requests · erm2-nwe9</b></div>'+
+      '<div class="metric-line"><span>Complaint filter</span><b>complaint_type = Rodent</b></div>'+
+      '<div class="metric-line"><span>Coverage in saved snapshot</span><b>'+esc(e.meta.date_min)+' to '+esc(e.meta.date_max)+'</b></div>'+
+      '<div class="metric-line"><span>Last complete day</span><b>'+esc(e.meta.last_complete_day)+'</b></div>'+
+      '<div class="metric-line"><span>Threshold baseline</span><b>105 calendar weeks · 01 Dec 2024–29 Nov 2026</b></div>'+
+      '<div class="evidence-warn"><b>Snapshot provenance:</b> evidence.json and evidence_log.txt were reconstructed from the notebook output pasted into the project chat. They are aggregate summaries, not raw records and were not regenerated from the original CSV in this repository. The 105-week threshold CSV was copied from the supplied board_summary(1).xls file.</div>'+
+      '<div class="evidence-warn"><b>Coverage caution:</b> 2026 is partial through '+esc(e.meta.date_max)+'. December’s pooled total includes fewer complete years; compare average-per-complete-year values instead of pooled totals when interpreting seasonality.</div>'+
+      '<p class="muted-note">The 7-day NYC 311 feed and Open-Meteo forecast are fetched separately for the decision page. This page is historical evidence only.</p>';
+  }
+  if(window.Chart && !charts.evidenceYear && $("evidenceYearChart")){
+    charts.evidenceYear=new Chart($("evidenceYearChart"),{type:"bar",data:{labels:e.by_year.map(r=>String(r.year)+(r.partial?"*":"")),datasets:[{data:e.by_year.map(r=>r.count),backgroundColor:"#71945d",borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" records"}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+    charts.evidenceDescriptor=new Chart($("evidenceDescriptorChart"),{type:"doughnut",data:{labels:e.by_descriptor.map(r=>r.descriptor),datasets:[{data:e.by_descriptor.map(r=>r.count),backgroundColor:["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"],borderWidth:2,borderColor:"#f7f1e6"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
+  }
+}
+function renderBoardAndFieldTables(){
+  const search=($("boardSearch")?.value||"").toLowerCase();
+  const boards=RAW_DATA.boards.filter(b=>
+    (!filterState.borough||b.borough===filterState.borough) &&
+    (!filterState.board||b.board===filterState.board) &&
+    (!search||(b.board+" "+b.borough).toLowerCase().includes(search))
+  );
+  if($("boardRows"))$("boardRows").innerHTML=boards.map(b=>
+    '<tr class="'+(filterState.board===b.board?"row-selected":"")+'" data-board="'+esc(b.board)+'">'+
+    '<td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td><td>'+fmt(b.total)+'</td>'+
+    '<td>'+b.mean+'</td><td>'+b.p75+'</td><td>'+b.p90+'</td><td>'+b.weeks+'</td></tr>'
+  ).join("")||'<tr><td colspan="7" style="text-align:center;padding:20px">No matching boards</td></tr>';
+  document.querySelectorAll("#boardRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
+  const ops=STATE.sheet||[];
+  const visibleOps=ops.filter(b=>!filterState.borough||b.borough===filterState.borough);
+  if($("fieldRows"))$("fieldRows").innerHTML=visibleOps.map(b=>
+    '<tr data-board="'+esc(b.board)+'"><td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td>'+
+    '<td>'+fmt(b.last_inspection_days)+' days</td><td>'+fmt(b.crews_needed)+' needed</td><td>'+esc(b.notes||"—")+'</td></tr>'
+  ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
+  document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
+  const opCount=ops.length;
+  if($("kpiOpBoards"))$("kpiOpBoards").textContent=opCount?String(opCount):"—";
+  if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=opCount?"8 Sheet rows · fictional assumptions":"Sheet not loaded";
+  if($("bKpiCount"))$("bKpiCount").textContent=String(visibleOps.length);
+  if($("bKpiSites"))$("bKpiSites").textContent=fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
+  if($("bKpiCrews"))$("bKpiCrews").textContent=STATE.decision?String(STATE.decision.crewsAvailable):"3";
+  const oldest=visibleOps.slice().sort((a,b)=>(b.last_inspection_days||0)-(a.last_inspection_days||0))[0];
+  if($("bKpiAge"))$("bKpiAge").textContent=oldest?oldest.last_inspection_days+" days":"—";
+  if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=oldest?oldest.board:"Inspection data unavailable";
+  if($("respSites"))$("respSites").textContent=fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)";
+  if($("respBoards"))$("respBoards").textContent=visibleOps.length+" fictional operational rows";
+  if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable+" shared city-wide":"3 shared city-wide";
+}
+function applyEvidenceFilters(){
+  if(!STATE.evidence)return;
+  const active=Object.entries(filterState).filter(([,v])=>v!==null);
+  const exactCount=()=>{
+    if(active.length===0)return RAW_DATA.totalRecords;
+    if(active.length>1)return null;
+    const k=active[0][0],v=active[0][1],e=STATE.evidence;
+    if(k==="month"){const i=RAW_DATA.months.indexOf(v);return e.by_month[i]?.pooled_all_rows??null;}
+    if(k==="type")return e.by_descriptor.find(x=>x.descriptor===v)?.count??null;
+    if(k==="borough")return e.by_borough.find(x=>x.borough===v)?.count??null;
+    if(k==="board")return e.board_total[v]??null;
+    if(k==="weekday"){const w=e.by_weekday.find(x=>x.weekday.slice(0,3)===v);return w?Math.round(w.avg_per_day*w.days):null;}
+    return null;
+  };
+  const n=exactCount();
+  if($("kpiRecords"))$("kpiRecords").textContent=n===null?"—":fmt(n);
+  if($("kpiRecordsNote"))$("kpiRecordsNote").textContent=active.length===0?"Complete saved historical snapshot":active.length===1?"Exact marginal total for this filter":"Combined intersection not stored in aggregate snapshot";
+  const bCount=filterState.board?1:RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).length;
+  if($("kpiResBoards"))$("kpiResBoards").textContent=String(bCount);
+  if($("kpiResBoardsNote"))$("kpiResBoardsNote").textContent=filterState.borough||"All five boroughs";
+  const categories=filterState.type?1:RAW_DATA.types.length;
+  if($("kpiCategories"))$("kpiCategories").textContent=String(categories);
+  if($("kpiCategoriesNote"))$("kpiCategoriesNote").textContent=filterState.type||"All descriptors";
+  const chip=$("filterChips");
+  if(chip){
+    const entries=active;
+    chip.classList.toggle("has-chips",entries.length>0);
+    chip.innerHTML=entries.map(([k,v])=>'<span class="chip">'+esc(k.toUpperCase())+": "+esc(v)+' <button type="button" data-clear="'+k+'" title="Remove filter">×</button></span>').join("");
+    chip.querySelectorAll("[data-clear]").forEach(b=>b.addEventListener("click",()=>toggleFilter(b.dataset.clear,filterState[b.dataset.clear])));
+  }
+  const reset=$("resetFiltersBtn"), badge=$("resetBadge");
+  if(reset)reset.classList.toggle("has-active",active.length>0);
+  if(badge){badge.style.display=active.length?"inline-block":"none";badge.textContent=String(active.length);}
+  if(charts.monthly){
+    charts.monthly.data.datasets[0].pointRadius=RAW_DATA.months.map(m=>filterState.month===m?7:4);
+    charts.monthly.update();
+    charts.season.data.datasets[0].backgroundColor=RAW_DATA.months.map(m=>!filterState.month||filterState.month===m?"#5c8549":"#cad6c3");charts.season.update();
+    charts.type.data.datasets[0].backgroundColor=RAW_DATA.types.map(t=>!filterState.type||filterState.type===t?"#5c8549":"#dde5d8");charts.type.update();
+    charts.borough.data.datasets[0].backgroundColor=RAW_DATA.boroughs.map(b=>!filterState.borough||filterState.borough===b?"#699156":"#cad6c3");charts.borough.update();
+    charts.weekday.data.datasets[0].backgroundColor=RAW_DATA.weekdays.map(w=>!filterState.weekday||filterState.weekday===w?"#7ea56d":"#cad6c3");charts.weekday.update();
+    charts.crew.data.datasets[0].backgroundColor=RAW_DATA.boards.map(b=>!filterState.board||filterState.board===b.board?"#5c8549":"#cad6c3");charts.crew.update();
+  }
+  renderBoardAndFieldTables();
+  document.querySelectorAll("#categoryKpis .kpi").forEach(c=>c.classList.toggle("selected",filterState.type===c.dataset.type));
+  const alert=$("dynamicAlerts");
+  if(alert){
+    const evidenceNote=active.length>1?"Multiple filters are active. The saved aggregate file does not contain every multi-way intersection, so the KPI is intentionally not multiplied or estimated.":"Historical evidence is aggregate-only. Use the Evidence page to inspect source coverage and validation.";
+    alert.innerHTML='<div class="alert green"><div>✓</div><div><b>Historical data connected</b>'+fmt(RAW_DATA.totalRecords)+' saved NYC 311 rodent records across '+RAW_DATA.residentialBoards+' boards.</div></div>'+
+      '<div class="alert"><div>i</div><div><b>Filter transparency</b>'+esc(evidenceNote)+'</div></div>'+
+      '<div class="alert"><div>!</div><div><b>Operational inputs</b>Sheet values for sensitive sites and inspection age are fictional coursework assumptions, not verified field records.</div></div>';
+  }
+}
+window.applyCrossFilters=applyEvidenceFilters;
+function renderDecisionPanelShell(){
+  const page=$("page-response");if(!page)return;
+  const head=page.querySelector(".page-head");
+  if(head){
+    const title=head.querySelector("h1");if(title)title.textContent="Today’s Decision";
+    const p=head.querySelector("p");if(p)p.textContent="Daily 08:00 ET decision support. Live counts, tomorrow’s forecast and Sheet assumptions are checked before ranking.";
+  }
+  Array.from(page.children).forEach(el=>{if(!el.classList.contains("page-head"))el.remove();});
+  page.insertAdjacentHTML("beforeend",
+    '<article class="panel"><div class="panel-head"><h2>Live input status</h2><span id="decisionAsOf">Checking sources…</span></div><div id="decisionStatus"></div><div class="grid3" id="decisionKpis"></div></article>'+
+    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Priority and crew allocation</h2><span>Policy v1 · 5 steps</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day / P90</th><th>Baseline</th><th>Weather</th><th>Notes</th><th>Final priority</th><th>Crew allocation</th></tr></thead><tbody id="decisionRows"><tr><td colspan="8">Waiting for live sources…</td></tr></tbody></table></div><p class="muted-note">Ranking: final priority → 7-day count ÷ P90 → sensitive sites → days since inspection → board A–Z. High/Medium only; no Watch board receives a crew.</p></article>'+
+    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Decision sequence</h2><span>Applied in order</span></div>'+
+    '<div class="metric-line"><span>01 · Baseline</span><b>7-day live count vs 105-week P75/P90</b></div>'+
+    '<div class="metric-line"><span>02 · Weather</span><b>Tomorrow max below 10°C: lower one level</b></div>'+
+    '<div class="metric-line"><span>03 · Operational notes</span><b>RAISE / LOWER one level; conflicts require review</b></div>'+
+    '<div class="metric-line"><span>04 · Final priority</span><b>Watch / Medium / High after adjustments</b></div>'+
+    '<div class="metric-line"><span>05 · Ranking & crews</span><b>Sort by approved tie-breaks; allocate from 3 shared crews</b></div></article>');
+}
+function computeDecision(){
+  const baselines={};STATE.baseline.forEach(r=>baselines[normBoard(r.board_clean)]={p75:num(r.p75),p90:num(r.p90),mean:num(r.mean)});
+  const rows=STATE.sheet.map(u=>{
+    const board=normBoard(u.board_id||u.board_clean);
+    const base=baselines[board],n7=STATE.live7[board]||0,n28=STATE.live28[board]||0;
+    const site=num(u.sensitive_sites),age=num(u.last_inspection_days),need=num(u.crews_needed);
+    const note=String(u.notes||"").trim();
+    const hasRaise=/RAISE/i.test(note),hasLower=/LOWER/i.test(note);
+    const weatherOverride=num(u.rehearsal_weather);
+    const temp=weatherOverride!==null?weatherOverride:(STATE.weather?STATE.weather.max:null);
+    let baseLevel="Watch";
+    if(base&&base.p90!==null&&n7>=base.p90)baseLevel="High";
+    else if(base&&base.p75!==null&&n7>=base.p75)baseLevel="Medium";
+    let finalLevel=baseLevel,weatherReason="No weather adjustment";
+    if(temp!==null&&temp<10){finalLevel=shiftLevel(finalLevel,-1);weatherReason="Below 10°C: one level down";}
+    else if(temp!==null)weatherReason="10°C or above: unchanged";
+    if(hasRaise&&!hasLower)finalLevel=shiftLevel(finalLevel,1);
+    else if(hasLower&&!hasRaise)finalLevel=shiftLevel(finalLevel,-1);
+    const reasons=[];
+    if(hasRaise&&hasLower)reasons.push("RAISE and LOWER conflict");
+    else if(hasRaise)reasons.push("RAISE: one level up");
+    else if(hasLower)reasons.push("LOWER: one level down");
+    const missing=[];
+    if(!base||base.p75===null||base.p90===null)missing.push("baseline missing");
+    if(site===null)missing.push("sensitive_sites missing");
+    if(age===null)missing.push("last_inspection_days missing");
+    if(need===null||need<=0)missing.push("crews_needed missing/invalid");
+    if(hasRaise&&hasLower)missing.push("manual review: conflicting notes");
+    return {board,borough:u.borough||board.split(" ").slice(0,-1).join(" "),n7,n28,p75:base?.p75??null,p90:base?.p90??null,baseLevel,finalLevel,temp,weatherReason,weatherOverride,site,age,need,note,ratio:base&&base.p90? n7/base.p90:0,missing,manualReview:missing.length>0,assigned:0};
+  });
+  const crewValues=STATE.sheet.map(u=>num(u.crews_available)).filter(v=>v!==null);
+  const uniqueCrewValues=Array.from(new Set(crewValues));
+  const rehearsalCrew=STATE.sheet.map(u=>num(u.rehearsal_crews)).find(v=>v!==null);
+  const crewsAvailable=rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null);
+  const crewError=uniqueCrewValues.length>1;
+  rows.sort((a,b)=>LEVELS.indexOf(b.finalLevel)-LEVELS.indexOf(a.finalLevel)||b.ratio-a.ratio||(b.site||0)-(a.site||0)||(b.age||0)-(a.age||0)||a.board.localeCompare(b.board));
+  let left=crewsAvailable===null?0:crewsAvailable,selected=0;
+  if(!crewError&&crewsAvailable!==null){
+    rows.forEach(r=>{
+      if(r.finalLevel==="Watch"||r.manualReview||selected>=3)return;
+      if(r.need<=left){r.assigned=r.need;left-=r.need;selected++;}
+    });
+  }
+  return {rows,crewsAvailable,crewsLeft:left,crewError,rehearsalCrew:rehearsalCrew!==undefined,rehearsalWeather:STATE.sheet.some(u=>num(u.rehearsal_weather)!==null),selected,unmet:rows.filter(r=>r.finalLevel!=="Watch"&&!r.manualReview&&!r.assigned).length};
+}
+function renderDecision(){
+  const d=STATE.decision;if(!d)return;
+  const now=etNow();
+  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const stamp=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"}).format(new Date());
+  if($("decisionAsOf"))$("decisionAsOf").textContent="Refreshed "+stamp+" ET";
+  const status=[];
+  status.push('<div class="evidence-good">NYC 311 live counts loaded · rolling 7 and 28 days.</div>');
+  status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"tomorrow")+'.</div>');
+  status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
+  if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
+  if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>REHEARSAL MODE</b> '+(d.rehearsalCrew?"rehearsal_crews replaced the city crew count. ":"")+(d.rehearsalWeather?"rehearsal_weather replaced forecast temperature for one or more boards.":"")+'</div>');
+  if(!STATE.weather)status.push('<div class="evidence-warn">Weather API unavailable. The weather step was skipped; levels are based on baseline and notes only.</div>');
+  const et=etNow(),weekday=["Mon","Tue","Wed","Thu","Fri"].includes(et.weekday);
+  if(!weekday)status.push('<div class="evidence-warn">Non-working day in New York. Treat this as a preview, not the formal 08:00 ET working-day review.</div>');
+  else if(et.hour<8)status.push('<div class="evidence-warn">Preview only: the formal decision review is at 08:00 ET on working days.</div>');
+  if($("decisionStatus"))$("decisionStatus").innerHTML=status.join("");
+  if($("decisionKpis"))$("decisionKpis").innerHTML=
+    '<article class="kpi evidence-kpi"><b>'+fmt(d.crewsAvailable??"—")+'</b><span>Shared crews available city-wide</span></article>'+
+    '<article class="kpi evidence-kpi"><b>'+d.rows.filter(r=>r.finalLevel==="High").length+' High · '+d.rows.filter(r=>r.finalLevel==="Medium").length+' Medium</b><span>Final priority levels</span></article>'+
+    '<article class="kpi evidence-kpi"><b>'+d.selected+'</b><span>Boards allocated · max 3</span></article>';
+  if($("decisionSummary"))$("decisionSummary").innerHTML='<div class="metric-line"><span>Forecast maximum tomorrow</span><b>'+(STATE.weather?STATE.weather.max.toFixed(1)+" °C":"Unavailable")+'</b></div>'+
+    '<div class="metric-line"><span>Crews remaining</span><b>'+fmt(d.crewsLeft)+'</b></div>'+
+    '<div class="metric-line"><span>High/Medium boards not allocated</span><b>'+d.unmet+'</b></div>'+
+    '<div class="muted-note">Review date: '+esc(date)+' · Decision time: 08:00 New York local time, Monday–Friday.</div>';
+  if($("decisionRows"))$("decisionRows").innerHTML=d.rows.map((r,i)=>{
+    const priority='<span class="pill '+esc(r.finalLevel)+'">'+esc(r.finalLevel)+'</span>';
+    const allocation=r.assigned?'<b>'+r.assigned+' crew(s) allocated</b>':r.finalLevel==="Watch"?"Not eligible":r.manualReview?"Manual review":d.crewError?"Stopped — crew data conflict":r.finalLevel==="High"||r.finalLevel==="Medium"?"Not allocated":"—";
+    const note=r.manualReview?'<span class="pill amber">Review</span> '+esc(r.missing.join("; ")):esc(r.note||"—");
+    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.board)+'</b><div class="muted-note">'+esc(r.borough)+'</div></td>'+
+      '<td>'+fmt(r.n7)+' / '+(r.p90===null?"—":r.p90)+'<div class="muted-note">ratio '+r.ratio.toFixed(2)+'</div></td>'+
+      '<td>'+esc(r.baseLevel)+'<div class="muted-note">P75 '+(r.p75??"—")+'</div></td>'+
+      '<td>'+esc(r.weatherReason)+(r.weatherOverride!==null?'<div class="muted-note">Rehearsal override</div>':"")+'</td>'+
+      '<td>'+note+'</td><td>'+priority+'<div class="muted-note">'+esc(r.baseLevel===r.finalLevel?"No priority change":"Adjusted from "+r.baseLevel)+'</div></td><td>'+allocation+'</td></tr>';
+  }).join("");
+  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="8">Allocation withheld: crew values conflict across Sheet rows. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
+}
+async function loadOperationalAndLive(){
+  const status=$("decisionStatus");
+  try{
+    const sheetText=await getText(SHEET_CSV);
+    STATE.sheet=parseCSV(sheetText).map(u=>{
+      const board=normBoard(u.board_id||u.board_clean);
+      return Object.assign({},u,{board:board,borough:u.borough||board.split(" ").slice(0,-1).join(" "),
+        crews_available:num(u.crews_available),crews_needed:num(u.crews_needed),sensitive_sites:num(u.sensitive_sites),last_inspection_days:num(u.last_inspection_days)});
+    }).filter(u=>u.board);
+    if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
+  }catch(e){STATE.errors.push("Sheet: "+e.message);if(status)status.innerHTML='<div class="err">Could not load the published operational Sheet. No automatic allocation will be produced. '+esc(e.message)+'</div>';return;}
+  try{
+    const results=await Promise.all([complaintCounts(7),complaintCounts(28),getJSON(OPEN_METEO)]);
+    STATE.live7=results[0];STATE.live28=results[1];
+    const wx=results[2];
+    STATE.weather=wx.daily&&wx.daily.temperature_2m_max&&wx.daily.temperature_2m_max.length>1?{max:Number(wx.daily.temperature_2m_max[1]),date:wx.daily.time[1]}:null;
+    if(!STATE.weather)throw new Error("Forecast response did not contain tomorrow's maximum temperature.");
+  }catch(e){
+    STATE.errors.push("Live source: "+e.message);
+    if(!STATE.live7||!STATE.live28){
+      if(status)status.innerHTML='<div class="err">Live NYC 311 counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(e.message)+'</div>';
+      renderBoardAndFieldTables();return;
+    }
+    STATE.weather=null;
+  }
+  if(!STATE.live7||!STATE.live28){
+    if(status)status.innerHTML='<div class="err">NYC 311 live counts are unavailable. No allocation will be produced.</div>';
+    return;
+  }
+  STATE.loadedAt=new Date();
+  STATE.decision=computeDecision();
+  renderDecision();
+  renderBoardAndFieldTables();
+  const total7=Object.values(STATE.live7).reduce((a,b)=>a+b,0);
+  if($("decisionSummary"))$("decisionSummary").insertAdjacentHTML("beforeend",'<div class="metric-line"><span>City-wide 7-day rodent complaints</span><b>'+fmt(total7)+'</b></div>');
+  if($("respCrews"))$("respCrews").textContent=String(STATE.decision.crewsAvailable??"—")+" shared city-wide";
+}
+async function loadEverything(){
+  addNavigationAndEvidencePage();
+  renderDecisionPanelShell();
+  try{
+    const [evidenceText,baselineText]=await Promise.all([getText("data/evidence.json"),getText("data/board_summary_105w.csv")]);
+    const evidence=JSON.parse(evidenceText),baseline=parseCSV(baselineText);
+    if(baseline.length!==59)throw new Error("Expected 59 board baseline rows; received "+baseline.length+".");
+    loadHistoricalIntoDashboard(evidence,baseline);
+    Object.values(charts).forEach(c=>{if(c&&typeof c.destroy==="function")c.destroy();});
+    Object.keys(charts).forEach(k=>delete charts[k]);
+    initCharts();
+    window.applyCrossFilters=applyEvidenceFilters;
+    applyEvidenceFilters();
+    renderEvidencePage();
+  }catch(e){
+    console.error("Historical evidence load failed",e);
+    const alerts=$("dynamicAlerts");
+    if(alerts)alerts.innerHTML='<div class="alert red"><div>!</div><div><b>Historical evidence failed to load.</b>'+esc(e.message)+'</div></div>';
+  }
+  await loadOperationalAndLive();
+  renderEvidencePage();
+}
+window.askPip=async function(q){
+  const question=String(q||"").trim();if(!question)return;
+  if(typeof addMessage==="function")addMessage(question,"user");
+  const send=document.querySelector("#chatForm button[type='submit']"),input=$("chatInput");
+  if(send){send.disabled=true;send.textContent="Thinking…";}if(input)input.disabled=true;
+  const selected=filterState.board?RAW_DATA.boards.find(b=>b.board===filterState.board):null;
+  const context={
+    historical:{rows:STATE.evidence?.meta.rows,period:[STATE.evidence?.meta.date_min,STATE.evidence?.meta.date_max],validBoardRows:STATE.evidence?.meta.valid_board_rows,boards:RAW_DATA.residentialBoards,descriptorTotals:STATE.evidence?.by_descriptor,monthlyAveragePerCompleteYear:STATE.evidence?.by_month,boroughs:STATE.evidence?.by_borough,weatherCorrelation:STATE.evidence?.weather},
+    selectedBoard:selected?{board:selected.board,borough:selected.borough,historicalTotal:selected.total,p75:selected.p75,p90:selected.p90}:null,
+    live:{loadedAt:STATE.loadedAt?STATE.loadedAt.toISOString():null,sevenDayCountsAvailable:!!STATE.live7,weather:STATE.weather,decision:STATE.decision?STATE.decision.rows.map(r=>({board:r.board,count7:r.n7,p75:r.p75,p90:r.p90,base:r.baseLevel,final:r.finalLevel,assignedCrews:r.assigned,review:r.missing})):null},
+    operationalInputsAreFictional:true,
+    policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C tomorrow max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. 3 crews shared citywide.",
+    limitations:["Historical snapshot is reconstructed from supplied notebook output, not raw data.","The saved 311 dataset is not live.","The operational Sheet values are fictional assumptions.","AI may explain but cannot change a rule, level or allocation."]
+  };
+  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language, concise and plain. Use only this context. Never invent live values, sources, or crew assignments. Historical evidence and current live data must be clearly distinguished. The Sheet's sensitive-site, inspection and crew fields are fictional coursework assumptions. Do not recompute or change the deterministic policy. If live inputs are missing, say so. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
+  try{
+    const response=await fetch(PIP_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.25,maxOutputTokens:650}})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload?.error?.message||"HTTP "+response.status);
+    const answer=(payload?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
+    if(!answer)throw new Error("AI returned an empty answer.");
+    addMessage(answer,"pip");
+  }catch(e){addMessage("I can’t reach my AI service right now ("+(e.message||"connection error")+"). The dashboard data and decision rules are unchanged.","pip");}
+  finally{if(send){send.disabled=false;send.textContent="Send ↗";}if(input){input.disabled=false;input.focus();}}
+};
+document.addEventListener("DOMContentLoaded",loadEverything);
+if(document.readyState!=="loading")loadEverything();
+})();
