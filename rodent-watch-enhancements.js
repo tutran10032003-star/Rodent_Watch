@@ -452,7 +452,7 @@ function computeDecision(){
   let left=crewsAvailable===null?0:crewsAvailable,selected=0;
   if(!crewError&&crewsAvailable!==null){
     rows.forEach(r=>{
-      if(r.finalLevel==="Watch"||r.manualReview||false)return;
+      if(r.finalLevel==="Watch"||r.manualReview)return;
       if(r.need<=left){r.assigned=r.need;left-=r.need;selected++;}
     });
   }
@@ -467,7 +467,7 @@ function renderDecision(){
   const status=[];
   status.push('<div class="evidence-good">NYC 311 counts loaded · 7 and 28 days ending at the latest published rodent record.</div>');
   status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
-  status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"tomorrow")+'.</div>');
+  status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"today")+'.</div>');
   status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
   if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
   if(d.crewsAvailable===null)status.push('<div class="err">Crew availability is missing from the Sheet. Automatic allocation is withheld.</div>');
