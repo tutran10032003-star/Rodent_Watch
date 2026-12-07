@@ -12,7 +12,7 @@ const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTahBf16BuedR
 const NYC_311 = "https://data.cityofnewyork.us/resource/erm2-nwe9.json";
 const OPEN_METEO = "https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.006&daily=temperature_2m_max&forecast_days=2&timezone=America%2FNew_York";
 const LEVELS = ["Watch","Medium","High"];
-const STATE = {evidence:null, baseline:[], sheet:[], live7:null, live28:null, weather:null, decision:null, loadedAt:null, errors:[]};
+const STATE = {evidence:null, baseline:[], sheet:[], live7:null, live28:null, weather:null, decision:null, loadedAt:null, errors:[],dataThrough:null};
 window.RW_STATE = STATE;
 
 function parseCSV(input){
@@ -54,11 +54,20 @@ async function getJSON(url){
   return r.json();
 }
 function localIso(d){return d.toISOString().slice(0,19);}
-async function complaintCounts(days){
-  const since=new Date(Date.now()-days*86400000);
+async function latestRodentTime(){
+  const params=new URLSearchParams({"$select":"max(created_date) as latest","$where":"complaint_type='Rodent'","$limit":"1"});
+  const rows=await getJSON(NYC_311+"?"+params.toString());
+  if(!rows[0]||!rows[0].latest)throw new Error("Could not read the latest NYC 311 rodent timestamp.");
+  return String(rows[0].latest).slice(0,19);
+}
+function minusDays(iso,days){
+  return new Date(new Date(iso+"Z").getTime()-days*86400000).toISOString().slice(0,19);
+}
+async function complaintCounts(days,endIso){
+  const startIso=minusDays(endIso,days);
   const params=new URLSearchParams({
     "$select":"community_board,count(*) as n",
-    "$where":"complaint_type='Rodent' AND created_date >= '"+localIso(since)+"'",
+    "$where":"complaint_type='Rodent' AND created_date > '"+startIso+"' AND created_date <= '"+endIso+"'",
     "$group":"community_board",
     "$limit":"200"
   });
@@ -66,7 +75,7 @@ async function complaintCounts(days){
   const out={};
   rows.forEach(r=>{
     const board=normBoard(r.community_board);
-    if(board) out[board]=(out[board]||0)+Number(r.n||0);
+    if(board)out[board]=(out[board]||0)+Number(r.n||0);
   });
   return out;
 }
@@ -184,7 +193,7 @@ function addNavigationAndEvidencePage(){
   }
   const style=document.createElement("style");
   style.textContent=
-    ".pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
+    ".err{background:#f8e9e6;border:1px solid #e8c7c1;border-radius:12px;padding:11px 13px;color:#8a3f36;font-size:12px;margin:8px 0}.pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
   document.head.appendChild(style);
   const fieldGrid=document.querySelector("#page-field > .grid2");
   if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Operational Sheet</span></div><div class="alert">Board assignments and crew requirements are scenario inputs from the coursework Sheet. Confirm them with the supervisor before field use.</div><div class="metric-line"><span>Board coverage</span><b>8 selected boards</b></div><div class="metric-line"><span>City-wide capacity</span><b>3 shared crews</b></div></article><article class="panel"><div class="panel-head"><h2>Data quality reminder</h2><span>Before dispatch</span></div><div class="alert"><div>i</div><div><b>Check the latest field record</b>Inspection ages, sensitive sites and notes are fictional assumptions, not verified operational records.</div></div><div class="alert green"><div>✓</div><div><b>Human sign-off required</b>Use the recommendation as decision support only. Record completion in the approved operational system.</div></div></article>';
@@ -241,7 +250,7 @@ function renderEvidencePage(){
       '<div class="metric-line"><span>Average within-month correlation</span><b>r = '+weather.corr_within_month_avg+'</b></div>'+
       '<div class="metric-line"><span>Below 10°C</span><b>'+fmt(weather.below_10C?.days)+' days · '+weather.below_10C?.avg_complaints+' complaints/day</b></div>'+
       '<div class="metric-line"><span>10°C and above</span><b>'+fmt(weather.at_or_above_10C?.days)+' days · '+weather.at_or_above_10C?.avg_complaints+' complaints/day</b></div>'+
-      '<div class="evidence-warn">The overall relationship weakens within the same month (r = '+weather.corr_within_month_avg+'). Temperature is contextual evidence, not proof of causation. The live decision rule uses tomorrow’s forecast maximum, not these historical correlations.</div>'+
+      '<div class="evidence-warn">The overall relationship weakens within the same month (r = '+weather.corr_within_month_avg+'). Temperature is contextual evidence, not proof of causation. The live decision rule uses today’s forecast maximum, not these historical correlations.</div>'+
       '<p class="muted-note">'+esc(weather.credit||"Weather data by Open-Meteo.com (CC BY 4.0)")+'</p>';
   }
   if($("evidenceChecks")){
@@ -391,7 +400,7 @@ function renderDecisionPanelShell(){
   const head=page.querySelector(".page-head");
   if(head){
     const title=head.querySelector("h1");if(title)title.textContent="Today’s Decision";
-    const p=head.querySelector("p");if(p)p.textContent="Daily 08:00 ET decision support. Live counts, tomorrow’s forecast and Sheet assumptions are checked before ranking.";
+    const p=head.querySelector("p");if(p)p.textContent="Daily 08:00 ET decision support. Live counts, today’s forecast and Sheet assumptions are checked before ranking.";
   }
   Array.from(page.children).forEach(el=>{if(!el.classList.contains("page-head"))el.remove();});
   page.insertAdjacentHTML("beforeend",
@@ -411,7 +420,7 @@ function computeDecision(){
     const base=baselines[board],n7=STATE.live7[board]||0,n28=STATE.live28[board]||0;
     const site=num(u.sensitive_sites),age=num(u.last_inspection_days),need=num(u.crews_needed);
     const note=String(u.notes||"").trim();
-    const hasRaise=/RAISE/i.test(note),hasLower=/LOWER/i.test(note);
+    const hasRaise=/^\s*RAISE\b/i.test(note),hasLower=/^\s*LOWER\b/i.test(note);
     const weatherOverride=num(u.rehearsal_weather);
     const temp=weatherOverride!==null?weatherOverride:(STATE.weather?STATE.weather.max:null);
     let baseLevel="Watch";
@@ -443,7 +452,7 @@ function computeDecision(){
   let left=crewsAvailable===null?0:crewsAvailable,selected=0;
   if(!crewError&&crewsAvailable!==null){
     rows.forEach(r=>{
-      if(r.finalLevel==="Watch"||r.manualReview||selected>=3)return;
+      if(r.finalLevel==="Watch"||r.manualReview||false)return;
       if(r.need<=left){r.assigned=r.need;left-=r.need;selected++;}
     });
   }
@@ -456,7 +465,8 @@ function renderDecision(){
   const stamp=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"}).format(new Date());
   if($("decisionAsOf"))$("decisionAsOf").textContent="Refreshed "+stamp+" ET";
   const status=[];
-  status.push('<div class="evidence-good">NYC 311 live counts loaded · rolling 7 and 28 days.</div>');
+  status.push('<div class="evidence-good">NYC 311 counts loaded · 7 and 28 days ending at the latest published rodent record.</div>');
+  status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
   status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"tomorrow")+'.</div>');
   status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
   if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
@@ -471,8 +481,8 @@ function renderDecision(){
   if($("decisionKpis"))$("decisionKpis").innerHTML=
     '<article class="kpi evidence-kpi"><b>'+fmt(d.crewsAvailable??"—")+'</b><span>Shared crews available city-wide</span></article>'+
     '<article class="kpi evidence-kpi"><b>'+d.rows.filter(r=>r.finalLevel==="High").length+' High · '+d.rows.filter(r=>r.finalLevel==="Medium").length+' Medium</b><span>Final priority levels</span></article>'+
-    '<article class="kpi evidence-kpi"><b>'+d.selected+'</b><span>Boards allocated · max 3</span></article>';
-  if($("decisionSummary"))$("decisionSummary").innerHTML='<div class="metric-line"><span>Forecast maximum tomorrow</span><b>'+(STATE.weather?STATE.weather.max.toFixed(1)+" °C":"Unavailable")+'</b></div>'+
+    '<article class="kpi evidence-kpi"><b>'+d.selected+'</b><span>Boards allocated</span></article>';
+  if($("decisionSummary"))$("decisionSummary").innerHTML='<div class="metric-line"><span>Forecast maximum today</span><b>'+(STATE.weather?STATE.weather.max.toFixed(1)+" °C":"Unavailable")+'</b></div>'+
     '<div class="metric-line"><span>Crews remaining</span><b>'+fmt(d.crewsLeft)+'</b></div>'+
     '<div class="metric-line"><span>High/Medium boards not allocated</span><b>'+d.unmet+'</b></div>'+
     '<div class="muted-note">Review date: '+esc(date)+' · Decision time: 08:00 New York local time, Monday–Friday.</div>';
@@ -500,16 +510,23 @@ async function loadOperationalAndLive(){
     }).filter(u=>u.board);
     if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
   }catch(e){STATE.errors.push("Sheet: "+e.message);if(status)status.innerHTML='<div class="err">Could not load the published operational Sheet. No automatic allocation will be produced. '+esc(e.message)+'</div>';return;}
-  const liveResults=await Promise.allSettled([complaintCounts(7),complaintCounts(28),getJSON(OPEN_METEO)]);
+  let endIso=null;
+  try{endIso=await latestRodentTime();STATE.dataThrough=endIso;}
+  catch(e){STATE.errors.push("NYC 311 latest timestamp: "+e.message);}
+  const liveResults=await Promise.allSettled([
+    endIso?complaintCounts(7,endIso):Promise.reject(new Error("No latest 311 timestamp available.")),
+    endIso?complaintCounts(28,endIso):Promise.reject(new Error("No latest 311 timestamp available.")),
+    getJSON(OPEN_METEO)
+  ]);
   if(liveResults[0].status==="fulfilled")STATE.live7=liveResults[0].value;
   else STATE.errors.push("NYC 311 7-day: "+liveResults[0].reason.message);
   if(liveResults[1].status==="fulfilled")STATE.live28=liveResults[1].value;
   else STATE.errors.push("NYC 311 28-day: "+liveResults[1].reason.message);
   if(liveResults[2].status==="fulfilled"){
     const wx=liveResults[2].value;
-    const forecastMax=wx.daily&&wx.daily.temperature_2m_max?wx.daily.temperature_2m_max[1]:null;
-    STATE.weather=forecastMax!==null&&Number.isFinite(Number(forecastMax))?{max:Number(forecastMax),date:wx.daily.time[1]}:null;
-    if(!STATE.weather)STATE.errors.push("Open-Meteo forecast response did not contain tomorrow's maximum temperature.");
+    const forecastMax=wx.daily&&wx.daily.temperature_2m_max?wx.daily.temperature_2m_max[0]:null;
+    STATE.weather=forecastMax!==null&&Number.isFinite(Number(forecastMax))?{max:Number(forecastMax),date:wx.daily.time[0]}:null;
+    if(!STATE.weather)STATE.errors.push("Open-Meteo forecast response did not contain today's maximum temperature.");
   }else{
     STATE.weather=null;STATE.errors.push("Open-Meteo: "+liveResults[2].reason.message);
   }
