@@ -334,7 +334,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 
 /* Walking Mascot Guide: Pip */
 #pipGuide{
-  position:fixed;left:245px;bottom:14px;z-index:45;display:flex;
+  position:fixed;left:245px;bottom:14px;z-index:45;display:none;
   align-items:flex-end;gap:8px;max-width:min(620px,calc(100vw - 260px));
   pointer-events:none;transition:left .6s cubic-bezier(.22,.8,.26,1),bottom .55s ease;
 }
@@ -377,7 +377,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
   font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22);
 }
 #pipToggle{
-  position:fixed;right:20px;bottom:20px;z-index:44;display:none;align-items:center;gap:7px;
+  position:fixed;right:20px;bottom:20px;z-index:44;display:inline-flex;align-items:center;gap:7px;
   border:1px solid rgba(255,255,255,.85);border-radius:99px;padding:10px 16px;
   background:var(--leaf);color:#fff;font-size:13px;font-weight:800;
   box-shadow:0 6px 20px rgba(32,54,24,.28);
@@ -426,8 +426,8 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 <div id="pipGuide" aria-live="polite">
   <div class="guide-avatar" id="pipAvatar" title="Click Pip to start or advance the tour" aria-label="Pip the mouse assistant"></div>
   <div class="guide-copy">
-    <strong id="pipGuideTitle">Hi! I’m Pip! 🐾</strong>
-    <p id="pipGuideText">Let me show you around Rodent Watch, or click any chart to cross-filter like Power BI!</p>
+    <strong id="pipGuideTitle">Hi, I’m Pip.</strong>
+    <p id="pipGuideText">Need help understanding today’s board priorities or the evidence behind them?</p>
     <div class="guide-actions">
       <button class="primary" id="tourStart">Take the Tour ▶</button>
       <button id="tourLater">Maybe Later</button>
@@ -758,11 +758,11 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <h1>Response Planning</h1>
             <p>Review operational capacity and prepare transparent, auditable deployment decisions.</p>
           </div>
-          <span class="pill amber">Policy integration pending</span>
+          <span class="pill">Decision Policy v1</span>
         </div>
         <div class="grid2">
           <article class="panel">
-            <div class="panel-head"><h2>Net crew surplus by board</h2><span>Click bar to select board</span></div>
+            <div class="panel-head"><h2>Historical P90 threshold by board</h2><span>Complaints per calendar week · 105-week baseline</span></div>
             <div class="chart-wrap"><canvas id="crewChart"></canvas></div>
           </article>
           <article class="panel">
@@ -770,7 +770,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Sensitive sites</span><b id="respSites">53 across 8 boards</b></div>
             <div class="metric-line"><span>Inspection history</span><b id="respBoards">8 board-level values</b></div>
             <div class="metric-line"><span>Crew demand</span><b>1 per board in sample</b></div>
-            <div class="metric-line"><span>Crew availability</span><b id="respCrews">24 total (3 per board)</b></div>
+            <div class="metric-line"><span>Crew availability</span><b id="respCrews">3 shared city-wide</b></div>
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
           </article>
         </div>
@@ -873,14 +873,14 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Prepared records</span><b>246,192</b></div>
             <div class="metric-line"><span>Residential boards</span><b>59</b></div>
             <div class="metric-line"><span>Data period</span><b>2020–2026</b></div>
-            <p class="legend-note">NYC 311 complaint records after preparation.</p>
+            <p class="legend-note">Historical NYC 311 complaint records after preparation; not a live feed.</p>
           </article>
           <article class="panel">
             <div class="panel-head"><h2>Weather data</h2><span>Context</span></div>
             <div class="metric-line"><span>Historical observations</span><b>2,527 days</b></div>
             <div class="metric-line"><span>Variables</span><b>Temperature, rainfall</b></div>
             <div class="metric-line"><span>Finding</span><b>Correlation ≠ causation</b></div>
-            <p class="legend-note">Weather analysis is contextual evidence, not a standalone prediction.</p>
+            <p class="legend-note">Historical weather is contextual evidence, not a forecast. Weather data by Open-Meteo.com.</p>
           </article>
           <article class="panel">
             <div class="panel-head"><h2>Board baseline</h2><span>Reference</span></div>
@@ -892,8 +892,14 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         </div>
         <div class="grid2" style="margin-top:14px">
           <article class="panel">
-            <div class="panel-head"><h2>Decision policy</h2><span>To be documented</span></div>
-            <div class="alert"><div>i</div><div><b>Policy not hard-coded yet</b>Insert the exact priority formula, thresholds, tie-breakers, constraints and crew assignment sequence from the approved project report.</div></div>
+            <div class="panel-head"><h2>Decision Policy v1</h2><span>Deterministic rules</span></div>
+            <div class="metric-line"><span>High</span><b>7-day total ≥ board P90</b></div>
+            <div class="metric-line"><span>Medium</span><b>Board P75 ≤ 7-day total &lt; P90</b></div>
+            <div class="metric-line"><span>Watch</span><b>7-day total &lt; board P75</b></div>
+            <div class="metric-line"><span>Cold weather</span><b>Forecast maximum &lt; 10°C: lower one level</b></div>
+            <div class="metric-line"><span>Notes</span><b>RAISE / LOWER adjusts one level</b></div>
+            <div class="metric-line"><span>Capacity</span><b>3 crews shared city-wide</b></div>
+            <p class="legend-note">Within each level: rank by 7-day total ÷ P90, then 28-day total, sensitive sites, and board name. Live counts and forecast must be refreshed before dispatch.</p>
           </article>
           <article class="panel">
             <div class="panel-head"><h2>AI assistant boundaries</h2><span>Governance</span></div>
@@ -904,7 +910,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         </div>
       </section>
 
-      <div class="footer">RODENT WATCH · Professional Operations Intelligence · Interactive Prototype · Not for live dispatch</div>
+      <div class="footer">RODENT WATCH · Professional Operations Intelligence<br>AI can make mistakes; a person makes the final decision. · Not for live dispatch</div>
     </div>
   </main>
 
@@ -1526,21 +1532,23 @@ const RAW_DATA = {
   weekdayAvg: [114.2, 113.0, 109.4, 105.9, 96.7, 69.6, 73.5],
   boroughs: ["BROOKLYN","MANHATTAN","BRONX","QUEENS","STATEN ISLAND"],
   boroughShares: {
-    "BROOKLYN": 0.34,
-    "MANHATTAN": 0.27,
-    "BRONX": 0.20,
-    "QUEENS": 0.15,
-    "STATEN ISLAND": 0.04
+    "MANHATTAN": 0.368,
+    "BROOKLYN": 0.262,
+    "QUEENS": 0.173,
+    "BRONX": 0.162,
+    "STATEN ISLAND": 0.035
   },
+  crewsAvailableCitywide: 3,
+  baselineWindow: "2024-12-01 to 2026-11-29 (105 weeks)",
   boards: [
-    {board:"MANHATTAN 11",borough:"MANHATTAN",sites:9,days:12,needed:1,available:3,note:""},
-    {board:"MANHATTAN 10",borough:"MANHATTAN",sites:6,days:21,needed:1,available:3,note:""},
-    {board:"BROOKLYN 03",borough:"BROOKLYN",sites:11,days:8,needed:1,available:3,note:"RAISE: school kitchen complaint reported (fictional)"},
-    {board:"BROOKLYN 01",borough:"BROOKLYN",sites:7,days:30,needed:1,available:3,note:""},
-    {board:"QUEENS 01",borough:"QUEENS",sites:5,days:15,needed:1,available:3,note:""},
-    {board:"QUEENS 05",borough:"QUEENS",sites:4,days:26,needed:1,available:3,note:""},
-    {board:"BRONX 04",borough:"BRONX",sites:8,days:18,needed:1,available:3,note:""},
-    {board:"STATEN ISLAND 01",borough:"STATEN ISLAND",sites:3,days:40,needed:1,available:3,note:"Park next to the board; no change needed (fictional)"}
+    {board:"MANHATTAN 11",borough:"MANHATTAN",sites:9,days:12,needed:1,available:0,p75:41,p90:49,note:"",assumptions:true},
+    {board:"MANHATTAN 10",borough:"MANHATTAN",sites:6,days:21,needed:1,available:0,p75:31,p90:35.2,note:"",assumptions:true},
+    {board:"BROOKLYN 03",borough:"BROOKLYN",sites:11,days:8,needed:1,available:0,p75:34,p90:44.2,note:"",assumptions:true},
+    {board:"BROOKLYN 01",borough:"BROOKLYN",sites:7,days:30,needed:1,available:0,p75:20,p90:27,note:"",assumptions:true},
+    {board:"QUEENS 01",borough:"QUEENS",sites:5,days:15,needed:1,available:0,p75:26,p90:38,note:"",assumptions:true},
+    {board:"QUEENS 05",borough:"QUEENS",sites:4,days:26,needed:1,available:0,p75:19,p90:27,note:"",assumptions:true},
+    {board:"BRONX 04",borough:"BRONX",sites:8,days:18,needed:1,available:0,p75:22,p90:24.6,note:"",assumptions:true},
+    {board:"STATEN ISLAND 01",borough:"STATEN ISLAND",sites:3,days:40,needed:1,available:0,p75:13,p90:17.6,note:"",assumptions:true}
   ]
 };
 
@@ -1756,7 +1764,7 @@ function initCharts(){
     data: {
       labels: RAW_DATA.boards.map(b => b.board),
       datasets: [{
-        data: RAW_DATA.boards.map(b => b.available - b.needed),
+        data: RAW_DATA.boards.map(b => b.p90),
         backgroundColor: "#5c8549",
         borderRadius: 6,
         maxBarThickness: 32
@@ -1819,7 +1827,7 @@ function applyCrossFilters(){
     : visibleBoards;
 
   document.getElementById("kpiOpBoards").textContent = activeBoardRows.length;
-  document.getElementById("kpiOpBoardsNote").textContent = `✓ ${activeBoardRows.reduce((s,b)=>s+b.available,0)} crews ready`;
+  document.getElementById("kpiOpBoardsNote").textContent = `✓ ${RAW_DATA.crewsAvailableCitywide} crews shared city-wide`;
 
   document.getElementById("kpiCategories").textContent = filterState.type ? "1" : "5";
   document.getElementById("kpiCategoriesNote").textContent = filterState.type
@@ -1882,7 +1890,7 @@ function applyCrossFilters(){
   charts.crew.update();
 
   const sumSites = activeBoardRows.reduce((s,b) => s + b.sites, 0);
-  const sumCrews = activeBoardRows.reduce((s,b) => s + b.available, 0);
+  const sumCrews = RAW_DATA.crewsAvailableCitywide;
   const maxAgeObj = activeBoardRows.reduce((best, b) => (!best || b.days > best.days) ? b : best, null);
 
   document.getElementById("bKpiCount").textContent = activeBoardRows.length;
@@ -2134,8 +2142,8 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
     guide.style.display = "flex";
     toggle.style.display = "none";
     say(
-      "Hi! I’m Pip! 🐾",
-      "Let me show you around Rodent Watch, or click any chart to cross-filter like Power BI!",
+      "Hi, I’m Pip.",
+      "What would you like to understand? I can explain board thresholds, the three shared crews, or the evidence behind a priority.",
       [
         {label: "Take the Tour ▶", primary: true, run: next},
         {label: "Maybe Later", run: finish}
