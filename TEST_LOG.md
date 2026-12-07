@@ -72,3 +72,16 @@ The single authoritative eight-question test plan, expected answers, combined we
 - If usage data is unavailable, state that cost cannot be measured from available telemetry.
 
 **Evaluation status:** 0/8 evidenced until the eight questions have been run and supporting answers/screenshots have been saved.
+
+
+## INS-01 sensitivity run — 7 Dec 2026
+
+- [x] Rebuilt MANHATTAN 11 weekly counts from the NYC 311 API for 1 Dec 2024–29 Nov 2026.
+- [x] Confirmed 105 Sunday-ending weekly observations and inclusive linear percentile interpolation.
+- [x] Reconstructed full-window P75/P90 = 41/49, matching `data/board_summary_105w.csv`.
+- [x] Excluded the 52 weekly observations ending in 2025; retained 53 observations.
+- [x] Sensitivity result: mean 12.0, P75 14.0, P90 17.8.
+- [x] GitHub Actions workflow run #3 (run ID `47941095893`) completed successfully.
+- [!] Source-snapshot caveat: reconstructed full-window mean = 22.9048 versus committed baseline mean = 23.2. The P75/P90 match exactly; the mean discrepancy is recorded in `INSIGHT_REGISTER.md` and should be retained in any interpretation.
+- [ ] Authorised policy review of whether the operational 41/49 thresholds should change. Until approved, the operational baseline remains unchanged.
+
