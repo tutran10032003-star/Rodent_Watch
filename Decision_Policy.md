@@ -1,7 +1,7 @@
 # Rodent Watch — Decision Policy v1
 
 ## Decision owner and timing
-The Head of Operations makes the final decision at 08:00 New York local time on working days (Monday–Friday). The recommendation is decision support only and is valid for the review date. A person approves any deployment.
+The Head of Pest Control Operations makes the final decision at 08:00 New York local time on working days (Monday–Friday). The recommendation is decision support only and is valid for the review date. A person approves any deployment.
 
 ## Scope and resources
 - The current coursework scenario assumes 3 crews shared across all 59 Community Boards. The operational Sheet supplies the working crew capacity, while `rehearsal_crews` may override it for testing.
@@ -14,7 +14,7 @@ The Head of Operations makes the final decision at 08:00 New York local time on 
 - This workflow does not inspect individual buildings or validate conditions at a specific property.
 - Rodent-bite cases and public-health investigations require separate public-health handling and are not ranked or allocated by this model.
 - Changes in complaint volume do not establish the underlying cause. Reporting behaviour, public awareness, service access, seasonality, weather and other factors may affect complaint counts.
-- The model does not replace field inspection, public-health assessment, or the Head of Operations' judgement.
+- The model does not replace field inspection, public-health assessment, or the Head of Pest Control Operations' judgement.
 
 ## Inputs
 1. `data/board_summary_105w.csv`: per-board mean, P75 and P90 from 105 calendar weeks (01 Dec 2024–29 Nov 2026).
@@ -23,7 +23,7 @@ The Head of Operations makes the final decision at 08:00 New York local time on 
 4. Published Google Sheet: `board_id`, `crews_available`, `crews_needed`, `sensitive_sites`, `last_inspection_days`, `notes`, `rehearsal_weather`, `rehearsal_crews`.
 
 ## Rules — applied in this exact order
-1. **Baseline classification.** Compare the latest rolling 7-day rodent complaint count with the board's 105-week baseline: High if count ≥ P90; Medium if count ≥ P75 and < P90; otherwise Watch.
+1. **Baseline classification.** Compare the latest rolling 7-day rodent complaint count with the board's 105-week baseline: High if count ≥ P90; Medium if count ≥ P75 and < P90; otherwise Watch. The P90 threshold is calculated across the full 105-week baseline, not separately by season. Consequently, fewer boards may reach High during winter; the below-10°C weather rule then lowers High or Medium by one additional level.
 2. **Weather adjustment.** If today's forecast maximum is below 10°C, lower the priority by one level. High → Medium; Medium → Watch; Watch remains Watch. At 10°C or above, no change. If forecast retrieval fails, skip this adjustment and clearly flag it.
 3. **Operational notes adjustment.** A RAISE note moves one level up; a LOWER note moves one level down. Levels remain bounded between Watch and High. If both RAISE and LOWER apply to the same board, flag it for manual review and do not allocate automatically.
 4. **Final priority.** Record the adjusted level after steps 1–3. Never apply the same operational input twice.
