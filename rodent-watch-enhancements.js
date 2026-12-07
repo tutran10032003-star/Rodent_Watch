@@ -302,12 +302,38 @@ function renderBoardAndFieldTables(){
   if($("respBoards"))$("respBoards").textContent=visibleOps.length+" fictional operational rows";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable+" shared city-wide":"3 shared city-wide";
 }
+function initPipBoardPicker(){
+  const picker=$("pipBoardSelect");
+  const boardMap=STATE.evidence?.board_month||{};
+  if(!picker)return;
+  const current=filterState.board||"";
+  picker.innerHTML='<option value="">Citywide — all 59 Boards</option>';
+  Object.keys(boardMap).sort((a,b)=>a.localeCompare(b)).forEach(board=>{
+    const option=document.createElement("option");
+    option.value=board;
+    option.textContent=board;
+    picker.appendChild(option);
+  });
+  picker.value=current;
+  picker.onchange=()=>{
+    const previous=filterState.board;
+    filterState.board=picker.value||null;
+    if(filterState.board){
+      const selected=RAW_DATA.boards.find(b=>b.board===filterState.board);
+      if(selected)filterState.borough=selected.borough;
+    }else if(previous){
+      filterState.borough=null;
+    }
+    applyEvidenceFilters();
+  };
+}
 function applyEvidenceFilters(){
   if(!STATE.evidence)return;
   const active=Object.entries(filterState).filter(([,v])=>v!==null);
   if($("globalMonthSelect"))$("globalMonthSelect").value=filterState.month||"All";
   if($("globalBoroughSelect"))$("globalBoroughSelect").value=filterState.borough||"All";
   if($("boroughFilter"))$("boroughFilter").value=filterState.borough||"All";
+  if($("pipBoardSelect"))$("pipBoardSelect").value=filterState.board||"";
   const exactCount=()=>{
     if(active.length===0)return RAW_DATA.totalRecords;
     if(active.length>1)return null;
@@ -509,6 +535,7 @@ async function loadEverything(){
     const evidence=JSON.parse(evidenceText),baseline=parseCSV(baselineText);
     if(baseline.length!==59)throw new Error("Expected 59 board baseline rows; received "+baseline.length+".");
     loadHistoricalIntoDashboard(evidence,baseline);
+    initPipBoardPicker();
     Object.values(charts).forEach(c=>{if(c&&typeof c.destroy==="function")c.destroy();});
     Object.keys(charts).forEach(k=>delete charts[k]);
     initCharts();
@@ -565,7 +592,7 @@ window.askPip=async function(q){
     policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C tomorrow max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. 3 crews shared citywide.",
     limitations:["Historical snapshot is reconstructed from supplied notebook output, not raw data.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","AI may explain but cannot change a rule, level or allocation."]
   };
-  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply easy to scan: use short headings (##), compact bullet points, and bold only for key values; put each idea on its own line. Start with a one-sentence direct answer. SCOPE RULES ARE MANDATORY: When scopeMode is citywide and selectedBoard is null, answer in CITYWIDE mode by default. You have citywide historical statistics and historical totals for all 59 Community Boards. Never say that no Board is selected prevents you from answering a citywide question. Never ask the user to select a Board for questions about citywide totals, boroughs, months, descriptors, historical trends, or historical Board comparisons. Ask for a Board only when the user explicitly asks for a detail unique to one unspecified Board (for example, 'this Board's inspection date'). When a Board is selected, focus on that Board. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; these are not live counts and must not be used to recommend dispatch. For current priority or crew allocation, use only live.decision. Check live.operationalBoardsCovered against live.operationalBoardsInDataset. If operational coverage is below 59, clearly state that current operational ranking covers only the available Boards, not all 59; do not imply citywide completeness. Never invent missing operational values. Answer in a concise, friendly, practical way. Use short headings and compact bullets; keep each bullet to one short sentence. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Use only this context. Historical evidence and current live data must be clearly distinguished. The Sheet's sensitive-site, inspection and crew fields are fictional coursework assumptions. Do not recompute or change the deterministic policy. If live inputs are missing, say so. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
+  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply concise, friendly and easy to scan. Start with a direct answer, then use short headings and compact bullets only when useful. SCOPE RULES: If no Community Board is selected, citywide is the default. Answer citywide questions about NYC totals, boroughs, months, descriptors, historical trends and historical Board comparisons without asking the user to select a Board. If the user explicitly asks about 'the selected Board', 'this Board', or a Board-specific detail and selectedBoard is null, explain briefly that no Board is selected and direct them to the Community Board dropdown above the chat; do not pretend a Board has been selected. The dropdown contains all 59 Boards and choosing one filters the dashboard context. If a Board is selected, focus on that Board. DATA STATUS RULES: Do not add a generic 'Data Status' section to every answer. Mention a limitation only when it affects the specific question. State live 7-day counts are unavailable only if live.sevenDayCountsAvailable is false. State current operational ranking is unavailable only if live.decision is absent or empty. Historical 311 data is not live. Operational Sheet fields are fictional coursework assumptions. Mention Open-Meteo only when discussing the live forecast/weather input; do not describe historical weather-correlation data as coming from Open-Meteo unless the context explicitly says so. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; never use historical totals to recommend current dispatch. For current priority or crew allocation, use only live.decision. Check live operational coverage against the number of boards and state limitations if coverage is incomplete. Never invent missing operational values. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Never dump the full context as a report unless explicitly asked. Do not recompute or change the deterministic policy. If live inputs are missing, say so only when relevant. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
   try{
     const response=await fetch(PIP_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.25,maxOutputTokens:650}})});
     const payload=await response.json().catch(()=>({}));
