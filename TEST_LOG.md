@@ -36,7 +36,7 @@ These browser/network checks must be completed after opening the deployed page. 
 ### Automated / source-level checks
 - [x] Previously recorded GitHub Actions run #3 (run ID `47868779599`) passed the Node syntax check and Python data-integrity validation, as recorded above.
 - [x] Reviewed the current source for the live timestamp query, 7/28-day window parameters, same-day weather index, anchored note matching, and crew allocation loop.
-- [ ] Re-run the current JavaScript syntax check after fixing a quote-related syntax error caught by GitHub Actions run #26 (run ID `47925784187`). The failed run is recorded; do not treat it as a pass.
+- [x] Re-ran the JavaScript syntax check after the wording correction. GitHub Actions run #28 (run ID `47925854511`) passed both the Node syntax check and Python evidence/baseline validation.
 - [ ] Confirm the current deployed page renders the updated Pip decision-rule text.
 
 ### Runtime checks still required — not marked PASS
@@ -55,4 +55,4 @@ These browser/network checks must be completed after opening the deployed page. 
 
 
 ### CI follow-up
-- GitHub Actions run #26 (run ID `47925784187`) caught a syntax error introduced while changing the Pip weather-rule wording: an apostrophe terminated a single-quoted JavaScript string. The wording has been corrected to "Same-day forecast maximum..." in the latest commit. A fresh CI run is required to confirm the correction.
+- GitHub Actions run #26 (run ID `47925784187`) caught a syntax error introduced while changing the Pip weather-rule wording: an apostrophe terminated a single-quoted JavaScript string. The wording has been corrected to "Same-day forecast maximum..." in the latest commit. The correction passed in GitHub Actions run #28 (run ID `47925854511`); both validation steps completed successfully.
