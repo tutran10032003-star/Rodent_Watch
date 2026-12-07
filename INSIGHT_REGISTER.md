@@ -10,7 +10,7 @@ These records measure reported complaints, not rat abundance. The 2026 data are 
 
 | ID | Insight | Decision relevance |
 |---|---|---|
-| INS-01 | MANHATTAN 11's 2025 spike may inflate its 105-week thresholds; sensitivity test excluding 2025 remains to be run. | Keep current thresholds until the sensitivity analysis is completed and reviewed. |
+| INS-01 | MANHATTAN 11's 2025 spike materially raises its 105-week thresholds; excluding 2025 reduces P75/P90 to 14/17.8. | Keep the official thresholds unchanged until an authorised policy review considers the sensitivity result. |
 | INS-02 | QUEENS 01's 2026 partial-year total is already 46.7% above its 2025 full-year total, while the city-wide daily rate has fallen. | Flag QUEENS 01 for review; do not change the dispatch rule based on this historical comparison alone. |
 | INS-03 | December's pooled total appears 17.4% below February, but the complete-year average is only 4.3% lower. | Show complete-year coverage and normalised averages alongside pooled totals. |
 | INS-04 | Temperature and complaints are positively associated overall, but the relationship is much weaker within months. | Retain a modest below-10°C weather downgrade; do not interpret correlation as causation. |
@@ -27,9 +27,10 @@ These records measure reported complaints, not rat abundance. The 2026 data are 
 - **Historical baseline:** The 105-week mean is 23.2 complaints/week, P75 is 41 and P90 is 49, based on `data/board_summary_105w.csv`.
 - **Live-count context:** A 7-day count of 41 is approximately 4.1 times the board's 2026 weekly average of 9.9. This comparison is descriptive and does not by itself establish a change in underlying rodent abundance.
 - **Descriptor mix:** “Signs of Rodents” accounts for 5,795 of 9,606 MANHATTAN 11 records (60.3%). The next-highest board share in the saved board-level descriptor table is BRONX 01 at 13.7%.
-- **How checked:** Compare the board's weekly series over the same 105-week window with and without 2025, using the same percentile interpolation method and window boundaries.
-- **Sensitivity result:** **NOT RUN YET.** The P75/P90 values excluding 2025 have not been independently recomputed. Do not present an estimated result.
-- **Decision change:** Keep the official thresholds unchanged until the sensitivity test is completed and an authorised policy review considers the result. Do not infer that the rat population fell by the same proportion as complaints.
+- **How checked:** Rebuilt MANHATTAN 11 weekly counts from the NYC 311 API for the same 105-week window (1 Dec 2024–29 Nov 2026), using 105 Sunday-ending weekly bins and inclusive linear percentile interpolation (PERCENTILE.INC / linear). The reconstructed full-window P75/P90 reproduce the committed baseline exactly (41/49).
+- **Sensitivity result:** **COMPLETED — 7 Dec 2026.** Excluding the 52 weekly observations ending in 2025 leaves 53 observations. Recomputed mean = **12.0**, P75 = **14.0**, P90 = **17.8**. Compared with the full-window baseline, P75 falls by **27.0 (65.9%)** and P90 falls by **31.2 (63.7%)**.
+- **Source-snapshot caveat:** The live API reconstruction's full-window mean is **22.9048**, versus **23.2** in the committed baseline, although the full-window P75/P90 match exactly. The API query returned calendar-year totals of 176 (2024), 1,758 (2025) and 471 (2026, only through 29 Nov); the earlier 2026 observation of 474 runs through 2 Dec. Treat the mean mismatch as a small source-snapshot difference and retain it in the audit trail.
+- **Decision change:** Do not silently replace the official P75/P90 thresholds. Keep 41/49 in the operational baseline until an authorised policy review approves a change. The sensitivity result shows the 2025 spike materially affects the threshold distribution; it does not prove that the underlying rat population changed by the same proportion as complaints.
 
 ## INS-02 — QUEENS 01's 2026 partial-year total is already above 2025
 
