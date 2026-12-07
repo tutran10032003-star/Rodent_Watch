@@ -1983,7 +1983,7 @@ applyCrossFilters();
 const messages = document.getElementById("messages");
 function renderPipAnswer(source){
   const root=document.createElement("div");root.className="pip-answer";
-  const safeInline=(value)=>value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^\`]+)`/g,"<code>$1</code>");
+  const safeInline=(value)=>value.replace(/\\\*/g,"*").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^\`]+)`/g,"<code>$1</code>");
   const lines=String(source||"").replace(/\r/g,"").split("\n");
   let list=null;
   for(const raw of lines){
