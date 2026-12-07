@@ -1,0 +1,26 @@
+name: Validate Rodent Watch data and JavaScript
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check dashboard JavaScript syntax
+        run: node --check rodent-watch-enhancements.js
+      - name: Validate historical evidence and board baselines
+        run: python scripts/validate_data.py
