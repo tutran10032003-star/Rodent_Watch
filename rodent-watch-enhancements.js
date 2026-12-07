@@ -644,6 +644,16 @@ window.askPip=async function(q){
   try{
     const response=await fetch(PIP_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.25,maxOutputTokens:650}})});
     const payload=await response.json().catch(()=>({}));
+    const usage=payload?.usageMetadata;
+    if(usage){
+      console.info("[Pip token usage]",{
+        inputTokens:usage.promptTokenCount??null,
+        outputTokens:usage.candidatesTokenCount??null,
+        totalTokens:usage.totalTokenCount??null
+      });
+    }else{
+      console.warn("[Pip token usage] Worker response did not expose usageMetadata; token cost cannot be measured from this response.");
+    }
     if(!response.ok)throw new Error(payload?.error?.message||"HTTP "+response.status);
     const answer=(payload?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("\n").trim();
     if(!answer)throw new Error("AI returned an empty answer.");
