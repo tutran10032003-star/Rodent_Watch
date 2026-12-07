@@ -11,6 +11,7 @@
 - Confirmed board × month totals reconcile to 244,744 valid Community Board rows.
 - Parsed `rodent-watch-enhancements.js` with the V8 JavaScript parser: syntax passed.
 - Added a GitHub Actions workflow to repeat JavaScript syntax and data-integrity checks on pushes and pull requests.
+- GitHub Actions run #3 (run ID `47868779599`) completed successfully: both the Node syntax check and Python data-integrity validation passed.
 
 ## Not yet verified in a real browser
 - Google Sheets published CSV access and CORS.
