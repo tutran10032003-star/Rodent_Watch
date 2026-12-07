@@ -437,8 +437,8 @@ function renderDecision(){
   if(!STATE.weather)status.push('<div class="evidence-warn">Weather API unavailable. The weather step was skipped; levels are based on baseline and notes only.</div>');
   const et=etNow(),weekday=["Mon","Tue","Wed","Thu","Fri"].includes(et.weekday);
   if(!weekday)status.push('<div class="evidence-warn">Non-working day in New York. Treat this as a preview, not the formal 08:00 ET working-day review.</div>');
-  if(STATE.live7 && Object.values(STATE.live7).reduce((a,b)=>a+b,0)===0)status.push('<div class="evidence-warn">The live 311 query returned zero records across the grouped response. Check the source delay and query before relying on this snapshot.</div>');
   else if(et.hour<8)status.push('<div class="evidence-warn">Preview only: the formal decision review is at 08:00 ET on working days.</div>');
+  if(STATE.live7 && Object.values(STATE.live7).reduce((a,b)=>a+b,0)===0)status.push('<div class="evidence-warn">The live 311 query returned zero records across the grouped response. Check the source delay and query before relying on this snapshot.</div>');
   if($("decisionStatus"))$("decisionStatus").innerHTML=status.join("");
   if($("decisionKpis"))$("decisionKpis").innerHTML=
     '<article class="kpi evidence-kpi"><b>'+fmt(d.crewsAvailable??"—")+'</b><span>Shared crews available city-wide</span></article>'+
@@ -459,7 +459,7 @@ function renderDecision(){
       '<td>'+(r.site===null?"—":fmt(r.site))+' sites<div class="muted-note">'+(r.age===null?"inspection age —":fmt(r.age)+" days since inspection")+'</div></td>'+
       '<td>'+note+'</td><td>'+priority+'<div class="muted-note">'+esc(r.baseLevel===r.finalLevel?"No priority change":"Adjusted from "+r.baseLevel)+'</div></td><td>'+allocation+'</td></tr>';
   }).join("");
-  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew values conflict across Sheet rows. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
+  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew values conflict across Sheet rows. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+(r.site===null?"—":fmt(r.site))+' / '+(r.age===null?"—":fmt(r.age))+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
 }
 async function loadOperationalAndLive(){
   const status=$("decisionStatus");
