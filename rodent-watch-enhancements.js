@@ -342,7 +342,9 @@ function applyEvidenceFilters(){
     charts.monthly.data.datasets[0].pointRadius=RAW_DATA.months.map(m=>filterState.month===m?7:4);
     charts.monthly.update();
     charts.season.data.datasets[0].backgroundColor=RAW_DATA.months.map(m=>!filterState.month||filterState.month===m?"#5c8549":"#cad6c3");charts.season.update();
-    const descriptorPalette=["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"];\n    charts.type.data.datasets[0].backgroundColor=RAW_DATA.types.map((t,i)=>!filterState.type||filterState.type===t?descriptorPalette[i%descriptorPalette.length]:"#dde5d8");\n    charts.type.update();
+    const descriptorPalette=["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"];
+    charts.type.data.datasets[0].backgroundColor=RAW_DATA.types.map((t,i)=>!filterState.type||filterState.type===t?descriptorPalette[i%descriptorPalette.length]:"#dde5d8");
+    charts.type.update();
     charts.borough.data.datasets[0].backgroundColor=RAW_DATA.boroughs.map(b=>!filterState.borough||filterState.borough===b?"#699156":"#cad6c3");charts.borough.update();
     charts.weekday.data.datasets[0].backgroundColor=RAW_DATA.weekdays.map(w=>!filterState.weekday||filterState.weekday===w?"#7ea56d":"#cad6c3");charts.weekday.update();
     charts.crew.data.datasets[0].backgroundColor=RAW_DATA.boards.map(b=>!filterState.board||filterState.board===b.board?"#5c8549":"#cad6c3");charts.crew.update();
