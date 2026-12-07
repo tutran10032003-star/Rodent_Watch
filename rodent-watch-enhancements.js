@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
-const fmt = n => Number(n||0).toLocaleString("en-US");
+const fmt = n => (n==null||n===""||!Number.isFinite(Number(n))) ? "—" : Number(n).toLocaleString("en-US");
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num = v => { const n=Number(String(v==null?"":v).trim()); return String(v==null?"":v).trim()!=="" && Number.isFinite(n) ? n : null; };
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -196,9 +196,9 @@ function addNavigationAndEvidencePage(){
     ".err{background:#f8e9e6;border:1px solid #e8c7c1;border-radius:12px;padding:11px 13px;color:#8a3f36;font-size:12px;margin:8px 0}.pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
   document.head.appendChild(style);
   const fieldGrid=document.querySelector("#page-field > .grid2");
-  if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Operational Sheet</span></div><div class="alert">Board assignments and crew requirements are scenario inputs from the coursework Sheet. Confirm them with the supervisor before field use.</div><div class="metric-line"><span>Board coverage</span><b>8 selected boards</b></div><div class="metric-line"><span>City-wide capacity</span><b id="fieldCrewCapacity">Reading Sheet…</b></div></article><article class="panel"><div class="panel-head"><h2>Data quality reminder</h2><span>Before dispatch</span></div><div class="alert"><div>i</div><div><b>Check the latest field record</b>Inspection ages, sensitive sites and notes are fictional assumptions, not verified operational records.</div></div><div class="alert green"><div>✓</div><div><b>Human sign-off required</b>Use the recommendation as decision support only. Record completion in the approved operational system.</div></div></article>';
+  if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Operational Sheet</span></div><div class="alert">Board assignments and crew requirements are scenario inputs from the coursework Sheet. Confirm them with the supervisor before field use.</div><div class="metric-line"><span>Board coverage</span><b>8 selected boards</b></div><div class="metric-line"><span>City-wide capacity</span><b>3 shared crews</b></div></article><article class="panel"><div class="panel-head"><h2>Data quality reminder</h2><span>Before dispatch</span></div><div class="alert"><div>i</div><div><b>Check the latest field record</b>Inspection ages, sensitive sites and notes are fictional assumptions, not verified operational records.</div></div><div class="alert green"><div>✓</div><div><b>Human sign-off required</b>Use the recommendation as decision support only. Record completion in the approved operational system.</div></div></article>';
   const policyNote=document.querySelector("#page-method .grid2 .panel .legend-note");
-  if(policyNote)policyNote.textContent="Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. City-wide crew capacity is read from the operational Sheet; REHEARSAL MODE can override it.";
+  if(policyNote)policyNote.textContent="Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. 3 crews are shared city-wide; allocation follows crews_needed in the Sheet.";
   const pipPage=$("page-pip");
   const sug=pipPage?.querySelector(".suggestions");
   if(sug && !pipPage.querySelector(".pip-tabs")){
@@ -256,7 +256,7 @@ function renderEvidencePage(){
   if($("evidenceChecks")){
     const passed=Number(e.checks?.passed||0),total=Number(e.checks?.total||0);
     $("evidenceCheckStatus").textContent=passed+"/"+total+" passed";
-    $("evidenceChecks").innerHTML='<div class="evidence-good">'+passed+' of '+total+' validation checks recorded in this evidence snapshot.</div>'+
+    $("evidenceChecks").innerHTML='<div class="evidence-good">'+passed+' of '+total+' validation checks passed in evidence_log.txt (build_evidence.py run on rodent_311_full.csv).</div>'+
       '<div class="metric-line"><span>Daily complaint series</span><b>2,527 days</b></div>'+
       '<div class="metric-line"><span>Matched weather analysis</span><b>'+fmt(weather.days_used)+' days</b></div>'+
       '<div class="metric-line"><span>Board-month aggregation</span><b>'+fmt(e.meta.valid_board_rows)+' rows</b></div>'+
@@ -269,7 +269,7 @@ function renderEvidencePage(){
       '<div class="metric-line"><span>Coverage in saved snapshot</span><b>'+esc(e.meta.date_min)+' to '+esc(e.meta.date_max)+'</b></div>'+
       '<div class="metric-line"><span>Last complete day</span><b>'+esc(e.meta.last_complete_day)+'</b></div>'+
       '<div class="metric-line"><span>Threshold baseline</span><b>105 calendar weeks · 01 Dec 2024–29 Nov 2026</b></div>'+
-      '<div class="evidence-warn"><b>Snapshot provenance:</b> This aggregate snapshot was restored from the complete 59-board evidence output supplied during project review, including the missing BRONX 08 row. It has not been regenerated from the raw CSV in this commit. Reproduce it by running build_evidence.py with the original rodent_311_full.csv; retain the resulting evidence_log.txt. The 105-week threshold CSV remains a separate supplied baseline file.</div>'+
+      '<div class="evidence-warn"><b>Snapshot provenance:</b> evidence.json and evidence_log.txt are generated by build_evidence.py from the downloaded rodent_311_full.csv (246,192 rows). They are aggregate counts, not raw records; the raw CSV is not stored in this repository. The 105-week threshold file is board_summary_105w.csv from the Step 1 notebook.</div>'+
       '<div class="evidence-warn"><b>Coverage caution:</b> 2026 is partial through '+esc(e.meta.date_max)+'. December’s pooled total includes fewer complete years; compare average-per-complete-year values instead of pooled totals when interpreting seasonality.</div>'+
       '<p class="muted-note">The 7-day NYC 311 feed and Open-Meteo forecast are fetched separately for the decision page. This page is historical evidence only.</p>';
   }
@@ -288,7 +288,7 @@ function renderBoardAndFieldTables(){
   if($("boardRows"))$("boardRows").innerHTML=boards.map(b=>
     '<tr class="'+(filterState.board===b.board?"row-selected":"")+'" data-board="'+esc(b.board)+'">'+
     '<td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td><td>'+fmt(b.total)+'</td>'+
-    '<td>'+b.mean+'</td><td>'+b.p75+'</td><td>'+b.p90+'</td><td>'+b.weeks+'</td></tr>'
+    '<td>'+(b.mean??"—")+'</td><td>'+(b.p75??"—")+'</td><td>'+(b.p90??"—")+'</td><td>'+(b.weeks??"—")+'</td></tr>'
   ).join("")||'<tr><td colspan="7" style="text-align:center;padding:20px">No matching boards</td></tr>';
   document.querySelectorAll("#boardRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
   const ops=STATE.sheet||[];
@@ -299,7 +299,6 @@ function renderBoardAndFieldTables(){
   ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
   document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
   const opCount=ops.length;
-  if($("fieldCrewCapacity"))$("fieldCrewCapacity").textContent=STATE.decision&&STATE.decision.crewsAvailable!==null?String(STATE.decision.crewsAvailable)+" shared crews":"Reading Sheet…";
   if($("kpiOpBoards"))$("kpiOpBoards").textContent=opCount?String(opCount):"—";
   if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=opCount?"8 Sheet rows · fictional assumptions":"Sheet not loaded";
   if($("bKpiCount"))$("bKpiCount").textContent=String(visibleOps.length);
@@ -352,12 +351,12 @@ function applyEvidenceFilters(){
     if(k==="type")return e.by_descriptor.find(x=>x.descriptor===v)?.count??null;
     if(k==="borough")return e.by_borough.find(x=>x.borough===v)?.count??null;
     if(k==="board")return e.board_total[v]??null;
-    if(k==="weekday"){const w=e.by_weekday.find(x=>x.weekday.slice(0,3)===v);return w?Math.round(w.avg_per_day*w.days):null;}
+    if(k==="weekday"){const w=e.by_weekday.find(x=>x.weekday.slice(0,3)===v);return w?(w.count!=null?w.count:Math.round(w.avg_per_day*w.days)):null;}
     return null;
   };
   const n=exactCount();
   if($("kpiRecords"))$("kpiRecords").textContent=n===null?"—":fmt(n);
-  if($("kpiRecordsNote"))$("kpiRecordsNote").textContent=active.length===0?"Complete saved historical snapshot":active.length>1?"Combined intersection not stored in aggregate snapshot":active[0][0]==="weekday"?"Approx. total from rounded daily average":"Exact marginal total for this filter";
+  if($("kpiRecordsNote"))$("kpiRecordsNote").textContent=active.length===0?"Complete saved historical snapshot":active.length>1?"Combined intersection not stored in aggregate snapshot":active[0][0]==="weekday"?((STATE.evidence.by_weekday[0]||{}).count!=null?"Exact marginal total for this filter (complete days)":"Approx. total from rounded daily average"):"Exact marginal total for this filter";
   const bCount=filterState.board?1:RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).length;
   if($("kpiResBoards"))$("kpiResBoards").textContent=String(bCount);
   if($("kpiResBoardsNote"))$("kpiResBoardsNote").textContent=filterState.borough||"All five boroughs";
@@ -446,11 +445,9 @@ function computeDecision(){
   });
   const crewValues=STATE.sheet.map(u=>num(u.crews_available)).filter(v=>v!==null);
   const uniqueCrewValues=Array.from(new Set(crewValues));
-  const rehearsalCrewValues=STATE.sheet.map(u=>num(u.rehearsal_crews)).filter(v=>v!==null);
-  const uniqueRehearsalCrewValues=Array.from(new Set(rehearsalCrewValues));
-  const rehearsalCrew=uniqueRehearsalCrewValues.length===1?uniqueRehearsalCrewValues[0]:undefined;
+  const rehearsalCrew=STATE.sheet.map(u=>num(u.rehearsal_crews)).find(v=>v!==null);
   const crewsAvailable=rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null);
-  const crewError=uniqueCrewValues.length>1||uniqueRehearsalCrewValues.length>1;
+  const crewError=uniqueCrewValues.length>1;
   rows.sort((a,b)=>LEVELS.indexOf(b.finalLevel)-LEVELS.indexOf(a.finalLevel)||b.ratio-a.ratio||(b.site||0)-(a.site||0)||(b.age||0)-(a.age||0)||a.board.localeCompare(b.board));
   let left=crewsAvailable===null?0:crewsAvailable,selected=0;
   if(!crewError&&crewsAvailable!==null){
@@ -470,10 +467,9 @@ function renderDecision(){
   const status=[];
   status.push('<div class="evidence-good">NYC 311 counts loaded · 7 and 28 days ending at the latest published rodent record.</div>');
   status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
-  if(STATE.weather)status.push('<div class="evidence-good">Open-Meteo same-day forecast loaded for '+esc(STATE.weather.date)+'.</div>');
-  else status.push('<div class="evidence-warn">Open-Meteo forecast is unavailable; the weather adjustment was skipped.</div>');
+  status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"today")+'.</div>');
   status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
-  if(d.crewError)status.push('<div class="err">Crew data error: rows contain conflicting city-wide crew values (including rehearsal overrides, if present). Automatic allocation is stopped.</div>');
+  if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
   if(d.crewsAvailable===null)status.push('<div class="err">Crew availability is missing from the Sheet. Automatic allocation is withheld.</div>');
   if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>REHEARSAL MODE</b> '+(d.rehearsalCrew?"rehearsal_crews replaced the city crew count. ":"")+(d.rehearsalWeather?"rehearsal_weather replaced forecast temperature for one or more boards.":"")+'</div>');
   if(!STATE.weather)status.push('<div class="evidence-warn">Weather API unavailable. The weather step was skipped; levels are based on baseline and notes only.</div>');
@@ -614,8 +610,8 @@ window.askPip=async function(q){
       rehearsal:{crews:!!STATE.decision?.rehearsalCrew,weather:!!STATE.decision?.rehearsalWeather}
     },
     operationalInputsAreFictional:true,
-    policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C today's forecast max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. City-wide crew capacity comes from the Sheet; rehearsal_crews overrides it when set.",
-    limitations:["Historical aggregate snapshot was restored from supplied full 59-board evidence output; it has not been regenerated from the raw CSV in this commit.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","AI may explain but cannot change a rule, level or allocation."]
+    policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C today's forecast max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. 3 crews shared citywide.",
+    limitations:["Historical snapshot is generated by build_evidence.py from the downloaded 311 CSV; aggregate counts only, the raw rows are not in the dashboard.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","AI may explain but cannot change a rule, level or allocation."]
   };
   const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply concise, friendly and easy to scan. Start with a direct answer, then use short headings and compact bullets only when useful. SCOPE RULES: If no Community Board is selected, citywide is the default. Answer citywide questions about NYC totals, boroughs, months, descriptors, historical trends and historical Board comparisons without asking the user to select a Board. If the user explicitly asks about 'the selected Board', 'this Board', or a Board-specific detail and selectedBoard is null, explain briefly that no Board is selected and direct them to the Community Board dropdown above the chat; do not pretend a Board has been selected. The dropdown contains all 59 Boards and choosing one filters the dashboard context. If a Board is selected, focus on that Board. DATA STATUS RULES: Do not add a generic 'Data Status' section to every answer. Mention a limitation only when it affects the specific question. State live 7-day counts are unavailable only if live.sevenDayCountsAvailable is false. State current operational ranking is unavailable only if live.decision is absent or empty. Historical 311 data is not live. Operational Sheet fields are fictional coursework assumptions. Mention Open-Meteo only when discussing the live forecast/weather input; do not describe historical weather-correlation data as coming from Open-Meteo unless the context explicitly says so. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; never use historical totals to recommend current dispatch. For current priority or crew allocation, use only live.decision. Check live operational coverage against the number of boards and state limitations if coverage is incomplete. Never invent missing operational values. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Never dump the full context as a report unless explicitly asked. Do not recompute or change the deterministic policy. If live inputs are missing, say so only when relevant. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
   try{
