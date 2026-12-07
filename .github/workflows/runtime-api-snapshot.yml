@@ -1,0 +1,21 @@
+name: Live API runtime snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/runtime_api_snapshot.py"
+      - ".github/workflows/runtime-api-snapshot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-api-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Measure NYC 311 and Open-Meteo endpoints
+        run: python scripts/runtime_api_snapshot.py
