@@ -15,7 +15,7 @@
   --leaf:#5c8549;
   --leaf-hover:#4b703a;
   --sage-active:#dce5c6;
-  --cream:rgba(248, 242, 231, 0.88);
+  --cream:rgba(248, 242, 231, 0.89);
   --cream-solid:#f7f1e6;
   --ink:#233128;
   --muted:#5e6c62;
@@ -53,7 +53,7 @@ button{cursor:pointer}
 
 .layout{min-height:100vh;position:relative;z-index:1}
 
-/* Sidebar Olive-Moss giống mẫu */
+/* Sidebar Olive-Moss */
 .sidebar{
   position:fixed;
   inset:12px auto 12px 12px;
@@ -119,11 +119,11 @@ button{cursor:pointer}
 /* Main Content Area */
 main{margin-left:250px;min-height:100vh;background:transparent}
 .content{max-width:1560px;margin:auto;padding:22px 28px 90px}
-.page{display:none;min-height:calc(100vh - 60px)}
+.page{display:none}
 .page.active{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* Top Header & Controls giống mẫu */
+/* Top Header & Controls */
 .hero{
   display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
   margin-bottom:18px;flex-wrap:wrap;
@@ -161,10 +161,10 @@ main{margin-left:250px;min-height:100vh;background:transparent}
   box-shadow:0 6px 18px rgba(28,38,24,.16);
 }
 
-/* Nút Reset Data màu xanh lá gọn gàng */
+/* Nút Reset Data màu xanh lá luôn tương tác được */
 .leaf-reset-btn{
   display:inline-flex;align-items:center;gap:7px;
-  border:1px solid rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.78);
   background:var(--leaf);
   color:#ffffff;
   font-size:13px;
@@ -174,18 +174,24 @@ main{margin-left:250px;min-height:100vh;background:transparent}
   box-shadow:0 6px 18px rgba(45, 78, 34, .28);
   transition:all .16s ease;
 }
-.leaf-reset-btn:hover:not(:disabled){
+.leaf-reset-btn:hover{
   background:var(--leaf-hover);
   transform:translateY(-1px);
 }
-.leaf-reset-btn:disabled{
-  background:rgba(92, 133, 73, 0.55);
-  color:rgba(255,255,255,.82);
-  cursor:default;
-  box-shadow:none;
+.leaf-reset-btn.has-active{
+  background:#3f6e2d;
+  box-shadow:0 0 0 3px rgba(145, 196, 116, .42), 0 8px 20px rgba(32, 62, 22, .35);
+}
+.reset-badge{
+  background:#ffffff;
+  color:#2e5720;
+  font-size:11px;
+  font-weight:800;
+  padding:1px 7px;
+  border-radius:99px;
 }
 
-/* Filter chips strip (chỉ hiện khi có filter đang bật) */
+/* Filter chips strip */
 .active-chips-row{
   display:none;
   align-items:center;
@@ -196,7 +202,7 @@ main{margin-left:250px;min-height:100vh;background:transparent}
 .active-chips-row.has-chips{display:flex}
 .chip{
   display:inline-flex;align-items:center;gap:6px;
-  background:rgba(247, 241, 230, 0.94);border:1px solid #8eb37d;color:#274a22;
+  background:rgba(247, 241, 230, 0.95);border:1px solid #8eb37d;color:#274a22;
   font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px;
   box-shadow:0 4px 12px rgba(24,36,20,.14);
 }
@@ -215,7 +221,7 @@ main{margin-left:250px;min-height:100vh;background:transparent}
 .page-head p{margin:0;color:var(--muted);font-size:13px}
 .eyebrow{font-size:10px;color:var(--leaf);font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
 
-/* KPI Cards Frosted Cream với icon bên trái + sparkline giống mẫu */
+/* KPI Cards Frosted Cream */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}
 .kpi,.panel{
   background:var(--cream);
@@ -237,13 +243,17 @@ main{margin-left:250px;min-height:100vh;background:transparent}
 .kpi:hover{transform:translateY(-2px);border-color:#8ab377;box-shadow:0 14px 32px rgba(28,44,24,.2)}
 .kpi.selected{border:2px solid var(--leaf);background:rgba(244,250,238,.96)}
 .kpi-badge{
-  width:46px;height:46px;border-radius:50%;
-  background:rgba(116, 146, 94, 0.18);
-  color:#5c7d49;
-  display:grid;place-items:center;flex:0 0 46px;
+  width:50px;height:46px;border-radius:12px;
+  background:transparent;
+  color:#596857;
+  display:grid;place-items:center;flex:0 0 50px;
 }
-.kpi-badge.solid{background:#7d9b63;color:#fff}
-.kpi-badge svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi-badge.solid{
+  width:42px;height:42px;border-radius:50%;
+  background:#7d9b63;color:#fff;flex:0 0 42px;
+}
+.kpi-badge svg{width:38px;height:32px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kpi-badge.solid svg{width:22px;height:22px}
 .kpi-badge .fill{fill:currentColor;stroke:none}
 .kpi-body{flex:1;min-width:0}
 .kpi-value{font:800 28px/1.1 Manrope,sans-serif;letter-spacing:-.7px;color:#273529}
@@ -268,6 +278,7 @@ main{margin-left:250px;min-height:100vh;background:transparent}
 .legend-note{font-size:12px;color:var(--muted);margin-top:8px}
 
 .alert{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:var(--amberbg);border:1px solid #f0dfbd;color:#725322;font-size:13px;margin-bottom:9px}
+.alert:last-child{margin-bottom:0}
 .alert b{display:block;margin-bottom:2px;color:#5e451a}
 .alert.red{background:var(--redbg);border-color:#f0d7d2;color:#854c43}
 .alert.green{background:#e6f0e1;border-color:#cfe0c7;color:#3d6334}
@@ -452,8 +463,9 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         <span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 9.5h17"/><circle class="fill" cx="8.5" cy="13.5" r="1.1"/><circle class="fill" cx="12" cy="13.5" r="1.1"/><circle class="fill" cx="15.5" cy="13.5" r="1.1"/><circle class="fill" cx="8.5" cy="17" r="1.1"/><circle class="fill" cx="12" cy="17" r="1.1"/></svg></span>
         Response Planning
       </button>
+      <!-- Icon nón bảo hộ màu vàng kem ấm như ảnh mẫu -->
       <button data-page="field">
-        <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 13a7 7 0 0 1 14 0v1.5H5V13Z"/><path d="M12 6v4M9 7.5v3M15 7.5v3"/><path d="M3.5 14.5h17M6.5 18h11l1 2H5.5l1-2Z"/></svg></span>
+        <span class="ico" style="color:#e9bc74"><svg viewBox="0 0 24 24"><path class="fill" d="M6.5 13.5a5.5 5.5 0 0 1 11 0v1h-11v-1Z"/><path class="fill" d="M10.8 6.5h2.4v4h-2.4z"/><rect class="fill" x="4.5" y="14.2" width="15" height="2" rx="1"/><path d="M7 18.5h10l1.2 2H5.8L7 18.5Z" stroke="#e9e2cf" stroke-width="1.7"/></svg></span>
         Field Operations
       </button>
       <button data-page="pip">
@@ -495,20 +507,25 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <option value="BRONX">Bronx</option>
               <option value="STATEN ISLAND">Staten Island</option>
             </select>
-            <button type="button" class="leaf-reset-btn" id="resetFiltersBtn" disabled>
+            <button type="button" class="leaf-reset-btn" id="resetFiltersBtn" title="Reset all active filters">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-              Reset Data
+              <span>Reset Data</span>
+              <span class="reset-badge" id="resetBadge" style="display:none">0</span>
             </button>
           </div>
         </div>
 
         <div class="active-chips-row" id="filterChips"></div>
 
-        <!-- 4 KPI Cards giống mẫu -->
+        <!-- 4 KPI Cards -->
         <div class="kpis" id="overviewKpis">
           <article class="kpi" data-kpi="records">
+            <!-- Silhouette chuột ngang có đuôi cong đúng dáng chuột -->
             <div class="kpi-badge">
-              <svg viewBox="0 0 24 24"><path class="fill" d="M6 15.5c0-2.8 2.8-5 6.5-5 2.2 0 4.1.8 5.2 2l2.3.5-1.6 1.7c.1.4.1.8.1 1.2 0 1.4-1.3 2.1-3 2.1H8.5C7 18 6 17 6 15.5Z"/><circle class="fill" cx="14.5" cy="9.5" r="2.2"/><path d="M6 16.5c-2.2.2-3.5-1-3.2-2.6"/></svg>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <path class="fill" d="M45.5 16.5c1.8 0 3.2.8 4.2 1.8.8.8 1.5 1.1 2.2.9-.5 1.5-1.8 2.4-3.4 2.4-.5 2.4-2.2 4.4-4.6 5.4l1.2 4.6h-2.3l-1.4-4.1c-1.8.4-3.8.5-5.8.5h-6.5l-1.5 4.1h-2.2l1.2-4.3c-3.8-.5-6.9-2.2-8.4-4.8-1.4-2.5-1.2-5.6.3-8.1 1.6-2.7 4.8-4.5 8.8-4.7l1.6-3.4 2.1.9-1.2 2.6c2.2.2 4.2.9 5.8 1.9l1.4-2.9 2 .9-1.3 2.7c1.6.7 3 1.2 3.3 1.4ZM38.5 17.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/>
+                <path d="M14.5 23.5c-4.8.4-8.8 2.5-9.8 6-.9 3 1.2 5.4 4.2 4.6 1.8-.5 2.7-2 2.2-3.4" stroke-width="2.1"/>
+              </svg>
             </div>
             <div class="kpi-body">
               <div class="kpi-value" id="kpiRecords">246,192</div>
@@ -522,7 +539,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 
           <article class="kpi" data-kpi="boards">
             <div class="kpi-badge">
-              <svg viewBox="0 0 24 24"><path class="fill" d="M12 2.5A7 7 0 0 0 5 9.5c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
+              <svg viewBox="0 0 24 24" style="width:28px;height:28px"><path class="fill" d="M12 2.5A7 7 0 0 0 5 9.5c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
             </div>
             <div class="kpi-body">
               <div class="kpi-value" id="kpiResBoards">59</div>
@@ -550,7 +567,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 
           <article class="kpi" data-kpi="types">
             <div class="kpi-badge">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.2"/></svg>
+              <svg viewBox="0 0 24 24" style="width:28px;height:28px"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2.2"/></svg>
             </div>
             <div class="kpi-body">
               <div class="kpi-value" id="kpiCategories">5</div>
@@ -567,7 +584,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <article class="panel" id="panel-monthly">
             <div class="panel-head">
               <h2>Complaints Trend</h2>
-              <span>Click bar to filter</span>
+              <span>Click point to filter</span>
             </div>
             <div class="chart-wrap short"><canvas id="monthlyChart"></canvas></div>
             <div class="legend-note">Monthly totals aggregated across 2020–2026. Peak in Jul & Aug.</div>
@@ -618,7 +635,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         </div>
         <div class="kpis" id="categoryKpis">
           <article class="kpi" data-type="Rat sighting">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.5-3 2-4.5 4-4.5S11.5 16 12 19M12 19c.5-3 2-4.5 4-4.5s3.5 1.5 4 4.5"/></svg></div>
+            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.5-3 2-4.5 4-4.5S11.5 16 12 19M12 19c.5-3 2-4.5 4-4.5s3.5 1.5 4 4.5"/></svg></div>
             <div class="kpi-body">
               <div class="kpi-value" id="catVal0">155,577</div>
               <div class="kpi-label">Rat Sighting</div>
@@ -626,7 +643,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             </div>
           </article>
           <article class="kpi" data-type="Condition attracting rodents">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6"/></svg></div>
+            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6"/></svg></div>
             <div class="kpi-body">
               <div class="kpi-value" id="catVal1">46,094</div>
               <div class="kpi-label">Condition Attracting</div>
@@ -634,7 +651,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             </div>
           </article>
           <article class="kpi" data-type="Signs of rodents">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24"><path d="M4 18c2-4 4-6 8-6s6 2 8 6"/><circle cx="12" cy="8" r="2"/></svg></div>
+            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 18c2-4 4-6 8-6s6 2 8 6"/><circle cx="12" cy="8" r="2"/></svg></div>
             <div class="kpi-body">
               <div class="kpi-value" id="catVal2">26,984</div>
               <div class="kpi-label">Signs of Rodents</div>
@@ -642,7 +659,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             </div>
           </article>
           <article class="kpi" data-type="Mouse sighting">
-            <div class="kpi-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/></svg></div>
+            <div class="kpi-badge"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><circle cx="12" cy="12" r="6"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/></svg></div>
             <div class="kpi-body">
               <div class="kpi-value" id="catVal3">17,481</div>
               <div class="kpi-label">Mouse Sighting</div>
@@ -658,6 +675,26 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <article class="panel">
             <div class="panel-head"><h2>Average complaints by weekday</h2><span>Click weekday to filter</span></div>
             <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
+          </article>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <article class="panel">
+            <div class="panel-head"><h2>Seasonality & Peak Window</h2><span>Historical evidence note</span></div>
+            <div class="alert green">
+              <div>i</div>
+              <div><b>Seasonality is clearly visible</b>Complaint totals peak during the warm summer months of July (26,628) and August (26,612) across the 2020–2026 aggregation. This is a descriptive seasonal pattern rather than standalone proof of causation.</div>
+            </div>
+            <div class="metric-line"><span>Peak summer quarter (Jun–Aug)</span><b>78,795 complaints (32.0%)</b></div>
+            <div class="metric-line"><span>Winter trough (Dec–Feb)</span><b>42,957 complaints (17.4%)</b></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Weather & Reporting Cadence</h2><span>Notebook statistical check</span></div>
+            <div class="alert">
+              <div>i</div>
+              <div><b>Weather relationship requires care</b>Ambient temperature showed a positive overall correlation across the year, but the within-month relationship was substantially weaker. Daily rainfall correlations were near zero in notebook tests.</div>
+            </div>
+            <div class="metric-line"><span>Highest reporting weekday</span><b>Monday (114.2 avg / day)</b></div>
+            <div class="metric-line"><span>Lowest reporting weekday</span><b>Saturday (69.6 avg / day)</b></div>
           </article>
         </div>
       </section>
@@ -737,6 +774,16 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
           </article>
         </div>
+        <article class="panel" style="margin-top:14px">
+          <div class="panel-head"><h2>Recommended deployment</h2><span>Will populate after policy is confirmed</span></div>
+          <div class="alert"><div>i</div><div><b>No priority ranking is generated in this prototype.</b>The project’s exact scoring, thresholds, tie-breakers and crew allocation rules must be connected before the system can recommend deployment.</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Board</th><th>Priority score</th><th>Recommended crews</th><th>Reason</th><th>Policy status</th></tr></thead>
+              <tbody><tr><td colspan="5" style="text-align:center;color:#78877b;padding:20px">Awaiting approved decision policy</td></tr></tbody>
+            </table>
+          </div>
+        </article>
       </section>
 
       <!-- PAGE 5: FIELD OPERATIONS -->
@@ -841,6 +888,18 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Recent summary</span><b>105-week baseline</b></div>
             <div class="metric-line"><span>Statistics</span><b>Mean, P75, P90</b></div>
             <p class="legend-note">Both baselines are retained for comparison.</p>
+          </article>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <article class="panel">
+            <div class="panel-head"><h2>Decision policy</h2><span>To be documented</span></div>
+            <div class="alert"><div>i</div><div><b>Policy not hard-coded yet</b>Insert the exact priority formula, thresholds, tie-breakers, constraints and crew assignment sequence from the approved project report.</div></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>AI assistant boundaries</h2><span>Governance</span></div>
+            <div class="metric-line"><span>May do</span><b>Explain & summarise</b></div>
+            <div class="metric-line"><span>Must not do</span><b>Invent data or change priority</b></div>
+            <div class="metric-line"><span>Decision authority</span><b>Deterministic policy + staff</b></div>
           </article>
         </div>
       </section>
@@ -1131,7 +1190,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
     bctx.fill();
     bctx.restore();
 
-    // Right Vintage Streetlamp & Subway Entrance
+    // Right Vintage Streetlamp
     bctx.save();
     bctx.translate(parX * 0.55, 0);
     const lampX = bw * 0.93;
@@ -1185,7 +1244,6 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
       ctx.clearRect(0, 0, w, h);
 
       const walking = isGuide && window.pipIsTouring === true;
-      const happy = window.pipHappyPulse > 0;
       const cycle = t * (walking ? 11.5 : 3.2);
       const bounce = walking ? Math.abs(Math.sin(cycle)) * 8 : Math.sin(cycle) * 2.5;
       const tilt = walking ? Math.sin(cycle) * 0.055 : Math.sin(t * 1.4) * 0.02;
@@ -1883,7 +1941,16 @@ function applyCrossFilters(){
   chipsEl.querySelectorAll("button[data-clear]").forEach(btn => {
     btn.addEventListener("click", () => toggleFilter(btn.dataset.clear, filterState[btn.dataset.clear]));
   });
-  document.getElementById("resetFiltersBtn").disabled = activeEntries.length === 0;
+
+  const resetBtn = document.getElementById("resetFiltersBtn");
+  const resetBadge = document.getElementById("resetBadge");
+  resetBtn.classList.toggle("has-active", activeEntries.length > 0);
+  if(activeEntries.length > 0){
+    resetBadge.style.display = "inline-block";
+    resetBadge.textContent = activeEntries.length;
+  }else{
+    resetBadge.style.display = "none";
+  }
 }
 
 document.querySelectorAll("#categoryKpis .kpi").forEach(card => {
@@ -1908,7 +1975,7 @@ function askPip(q){
   addMessage(q, "user");
   const s = q.toLowerCase();
   const activeList = Object.entries(filterState).filter(([,v]) => v).map(([k,v]) => `${k}: ${v}`);
-  let a = "I’m Pip! Click any chart bar, pie slice, or Community Board row to cross-filter the dashboard just like Power BI. Use the green Reset Data button anytime to restore all records.";
+  let a = "I’m Pip! Click any chart point, pie slice, bar, or Community Board row to cross-filter the dashboard just like Power BI. Use the green Reset Data button anytime to restore all records.";
 
   if(s.includes("active") || s.includes("filter")){
     a = activeList.length
