@@ -10,8 +10,10 @@ unless the reconstructed full-window mean/P75/P90 reproduce the committed baseli
 from datetime import date, timedelta
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 import json
 import math
+import time
 
 API = "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
 START = date(2024, 12, 1)
@@ -32,26 +34,36 @@ def percentile_linear(values, p):
 
 def fetch_daily_counts():
     params = {
-        "$select": "date_trunc_ymd(created_date) as day,count(*) as n",
+        "$select": "created_date",
         "$where": (
             "complaint_type='Rodent' AND community_board='11 MANHATTAN' "
             "AND created_date >= '2024-12-01T00:00:00' "
             "AND created_date < '2026-11-30T00:00:00'"
         ),
-        "$group": "day",
-        "$order": "day",
-        "$limit": "1000",
+        "$order": "created_date",
+        "$limit": "50000",
     }
     url = API + "?" + urlencode(params)
     request = Request(url, headers={"Accept": "application/json", "User-Agent": "Rodent-Watch-INS01-sensitivity/1.0"})
-    with urlopen(request, timeout=90) as response:
-        payload = json.loads(response.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=90) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            break
+        except (HTTPError, URLError, TimeoutError) as error:
+            last_error = error
+            if attempt == 2:
+                raise RuntimeError(f"NYC 311 source query failed after 3 attempts: {error}") from error
+            time.sleep(3 * (attempt + 1))
     if not isinstance(payload, list):
         raise RuntimeError("NYC 311 API did not return a JSON array.")
+    if len(payload) >= 50000:
+        raise RuntimeError("NYC 311 response reached the 50,000-row cap; pagination is required.")
     daily = {}
     for row in payload:
-        day = date.fromisoformat(str(row["day"])[:10])
-        daily[day] = int(row["n"])
+        day = date.fromisoformat(str(row["created_date"])[:10])
+        daily[day] = daily.get(day, 0) + 1
     return daily, url
 
 
@@ -82,7 +94,7 @@ def main():
         "p90_matches_105w_baseline": round(full_p90, 1) == EXPECTED["p90"],
     }
     print("INS-01 sensitivity — MANHATTAN 11")
-    print(f"Source: {API} (live query; see workflow log for encoded request)")
+    print(f"Source: {API} (live row-level query; see workflow log for encoded request)")
     print(f"Window: {START.isoformat()} to {END.isoformat()} inclusive")
     print("Weekly convention: Sunday-ending, 105 observations; first period starts 1 Dec 2024.")
     print("Percentile method: inclusive linear interpolation (PERCENTILE.INC / linear).")
