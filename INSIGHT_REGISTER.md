@@ -1,44 +1,106 @@
 # Rodent Watch — Insight register
 
-**Evidence snapshot:** NYC 311 rodent complaint records, 1 Jan 2020–2 Dec 2026 (latest date in saved snapshot). These are complaints, not a direct measure of rat abundance. The 2026 annual figures are partial-year values and must not be compared with full-year totals without normalising for exposure time.
+**Data:** NYC 311 rodent complaints, 1 Jan 2020–2 Dec 2026 (246,192 records; `complaint_type = 'Rodent'`). The saved aggregates are `data/evidence.json` and `data/evidence_log.txt`, rebuilt from `rodent_311_full.csv` by `build_evidence.py` on 7 Dec 2026 (15/15 checks). Board thresholds are in `data/board_summary_105w.csv`.
 
-## INS-01 — MANHATTAN 11 has a sharp fall in recorded complaints in 2026
+These records measure reported complaints, not rat abundance. The 2026 data are partial-year through 2 Dec and should not be compared with full-year totals without adjusting for exposure time.
 
-- **Observed values:** 2025 = 1,758 complaints; 2026 through 2 Dec = 474 complaints.
-- **Exposure-adjusted comparison:** 2025 has 52 calendar weeks: 1,758 ÷ 52 = **33.8 complaints/week**. 1 Jan–2 Dec 2026 spans 48 weeks: 474 ÷ 48 = **9.9 complaints/week**.
-- **Historical baseline:** 105-week mean = 23.2 per week; P75 = 41; P90 = 49 (from `data/board_summary_105w.csv`).
-- **Descriptor mix:** “Signs of Rodents” = 5,795 of 9,606 recorded complaints, **60.3%**. The next-highest Board share in the saved board-level descriptor table is BRONX 01 at 13.7%.
-- **Interpretation:** MANHATTAN 11 is an outlier in descriptor mix and its recent recorded complaint rate is substantially below 2025. The 2025 spike may influence its 105-week percentile thresholds, but this is a hypothesis until the threshold distribution is recomputed with and without 2025.
-- **Do not conclude:** that the rat population fell by the same proportion, that residents stopped reporting, or that the area is safe. Complaint counts can change for multiple reasons and do not establish causation.
-- **Suggested follow-up analysis:** recompute the 105-week weekly distribution and P75/P90 with the same window definition, then perform a clearly labelled sensitivity comparison excluding 2025. Keep the official policy baseline unchanged unless an authorised policy review approves a change.
+## Summary
 
-## INS-02 — QUEENS 01 has a partial-year total already above the previous full year
+| ID | Insight | Decision relevance |
+|---|---|---|
+| INS-01 | MANHATTAN 11's 2025 spike may inflate its 105-week thresholds; sensitivity test excluding 2025 remains to be run. | Keep current thresholds until the sensitivity analysis is completed and reviewed. |
+| INS-02 | QUEENS 01's 2026 partial-year total is already 46.7% above its 2025 full-year total, while the city-wide daily rate has fallen. | Flag QUEENS 01 for review; do not change the dispatch rule based on this historical comparison alone. |
+| INS-03 | December's pooled total appears 17.4% below February, but the complete-year average is only 4.3% lower. | Show complete-year coverage and normalised averages alongside pooled totals. |
+| INS-04 | Temperature and complaints are positively associated overall, but the relationship is much weaker within months. | Retain a modest below-10°C weather downgrade; do not interpret correlation as causation. |
+| INS-05 | Mondays average 114.2 complaints and Saturdays 69.6; Saturday is 39% lower. | Use a rolling 7-day count so every weekday is represented. |
+| INS-06 | July and August have the highest monthly averages; winter months are about 40–47% lower than July. | Keep the annual P75/P90 baseline and apply the separate cold-weather downgrade; do not create seasonal thresholds without approval. |
+| INS-07 | Recorded complaints declined after 2023; 2026's daily rate is about 10% below 2025. | Keep the 105-week baseline documented and monitor descriptor-definition sensitivity. |
+| INS-08 | Rat Sighting accounts for 63.2% of all records; descriptor mix is not uniform. | Use the same descriptor definition for historical thresholds and live counts. |
 
-- **Observed values:** 2025 = 893 complaints; 2026 through 2 Dec = 1,310 complaints.
-- **Interpretation:** The partial 2026 total already exceeds the 2025 full-year total. This is a useful flag for review, but it is not evidence that the underlying rat population increased by the same amount.
-- **Caveat:** Confirm date coverage and reporting patterns before interpreting the difference. Do not treat this historical aggregate as a live dispatch signal.
+## INS-01 — MANHATTAN 11's 2025 spike may influence its thresholds
 
-## INS-03 — Raw pooled month totals can mislead when months have different complete-year coverage
+**Question:** Could the unusually high 2025 count be raising MANHATTAN 11's 105-week P75 and P90 thresholds?
 
-- **December:** pooled total = 12,200, with 6 complete years; average = **2,018.5 per complete year** (12,111 ÷ 6).
-- **February:** pooled total = 14,762, with 7 complete years; average = **2,108.9 per complete year** (14,762 ÷ 7).
-- **Interpretation:** December’s pooled total looks 17.4% below February, but the per-complete-year average is only about 4.3% lower. Always show the number of complete years alongside pooled totals and averages.
+- **Observed values:** MANHATTAN 11 recorded 1,758 complaints in 2025 (52 calendar weeks; 33.8 per week) and 474 from 1 Jan to 2 Dec 2026 (48 weeks; 9.9 per week).
+- **Historical baseline:** The 105-week mean is 23.2 complaints/week, P75 is 41 and P90 is 49, based on `data/board_summary_105w.csv`.
+- **Live-count context:** A 7-day count of 41 is approximately 4.1 times the board's 2026 weekly average of 9.9. This comparison is descriptive and does not by itself establish a change in underlying rodent abundance.
+- **Descriptor mix:** “Signs of Rodents” accounts for 5,795 of 9,606 MANHATTAN 11 records (60.3%). The next-highest board share in the saved board-level descriptor table is BRONX 01 at 13.7%.
+- **How checked:** Compare the board's weekly series over the same 105-week window with and without 2025, using the same percentile interpolation method and window boundaries.
+- **Sensitivity result:** **NOT RUN YET.** The P75/P90 values excluding 2025 have not been independently recomputed. Do not present an estimated result.
+- **Decision change:** Keep the official thresholds unchanged until the sensitivity test is completed and an authorised policy review considers the result. Do not infer that the rat population fell by the same proportion as complaints.
 
+## INS-02 — QUEENS 01's 2026 partial-year total is already above 2025
 
-## INS-04 — Rat sightings dominate the descriptor mix
+**Question:** Is QUEENS 01 moving differently from the city-wide trend?
 
-- **Question:** What type of rodent complaint makes up the largest share of the historical dataset?
-- **Observed values:** Rat Sighting = 155,577 of 246,192 records (**63.2%**); Condition Attracting Rodents = 46,094 (**18.7%**).
-- **How to check:** Recalculate descriptor counts from the source CSV grouped by `descriptor`; compare with `by_descriptor` in `data/evidence.json`. The descriptor counts should sum to 246,192.
-- **Decision relevance:** Treat the dashboard as a tool for prioritising reported rodent concerns, not as a direct estimate of rat abundance. The dominant descriptor is a sighting report, while other categories describe conditions or signs.
+- **Observed values:** QUEENS 01 recorded 893 complaints in 2025 and 1,310 from 1 Jan to 2 Dec 2026. The partial-year raw total is **46.7% higher** than the 2025 full-year total.
+- **Exposure-adjusted comparison:** Using the stated 52-week and 48-week conventions, the rates are approximately **17.2 per week** in 2025 and **27.3 per week** in 2026. The weekly rate comparison is distinct from the 46.7% raw-total increase.
+- **City context:** The city-wide daily rate fell from 85.8 complaints/day in 2025 to 77.1/day in 2026 through 2 Dec, a decrease of about 10%.
+- **Board thresholds:** QUEENS 01's 105-week P75 is 26 and P90 is 38 complaints/week.
+- **How checked:** Compare board-level annual counts and exposure-adjusted weekly rates with the city-wide daily rates; use the 105-week board threshold file for the P75/P90 context.
+- **Decision change:** Flag QUEENS 01 for monitoring and operational review. Do not treat the historical aggregate as a live dispatch signal or change the policy thresholds from this comparison alone.
 
-## INS-05 — July is the peak month after normalising for complete-year coverage
+## INS-03 — Pooled December totals give a misleading month comparison
 
-- **Question:** Which month has the highest average number of complaints per complete year?
-- **Observed values:** July = **3,804.0 complaints/year** (26,628 pooled records across 7 complete years); August = 3,801.7. July is highest, narrowly.
-- **How to check:** From `by_month`, divide each month's count from complete years by its `complete_years`; compare the resulting `avg_per_year` values. July: 26,628 ÷ 7 = 3,804.0.
-- **Decision relevance:** Use month-normalised historical context when explaining seasonal demand. Do not treat a historical monthly peak as a live trigger or change the current P75/P90 thresholds without an approved policy review.
+**Question:** Does December really have substantially fewer complaints than February?
+
+- **Observed values:** The pooled December total is 12,200, apparently 17.4% below February's 14,762.
+- **Coverage adjustment:** December has only 6 complete years in the comparison. Excluding the 89 records from partial December 2026 leaves 12,111 records, or **2,018.5 per complete year** (12,111 ÷ 6).
+- **February:** February has 7 complete years and averages **2,108.9 per complete year** (14,762 ÷ 7).
+- **Result:** The normalised December average is only about **4.3% lower** than February, not 17.4%.
+- **How checked:** Use `by_month` in `data/evidence.json`; divide the count from complete years by the number of complete years for each month.
+- **Decision change:** Present complete-year coverage and per-year averages alongside pooled totals. Do not use the unadjusted pooled comparison to claim a large seasonal difference.
+
+## INS-04 — Temperature is associated with complaint volume, but month explains part of the relationship
+
+**Question:** How strongly do daily rodent complaints move with temperature, and does the relationship remain within the same month?
+
+- **Observed values:** The weather comparison uses 2,524 matched days. The overall correlation between daily maximum temperature and complaints is **r = 0.55**.
+- **Within-month comparison:** The average of the month-specific correlations is **r = 0.22**. Examples include January 0.41, February 0.57 and July -0.01.
+- **Temperature bands:** Days below 10°C average **70.5 complaints/day** (657 days), compared with **107.0/day** at or above 10°C (1,867 days).
+- **Rain check:** Summer complaint averages are 122.1 after a rainy day and 122.5 after a dry day, showing almost no difference in this descriptive comparison.
+- **How checked:** Read the matched-day correlations and temperature-band averages in the `weather` section of `data/evidence.json`; compare the overall correlation with the within-month values.
+- **Decision change:** The evidence supports only a modest cold-weather adjustment. The policy's below-10°C downgrade should remain a cautious operational rule, not a causal claim that cold weather reduces rat abundance or complaints.
+
+## INS-05 — Complaint volume differs by weekday
+
+**Question:** Are complaints evenly distributed across the days of the week?
+
+- **Observed values:** Average daily complaints are Monday 114.2, Tuesday 113.0, Wednesday 109.2, Thursday 105.8, Friday 96.6, Saturday 69.6 and Sunday 73.5.
+- **Comparison:** Saturday averages **39% fewer complaints than Monday**.
+- **Coverage:** Each weekday has 361 complete days in the saved weekday summary. The weekday counts sum to 246,191 because the single record on 2 Dec 2026 is excluded from the complete-day calculation; the daily series contains 2,527 complete days.
+- **How checked:** Compare the `by_weekday` values in `data/evidence.json`, using average complaints per complete day rather than pooled totals alone.
+- **Decision change:** Use a rolling 7-day window for operational prioritisation so that each weekday is represented once. Avoid comparing a single weekday with a full week or interpreting reporting patterns as direct changes in rodent abundance.
+
+## INS-06 — July and August are the peak months; winter averages are lower
+
+**Question:** Which months have the highest and lowest average complaint totals after adjusting for complete-year coverage?
+
+- **Observed values:** July averages **3,804.0 complaints/year** and August **3,801.7**. Winter examples are January 2,285.0, February 2,108.9 and December 2,018.5 per complete year.
+- **Seasonal difference:** These winter monthly averages are approximately 40–47% below July's average.
+- **How checked:** Use `by_month` in `data/evidence.json` and compare each month's count from complete years divided by its number of complete years. December uses six complete years; the other months use seven.
+- **Decision change:** Retain the annual 105-week P75/P90 baseline and apply the separate below-10°C weather downgrade. Annual thresholds naturally mean fewer boards may reach High in winter. A seasonal baseline would be a separate policy change and should not be introduced without review and approval.
+
+## INS-07 — Recorded complaints declined after 2023
+
+**Question:** Does the recent city-wide trend support using a rolling historical baseline, and could changes in complaint descriptors affect the thresholds?
+
+- **Observed values:** The annual total peaked at **41,748 in 2023**. The 2025 total was **31,312**, 25.0% below 2023.
+- **Partial-year context:** The 2026 total through 2 Dec is 25,893 records. Its daily rate is approximately **77.1 complaints/day**, compared with **85.8/day** in 2025, a decrease of about 10%. Do not compare the partial-year raw total directly with a full-year total.
+- **Baseline context:** The 105-week P90 is lower than the seven-year baseline in the comparison recorded in the Step 1 analysis. Examples: BROOKLYN 04 changes from 35.0 to 20.6 complaints/week; BROOKLYN 01 changes from 40 to 27.
+- **Descriptor sensitivity:** The Step 1 change test found that removing “Condition Attracting Rodents” would remove 18.8% of rows and reduce mean P90 by 18.1%, with board-level changes ranging from 0% to 38.9%.
+- **How checked:** Compare annual totals and daily rates in `data/evidence.json` and retain the descriptor-removal change-test result as a sensitivity check from the Step 1 notebook analysis.
+- **Decision change:** Keep the documented 105-week baseline for the current policy and make the descriptor definition explicit. Recalculate both historical thresholds and live counts together if the complaint-type/descriptor inclusion rule changes.
+
+## INS-08 — Rat Sighting is the dominant complaint descriptor
+
+**Question:** Which descriptor categories make up the historical rodent complaint dataset?
+
+- **Observed values:** Rat Sighting = **155,577 (63.2%)**; Condition Attracting Rodents = **46,094 (18.7%)**; Signs of Rodents = **26,984 (11.0%)**; Mouse Sighting = **17,481 (7.1%)**; Rodent Bite – PCS Only = **56**. The counts sum to 246,192.
+- **How checked:** Recalculate descriptor counts from the source CSV grouped by `descriptor` and compare them with `by_descriptor` in `data/evidence.json`.
+- **Interpretation:** The dataset combines sightings, signs and conditions that may attract rodents. These categories are not interchangeable measures of rat abundance.
+- **Decision change:** Use the same descriptor definition when calculating historical P75/P90 thresholds and live complaint counts. If the definition changes, rebuild both sides consistently and document the impact before changing the operational policy.
 
 ## Evidence integrity note
 
-The snapshot was rebuilt from the source CSV on 7 Dec 2026 (15/15 checks). An earlier hand-restored snapshot had “Signs of Rodents” and “Mouse Sighting” swapped for 13 boards; the rebuild corrected this.
+The snapshot was rebuilt from the source CSV on 7 Dec 2026 (15/15 checks). An earlier hand-restored snapshot had “Signs of Rodents” and “Mouse Sighting” swapped for 13 boards; the rebuild corrected this. Checks 1–7 compare with the Step 1 notebook output; checks 8–15 are internal consistency checks.
