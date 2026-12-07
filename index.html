@@ -64,14 +64,14 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
 .sidebar-bottom{font-size:11px}
 .topbar .crumb{font-size:14px}
 .date,.status{font-size:12px}
-#pipGuide{position:fixed;right:26px;bottom:24px;z-index:40;display:flex;align-items:flex-end;gap:12px;max-width:min(440px,calc(100vw - 28px));pointer-events:none}
-#pipGuide .guide-copy{pointer-events:auto;background:rgba(255,253,247,.96);border:1px solid #fff;border-radius:18px 18px 5px 18px;padding:14px 16px;box-shadow:0 12px 32px #263e3530;max-width:300px;color:#29443b}
-#pipGuide strong{display:block;font:800 15px Manrope,sans-serif;margin-bottom:4px}
+#pipGuide{position:fixed;left:22px;bottom:18px;z-index:40;display:flex;align-items:flex-end;gap:14px;max-width:min(650px,calc(100vw - 32px));pointer-events:none;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+#pipGuide .guide-copy{pointer-events:auto;background:rgba(255,253,247,.94);border:1px solid #fff;border-radius:20px 20px 20px 5px;padding:16px 18px;box-shadow:0 12px 32px #263e3530;max-width:340px;color:#29443b;position:relative;margin-bottom:90px}
+#pipGuide .guide-copy:after{content:"";position:absolute;left:-13px;bottom:28px;border-width:10px 13px 10px 0;border-style:solid;border-color:transparent rgba(255,253,247,.96) transparent transparent}\n#pipGuide strong{display:block;font:800 15px Manrope,sans-serif;margin-bottom:4px}
 #pipGuide p{margin:0;font-size:13px;line-height:1.45}
 #pipGuide .guide-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
 #pipGuide button{border:1px solid #cbd9ce;border-radius:20px;padding:7px 11px;background:#fff;color:#315d4a;font-size:12px;font-weight:700;pointer-events:auto}
 #pipGuide button.primary{background:#28564a;color:#fff;border-color:#28564a}
-#pipGuide .guide-avatar{width:116px;height:142px;flex:0 0 116px;background:transparent;pointer-events:none}
+#pipGuide .guide-avatar{width:230px;height:285px;flex:0 0 230px;background:transparent;pointer-events:none;filter:drop-shadow(0 12px 12px rgba(35,42,30,.2))}
 #pipGuide .guide-avatar canvas{width:100%;height:100%;display:block}
 #tourSpotlight{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
 #tourSpotlight.active{display:block}
@@ -87,11 +87,11 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
  .chart-wrap{height:235px}.chart-wrap.short{height:210px}
  .page-head h1{font-size:24px}.page-head p{font-size:12px}
  th{font-size:10px}td{font-size:12px}
- #pipGuide{right:10px;bottom:72px;gap:5px;max-width:calc(100vw - 20px)}
- #pipGuide .guide-copy{max-width:min(245px,calc(100vw - 120px));padding:11px 12px}
+ #pipGuide{left:6px;bottom:70px;gap:4px;max-width:calc(100vw - 12px)}
+ #pipGuide .guide-copy{max-width:min(250px,calc(100vw - 112px));padding:11px 12px;margin-bottom:60px}
  #pipGuide strong{font-size:13px}#pipGuide p{font-size:12px}
- #pipGuide .guide-avatar{width:90px;height:112px;flex-basis:90px}
- #pipToggle{right:12px;bottom:73px}
+ #pipGuide .guide-avatar{width:145px;height:190px;flex-basis:145px}
+ #pipToggle{left:12px;right:auto;bottom:73px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -340,12 +340,42 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
       m.scale.set(a[2], 0.9*a[2], 0.9*a[2]); m.position.set(a[0], 0.18 + 0.27*a[2], a[1]);
     });
 
+    /* Human residents establish the real-world scale: rats stay tiny at ankle height. */
+    const pedestrians=[];
+    function person(x,z,coat,phase){
+      const g=new THREE.Group();
+      const skin=L(0xd9a783), clothes=L(coat), dark=L(0x39464a), shoe=L(0x463b34);
+      const torso=new THREE.Mesh(new THREE.CylinderGeometry(.19,.25,.62,10),clothes);torso.position.y=.98;g.add(torso);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.16,14,12),skin);head.position.y=1.42;g.add(head);
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),L(0x514037));hair.position.set(0,1.52,-.025);g.add(hair);
+      const arms=[];
+      [-1,1].forEach(side=>{const arm=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.48,8),clothes);arm.position.set(side*.24,1.0,0);arm.rotation.z=side*-.18;g.add(arm);arms.push(arm);});
+      const legs=[];
+      [-1,1].forEach(side=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.48,8),dark);leg.position.set(side*.105,.43,0);g.add(leg);legs.push(leg);const foot=new THREE.Mesh(new THREE.BoxGeometry(.13,.08,.25),shoe);foot.position.set(side*.105,.18,.07);g.add(foot);});
+      g.position.set(x,0,z);g.scale.setScalar(.9);scene.add(g);
+      pedestrians.push({g,legs,arms,phase,speed:.7+phase*.08,baseX:x});
+    }
+    person(-4.75,2.4,0x557c70,.3);person(4.72,-1.8,0x9b6551,1.4);
+    person(-4.55,-8.5,0x6a7894,2.5);person(4.7,-13.5,0xb18a50,3.2);
+    function animatePeople(t){
+      pedestrians.forEach(p=>{const k=t*p.speed+p.phase;p.g.position.x=p.baseX+Math.sin(t*.16+p.phase)*.18;p.legs[0].rotation.x=Math.sin(k)*.42;p.legs[1].rotation.x=-Math.sin(k)*.42;p.arms[0].rotation.x=-Math.sin(k)*.2;p.arms[1].rotation.x=Math.sin(k)*.2;});
+    }
+    /* Restaurant street furniture and warm shopfronts make the street feel inhabited. */
+    [-1,1].forEach((side,idx)=>{
+      const x=side*5.25,z=-1.5-idx*5.5;
+      const awning=new THREE.Mesh(new THREE.BoxGeometry(1.0,.12,2.2),L(idx?0xb96e50:0xb65f4e));awning.position.set(x,2.35,z);scene.add(awning);
+      for(let stripe=0;stripe<6;stripe++){const panel=new THREE.Mesh(new THREE.BoxGeometry(1.02,.13,.16),L(stripe%2?0xf3e3c9:0xb65f4e));panel.position.set(x,2.29,z-1+stripe*.4);scene.add(panel);}
+      const counter=new THREE.Mesh(new THREE.BoxGeometry(.72,.72,.95),L(0x80634b));counter.position.set(side*4.85,.38,z-1.6);scene.add(counter);
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.07,16),L(0x9b7955));table.position.set(side*4.35,.72,z+1.25);scene.add(table);
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.68,8),L(0x66513d));stem.position.set(side*4.35,.36,z+1.25);scene.add(stem);
+    });
+
     /* background rats: big, round, upright, waddling across the road */
     const furs = [0xd9c7b0, 0xa99a8e, 0x8c7769, 0xf0e2d0, 0xb5a08a, 0x9fa8b3, 0xc9a98a];
     const rats = furs.map((f, i) => {
       const a = makeCuteRat({fur:f});
-      const lane = 8 - i*3.1, scale = 0.95 + i*0.17;
-      a.root.scale.setScalar(scale); a.root.position.set(-4 + rnd()*8, 0.95*scale, lane);
+      const lane = 8 - i*3.1, scale = 0.18 + i*0.018;
+      a.root.scale.setScalar(scale); a.root.position.set(-4 + rnd()*8, 0.22*scale, lane);
       a.rig.traverse(m => { if(m.isMesh) m.receiveShadow = true; });
       scene.add(a.root);
       return {a, lane, scale, dir: i%2 ? 1 : -1, speed: 1.0 + rnd()*1.3, x: -4 + rnd()*8, phase: rnd()*6, pause: 0};
@@ -360,7 +390,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
         const moving = r.pause <= 0, k = t*r.speed*4.2 + r.phase, a = r.a;
         a.root.position.x = r.x;
         a.root.rotation.y = r.dir > 0 ? PI/2 - 0.6 : -PI/2 + 0.6;
-        a.root.position.y = 0.95*r.scale + (moving ? Math.abs(Math.sin(k))*0.08*r.scale : 0);
+        a.root.position.y = 0.22*r.scale + (moving ? Math.abs(Math.sin(k))*0.035*r.scale : 0);
         a.rig.rotation.z = moving ? Math.sin(k)*0.09 : 0;
         a.feet[0].position.y = -0.78 + (moving ? Math.max(0, Math.sin(k))*0.12 : 0);
         a.feet[1].position.y = -0.78 + (moving ? Math.max(0, -Math.sin(k))*0.12 : 0);
@@ -370,7 +400,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
       });
     }
     street = {
-      scene, cam, look, updateRats,
+      scene, cam, look, updateRats, animatePeople,
       size(){ const w = window.innerWidth, h = window.innerHeight; bgR.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); },
       render(){ bgR.render(scene, cam); }
     };
@@ -395,7 +425,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
     }catch(e){pipR=null;}
   }
   function pipSize(){if(!pipR||!pipCam||!pipHost)return;const w=Math.max(1,pipHost.clientWidth),h=Math.max(1,pipHost.clientHeight);pipR.setSize(w,h,false);pipCam.aspect=w/h;pipCam.updateProjectionMatrix();}
-  function updatePip(t,dt){if(!pipActor)return;pipActor.root.position.y=-0.05+Math.sin(t*2.2)*0.035;pipActor.head.rotation.y=Math.sin(t*1.1)*0.12;pipActor.arms[1].rotation.z=-0.25+Math.sin(t*2.4)*0.12;}
+  function updatePip(t,dt){if(!pipActor)return;const walking=window.pipIsTouring===true;const k=t*(walking?8:2.2);pipActor.root.position.y=-0.05+(walking?Math.abs(Math.sin(k))*0.10:Math.sin(k)*0.025);pipActor.root.position.x=walking?Math.sin(t*0.75)*0.22:0;pipActor.root.rotation.y=walking?Math.sin(t*0.75)*0.22:Math.sin(t*0.45)*0.08;pipActor.rig.rotation.z=walking?Math.sin(k)*0.07:0;pipActor.head.rotation.y=Math.sin(t*1.1)*0.12;pipActor.arms[0].rotation.z=walking?-0.35+Math.sin(k+Math.PI)*0.5:-0.2;pipActor.arms[1].rotation.z=walking?0.35+Math.sin(k)*0.5:-0.25+Math.sin(t*2.4)*0.12;pipActor.feet[0].position.y=-0.78+(walking?Math.max(0,Math.sin(k))*0.17:0);pipActor.feet[1].position.y=-0.78+(walking?Math.max(0,-Math.sin(k))*0.17:0);pipActor.tail.rotation.y=Math.sin(k*.7)*.25;}
 
   /* ---------------- one loop for everything ---------------- */
   let last = performance.now(), t = 0, running = true, prog = 0, camZ = 11, camY = 2.2, camX = 0, tx = 0;
@@ -405,7 +435,7 @@ th{font-size:11px}td{font-size:13px;padding:13px 11px}
   }
   function drawAll(dt){
     if(street){
-      street.updateRats(dt, t);
+      street.updateRats(dt, t);\n      street.animatePeople(t);
       prog = scrollProgress();
       const tz = 11 - prog*2.8, ty = 2.2 + prog*0.5;       // slow dolly into the street while scrolling
       camZ += (tz - camZ)*0.06; camY += (ty - camY)*0.06; camX += (tx - camX)*0.04;
@@ -476,10 +506,10 @@ document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefau
  ];
  let step=-1;
  function say(t,txt,actions){title.textContent=t;copy.textContent=txt;const box=guide.querySelector(".guide-actions");box.innerHTML="";(actions||[]).forEach(a=>{const b=document.createElement("button");b.textContent=a.label;b.className=a.primary?"primary":"";b.addEventListener("click",a.run);box.appendChild(b)});}
- function finish(){step=-1;spotlight.classList.remove("active");say("Need a hand?","I’m here if you want help finding a chart, understanding a board or navigating the workspace.",[{label:"Show me the tour",primary:true,run:next},{label:"Hide Pip",run:hide}]);}
- function next(){step++;if(step>=steps.length){finish();return}const v=steps[step];showPage(v.page);spotlight.classList.add("active");label.textContent=v.label;say(v.title,v.text,[{label:step===steps.length-1?"Finish tour":"Next",primary:true,run:next},{label:"Exit tour",run:finish}]);}
- function hide(){guide.style.display="none";toggle.style.display="block";spotlight.classList.remove("active");}
- function show(){guide.style.display="flex";toggle.style.display="none";say("Hi, I’m Pip!","Welcome to Rodent Watch. Would you like a quick tour of the dashboard?",[{label:"Take the tour",primary:true,run:next},{label:"Maybe later",run:finish}]);}
+ function finish(){step=-1;window.pipIsTouring=false;guide.style.transform="translateX(0)";spotlight.classList.remove("active");say("Need a hand?","I’m here if you want help finding a chart, understanding a board or navigating the workspace.",[{label:"Show me the tour",primary:true,run:next},{label:"Hide Pip",run:hide}]);}
+ function next(){step++;window.pipIsTouring=true;guide.style.transform=step%2?"translateX(0)":"translateX(0)";if(step>=steps.length){finish();return}const v=steps[step];showPage(v.page);spotlight.classList.add("active");label.textContent=v.label;say(v.title,v.text,[{label:step===steps.length-1?"Finish tour":"Next",primary:true,run:next},{label:"Exit tour",run:finish}]);}
+ function hide(){window.pipIsTouring=false;guide.style.display="none";toggle.style.display="block";spotlight.classList.remove("active");}
+ function show(){window.pipIsTouring=false;guide.style.transform="translateX(0)";guide.style.display="flex";toggle.style.display="none";say("Hi, I’m Pip!","Welcome to Rodent Watch. Would you like a quick tour of the dashboard?",[{label:"Take the tour",primary:true,run:next},{label:"Maybe later",run:finish}]);}
  start.addEventListener("click",next);later.addEventListener("click",finish);toggle.addEventListener("click",show);
  show();
 })();
