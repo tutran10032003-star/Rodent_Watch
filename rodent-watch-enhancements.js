@@ -43,22 +43,39 @@ function normBoard(raw){
   m=s.match(/^(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND)\s+(\d{1,2})$/);
   return m ? m[1]+" "+m[2].padStart(2,"0") : s;
 }
-async function getText(url){
-  const r=await fetch(url,{cache:"no-store"});
-  if(!r.ok) throw new Error("HTTP "+r.status+" while loading "+url.split("?")[0]);
-  return r.text();
+async function requestWithRetry(url, readBody){
+  let lastError=null;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const response=await fetch(url,{cache:"no-store"});
+      if(!response.ok){
+        const error=new Error("HTTP "+response.status+" while loading "+url.split("?")[0]);
+        if(response.status!==429&&response.status<500)throw error;
+        lastError=error;
+      }else{
+        return await readBody(response);
+      }
+    }catch(error){
+      if(error.message&&/^HTTP 4\d\d/.test(error.message)&&!/^HTTP 429/.test(error.message))throw error;
+      lastError=error;
+    }
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+  }
+  throw lastError||new Error("Request failed: "+url.split("?")[0]);
 }
-async function getJSON(url){
-  const r=await fetch(url,{cache:"no-store"});
-  if(!r.ok) throw new Error("HTTP "+r.status+" while loading "+url.split("?")[0]);
-  return r.json();
-}
-function localIso(d){return d.toISOString().slice(0,19);}
+async function getText(url){return requestWithRetry(url,response=>response.text());}
+async function getJSON(url){return requestWithRetry(url,response=>response.json());}
 async function latestRodentTime(){
-  const params=new URLSearchParams({"$select":"max(created_date) as latest","$where":"complaint_type='Rodent'","$limit":"1"});
+  const year=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric"}).format(new Date());
+  const params=new URLSearchParams({
+    "$select":"created_date",
+    "$where":"complaint_type='Rodent' AND created_date >= '"+year+"-01-01T00:00:00'",
+    "$order":"created_date DESC",
+    "$limit":"1"
+  });
   const rows=await getJSON(NYC_311+"?"+params.toString());
-  if(!rows[0]||!rows[0].latest)throw new Error("Could not read the latest NYC 311 rodent timestamp.");
-  return String(rows[0].latest).slice(0,19);
+  if(!rows[0]||!rows[0].created_date)throw new Error("Could not read a current-year published NYC 311 rodent timestamp.");
+  return String(rows[0].created_date).slice(0,19);
 }
 function minusDays(iso,days){
   return new Date(new Date(iso+"Z").getTime()-days*86400000).toISOString().slice(0,19);
