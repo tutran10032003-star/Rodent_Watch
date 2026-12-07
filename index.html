@@ -1,364 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102f35">
-  <title>Rodent Watch · City Response Command</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --night:#102f35;--night2:#19464a;--ink:#18373a;--muted:#668080;
-      --paper:#f4f3e9;--card:#fffef8;--line:#dce4d9;--green:#b7d9a8;
-      --green-dark:#356c50;--mint:#e4f0df;--gold:#e8c879;--orange:#d98d58;
-      --red:#c96d5d;--shadow:0 12px 32px rgba(18,49,49,.09);
-      --radius:22px;
-    }
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "DM Sans",sans-serif;min-height:100vh}
-    button{font:inherit;cursor:pointer}
-    .app-shell{min-height:100vh;overflow:hidden}
-    .topbar{position:sticky;top:0;z-index:50;background:rgba(16,47,53,.97);color:#f8f6e9;backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}
-    .topbar-inner{max-width:1440px;margin:auto;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{display:flex;align-items:center;gap:12px;min-width:220px}
-    .brand-mark{width:42px;height:42px;border-radius:14px;background:#d9e8c7;display:grid;place-items:center;color:var(--night);font-size:23px;box-shadow:inset 0 -3px 0 rgba(16,47,53,.1)}
-    .brand-name{font-weight:800;letter-spacing:.02em;font-size:16px}
-    .brand-sub{font-size:10px;color:#b8d0c4;letter-spacing:.15em;text-transform:uppercase}
-    .top-status{display:flex;align-items:center;gap:8px;color:#d4e4d8;font-size:12px}
-    .live-dot{width:8px;height:8px;border-radius:50%;background:#a9d99b;box-shadow:0 0 0 4px rgba(169,217,155,.13)}
-    .top-date{color:#c1d0c8;font-size:12px}
-    .nav-wrap{background:#173d42;border-top:1px solid rgba(255,255,255,.07)}
-    .nav{max-width:1440px;margin:auto;padding:0 26px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
-    .nav::-webkit-scrollbar{display:none}
-    .nav-btn{flex:0 0 auto;border:0;background:transparent;color:#bfd0c8;padding:13px 16px 12px;font-size:12px;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
-    .nav-btn:hover{color:white;background:rgba(255,255,255,.05)}
-    .nav-btn.active{color:#fff8df;border-color:var(--gold)}
-    main{max-width:1440px;margin:auto;padding:25px 26px 70px}
-    .hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(112deg,#183f43 0%,#285d55 58%,#73936d 100%);color:#fff9e9;padding:30px 34px;min-height:210px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:var(--shadow)}
-    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-    .hero:before{width:360px;height:360px;right:80px;top:-210px;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
-    .hero:after{width:260px;height:100px;right:0;bottom:-45px;background:rgba(12,43,43,.2);filter:blur(18px)}
-    .hero-copy{position:relative;z-index:2;max-width:700px}
-    .eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:800;color:#d5e6c6}
-    h1,h2,h3,p{margin-top:0}
-    h1{font:700 clamp(29px,4vw,43px)/1.08 Fraunces,serif;margin:9px 0 10px;letter-spacing:-.02em}
-    .hero p{color:#d7e5d9;max-width:570px;margin:0;font-size:13px}
-    .hero-side{position:relative;z-index:2;display:flex;align-items:center;gap:14px}
-    .hero-note{max-width:160px;color:#e3eddf;font-size:11px;line-height:1.5}
-    .pip-badge{width:126px;height:126px;flex:0 0 126px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#f4e8cf,#d5e1c4);display:grid;place-items:center;border:5px solid rgba(255,255,255,.22);box-shadow:0 12px 25px rgba(0,0,0,.2);transform:rotate(-5deg)}
-    .pip-badge svg{width:104px;height:104px}
-    .section{display:none;animation:fade .25s ease}
-    .section.active{display:block}
-    @keyframes fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
-    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:27px 0 14px}
-    .section-heading h2{font:700 23px Fraunces,serif;margin:0}
-    .section-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
-    .subtle{font-size:11px;color:var(--muted)}
-    .grid{display:grid;gap:14px}
-    .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:17px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:0 4px 16px rgba(18,49,49,.035);min-width:0}
-    .kpi{position:relative;overflow:hidden;min-height:120px}
-    .kpi:after{content:"";position:absolute;width:72px;height:72px;border-radius:50%;right:-20px;bottom:-24px;background:var(--mint)}
-    .kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:800}
-    .kpi-value{font:700 32px Fraunces,serif;margin:8px 0 3px;color:var(--night)}
-    .kpi-foot{font-size:11px;color:var(--muted)}
-    .kpi-icon{position:absolute;right:15px;top:15px;font-size:18px;z-index:1}
-    .two-col{grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr)}
-    .three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .card-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-    .card-title h3{font-size:14px;margin:0;font-weight:800}
-    .tag{font-size:10px;font-weight:800;border-radius:999px;padding:5px 9px;background:#edf3e9;color:#477052;white-space:nowrap}
-    .chart-placeholder{height:210px;border-radius:15px;border:1px dashed #bdcfc0;background:linear-gradient(180deg,#f8faf3,#f0f5eb);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#698078}
-    .chart-placeholder strong{font:700 17px Fraunces,serif;color:#31584c;margin-bottom:5px}
-    .chart-placeholder span{font-size:11px;max-width:270px}
-    .mini-bars{height:155px;display:flex;align-items:end;gap:10px;padding:12px 5px 0}
-    .mini-bars div{flex:1;background:#c9dfbd;border-radius:8px 8px 3px 3px;min-width:12px;position:relative}
-    .mini-bars div:nth-child(3n){background:#e8c879}
-    .mini-bars div:after{content:attr(data-label);position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--muted)}
-    .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:29px}
-    .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:#c9dfbd}
-    .notice{border-radius:15px;padding:13px 15px;background:#f8f1db;border:1px solid #e8d9a9;color:#745b25;font-size:12px}
-    .notice strong{color:#5d471b}
-    .data-table{width:100%;border-collapse:collapse;font-size:12px}
-    .data-table th{text-align:left;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.1em;padding:10px 8px;border-bottom:1px solid var(--line)}
-    .data-table td{padding:12px 8px;border-bottom:1px solid #edf0e9}
-    .data-table tr:last-child td{border-bottom:0}
-    .empty-row{text-align:center!important;color:#81928a;padding:25px!important}
-    .priority-list{display:grid;gap:9px}
-    .priority-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f6f7ef;border:1px solid #e7ebdf;border-radius:13px;padding:12px}
-    .priority-left{display:flex;align-items:center;gap:10px}
-    .priority-number{width:28px;height:28px;border-radius:9px;background:#e3eddb;color:#3f6b4c;display:grid;place-items:center;font-weight:800;font-size:11px}
-    .priority-row b{font-size:12px}
-    .priority-row small{display:block;color:var(--muted);font-size:10px}
-    .priority-pill{font-size:9px;font-weight:800;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:#f3e8c7;color:#795d20}
-    .method-list{display:grid;gap:12px}
-    .method-item{display:flex;gap:12px;align-items:flex-start}
-    .method-icon{width:32px;height:32px;border-radius:11px;background:var(--mint);display:grid;place-items:center;flex:0 0 32px}
-    .method-item b{font-size:12px}
-    .method-item p{margin:3px 0 0;font-size:11px;color:var(--muted)}
-    .assistant-layout{display:grid;grid-template-columns: minmax(250px,.75fr) minmax(0,1.25fr);gap:16px;align-items:start}
-    .pip-panel{background:linear-gradient(145deg,#e6efdc,#f7f5e9);border:1px solid #d5e2ce;border-radius:24px;padding:20px;text-align:center}
-    .pip-large{width:170px;height:170px;margin:0 auto 12px;display:grid;place-items:center}
-    .pip-large svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px rgba(36,65,48,.13))}
-    .pip-panel h3{font:700 22px Fraunces,serif;margin:0 0 4px}
-    .pip-panel p{font-size:11px;color:#60776a;margin:0}
-    .chat-card{padding:0;overflow:hidden}
-    .chat-head{padding:16px 19px;background:var(--night2);color:white;display:flex;align-items:center;justify-content:space-between}
-    .chat-head b{font-size:13px}
-    .chat-head span{font-size:10px;color:#c5d9cb}
-    .chat-messages{padding:18px;min-height:240px;max-height:390px;overflow:auto;display:flex;flex-direction:column;gap:12px;background:#fbfcf6}
-    .bubble{max-width:88%;padding:11px 13px;border-radius:15px;font-size:12px;line-height:1.55}
-    .bubble.pip{background:#e9f1e3;border:1px solid #d7e5cf;border-top-left-radius:4px;align-self:flex-start}
-    .bubble.user{background:#214d4d;color:white;border-top-right-radius:4px;align-self:flex-end}
-    .chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:white}
-    .chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:12px;outline:none}
-    .chat-form input:focus{border-color:#6d9c79;box-shadow:0 0 0 3px #e6f0e2}
-    .send-btn,.primary-btn{border:0;border-radius:12px;background:#285e50;color:white;font-weight:800;padding:10px 15px;font-size:11px}
-    .quick-prompts{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 15px;background:#fff}
-    .quick-prompts button{border:1px solid #d9e5d5;border-radius:999px;background:#f5f8f0;color:#42634d;padding:7px 10px;font-size:10px;font-weight:700}
-    .quick-prompts button:hover{background:#e6f0df}
-    .footer{padding:24px 0 8px;text-align:center;color:#83948a;font-size:10px}
-    .floating-pip{position:fixed;right:22px;bottom:22px;z-index:60;border:0;background:#d9e9ce;width:64px;height:64px;border-radius:50%;box-shadow:0 8px 25px rgba(16,47,53,.22);display:grid;place-items:center;transition:.2s}
-    .floating-pip:hover{transform:translateY(-3px) scale(1.04)}
-    .floating-pip svg{width:54px;height:54px}
-    .welcome-pop{position:fixed;right:98px;bottom:29px;z-index:59;width:min(290px,calc(100vw - 120px));background:#fffef8;border:1px solid #d6e2d2;border-radius:18px;padding:13px 15px;box-shadow:var(--shadow);animation:pop .45s ease}
-    @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-    .welcome-pop b{font-size:12px;display:block;margin-bottom:3px}
-    .welcome-pop p{font-size:11px;color:var(--muted);margin:0}
-    .welcome-pop button{border:0;background:none;color:#397052;font-weight:800;font-size:10px;padding:7px 0 0}
-    .mobile-hint{display:none}
-    @media(max-width:850px){
-      .topbar-inner{padding:11px 16px}.nav{padding:0 12px}main{padding:18px 15px 65px}
-      .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}
-      .hero{padding:25px 22px}.hero-side{gap:7px}.pip-badge{width:100px;height:100px;flex-basis:100px}.pip-badge svg{width:83px}
-      .assistant-layout{grid-template-columns:1fr 1.4fr}
-    }
-    @media(max-width:600px){
-      .brand{min-width:0}.top-date{display:none}.top-status{font-size:10px}
-      .brand-name{font-size:14px}.brand-sub{font-size:8px}
-      .nav-btn{padding:12px 13px;font-size:11px}
-      main{padding:13px 12px 85px}
-      .hero{min-height:185px;padding:22px 18px;border-radius:21px}
-      .hero p{font-size:11px;max-width:310px}
-      .hero-side{position:absolute;right:8px;bottom:7px;opacity:.95}
-      .hero-note{display:none}.pip-badge{width:74px;height:74px;flex-basis:74px;border-width:3px}.pip-badge svg{width:64px}
-      .hero-copy{padding-right:24px}
-      .section-heading{margin:22px 0 12px;align-items:start}.section-heading h2{font-size:20px}
-      .kpi-grid{gap:9px}.card{padding:14px;border-radius:17px}.kpi{min-height:108px;padding:13px}
-      .kpi-value{font-size:28px}.kpi-label{font-size:9px}
-      .three-col{grid-template-columns:1fr}
-      .assistant-layout{grid-template-columns:1fr}
-      .pip-panel{display:flex;align-items:center;text-align:left;gap:13px;padding:13px}
-      .pip-large{width:86px;height:86px;flex:0 0 86px;margin:0}
-      .pip-panel h3{font-size:19px}
-      .chat-messages{min-height:220px}
-      .floating-pip{width:57px;height:57px;right:13px;bottom:13px}.floating-pip svg{width:48px}
-      .welcome-pop{right:80px;bottom:19px}
-      .data-table{min-width:480px}.table-scroll{overflow-x:auto}
-      .mobile-hint{display:block;font-size:9px;color:var(--muted);margin-top:7px}
-    }
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b3d">
+<title>Rodent Watch | Operations & Decision Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#173b3d;--navy2:#214d4d;--green:#47765d;--green2:#dce9dc;--sage:#edf3eb;--paper:#f5f7f3;--white:#fff;--ink:#203638;--muted:#718184;--line:#e1e8e2;--amber:#b77a2d;--amberbg:#fbf1df;--red:#b75d52;--redbg:#f8e9e6;--shadow:0 8px 26px rgba(27,59,57,.06);--radius:17px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.5 "DM Sans",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.layout{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:var(--navy);color:#eaf1eb;padding:22px 15px;display:flex;flex-direction:column;z-index:20}.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 24px}.brand-icon{width:39px;height:39px;border-radius:12px;background:#dce9dc;color:var(--navy);display:grid;place-items:center;font-size:21px}.brand b{font:800 14px Manrope,sans-serif;letter-spacing:.06em}.brand small{display:block;color:#a9c2b5;font-size:9px;letter-spacing:.13em;text-transform:uppercase}.nav-label{font-size:9px;color:#8da9a0;letter-spacing:.14em;text-transform:uppercase;padding:12px 10px 7px}.nav{display:grid;gap:4px}.nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:10px;padding:11px 12px;color:#c5d5cd;background:transparent;text-align:left;font-size:12px;font-weight:600}.nav button:hover,.nav button.active{background:#2b5553;color:white}.nav button.active{box-shadow:inset 3px 0 #c5d9b8}.nav .ico{width:18px;text-align:center;font-size:15px}.sidebar-bottom{margin-top:auto;border-top:1px solid #345b59;padding:16px 9px 0;color:#a9c2b5;font-size:10px}.sidebar-bottom strong{display:block;color:#e6eee8;font-size:11px;margin-bottom:3px}
+main{margin-left:238px;min-height:100vh}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:15}.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink)}.top-actions{display:flex;align-items:center;gap:13px}.status{display:flex;align-items:center;gap:7px;color:#587363;font-size:10px;font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:#76a77b}.date{color:var(--muted);font-size:10px}.user-chip{width:31px;height:31px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--green);font-weight:800}
+.content{max-width:1500px;margin:auto;padding:25px 30px 60px}.page{display:none}.page.active{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:19px}.page-head h1{font:800 24px Manrope,sans-serif;letter-spacing:-.7px;margin:0 0 4px}.page-head p{margin:0;color:var(--muted);font-size:11px}.eyebrow{font-size:9px;color:var(--green);font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;font-size:10px;font-weight:700;color:var(--ink)}.btn.primary{background:var(--navy2);border-color:var(--navy2);color:white}.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.filters select,.filters input{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px;color:var(--ink);font-size:10px;min-width:125px;outline:none}
+.hero{background:linear-gradient(112deg,#183f42,#2e6255);border-radius:19px;padding:23px 26px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;position:relative;overflow:hidden;min-height:156px;box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;right:5%;top:-120px;width:340px;height:340px;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff06}.hero-copy{position:relative;z-index:2;max-width:600px}.hero .eyebrow{color:#c7ddc4}.hero h1{font:800 clamp(23px,3vw,34px) Manrope,sans-serif;line-height:1.13;margin:0 0 8px;letter-spacing:-1px}.hero p{color:#d7e5dc;font-size:11px;max-width:540px;margin:0}.city-art{position:relative;z-index:2;width:280px;height:112px;flex:0 0 280px;align-self:flex-end}.building{position:absolute;bottom:0;background:linear-gradient(145deg,#d9e3ce,#8eaa91);border:1px solid #ffffff50;box-shadow:8px 7px 0 #102f3030;transform:skewY(-7deg);border-radius:3px 3px 0 0}.building:after{content:"";position:absolute;inset:12px 8px;background:repeating-linear-gradient(90deg,transparent 0 12px,#466c5c55 12px 15px),repeating-linear-gradient(0deg,transparent 0 15px,#466c5c55 15px 18px)}.b1{left:10px;width:62px;height:65px}.b2{left:82px;width:70px;height:94px;background:linear-gradient(145deg,#e5dfc9,#a6b69b)}.b3{left:166px;width:56px;height:74px}.tree{position:absolute;bottom:0;right:7px;width:35px;height:42px;border-radius:50% 50% 45% 45%;background:linear-gradient(130deg,#b9d1a7,#5f8c6a);box-shadow:0 8px 0 -3px #294f45}.tree:after{content:"";position:absolute;width:6px;height:18px;background:#a98c65;left:15px;top:31px}.pip{position:absolute;right:46px;bottom:5px;width:51px;height:61px;z-index:3;filter:drop-shadow(0 5px 3px #102f3040)}.pip .ear{position:absolute;top:0;width:23px;height:25px;border-radius:50%;background:linear-gradient(145deg,#d5ad91,#926d59)}.pip .ear:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#e8c1ad}.pip .ear.left{left:0}.pip .ear.right{right:0}.pip .face{position:absolute;left:5px;right:5px;top:12px;height:43px;border-radius:48% 48% 45% 45%;background:linear-gradient(145deg,#e2c5a6,#a98269);border:1px solid #795f4c}.pip .face:before,.pip .face:after{content:"";position:absolute;top:16px;width:4px;height:6px;border-radius:50%;background:#243a36}.pip .face:before{left:11px}.pip .face:after{right:11px}.pip .muzzle{position:absolute;left:15px;top:35px;width:20px;height:12px;border-radius:50%;background:#f1ddc6}.pip .nose{position:absolute;top:37px;left:23px;width:5px;height:4px;border-radius:50%;background:#80565a}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}.kpi,.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.kpi{padding:15px 17px;position:relative}.kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.kpi-icon{width:28px;height:28px;border-radius:9px;background:var(--sage);display:grid;place-items:center;color:var(--green);font-size:14px}.kpi-value{font:800 27px Manrope,sans-serif;letter-spacing:-.8px;margin:8px 0 1px;color:var(--navy)}.kpi-note{font-size:9px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.85fr);gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.panel{padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-head h2{font:800 12px Manrope,sans-serif;margin:0}.panel-head span{font-size:9px;color:var(--muted)}.chart-wrap{height:235px;position:relative}.chart-wrap.short{height:190px}.legend-note{font-size:9px;color:var(--muted);margin-top:8px}.alert{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:11px;background:var(--amberbg);border:1px solid #f0dfbd;color:#725322;font-size:10px;margin-bottom:9px}.alert b{display:block;margin-bottom:2px;color:#5e451a}.alert.red{background:var(--redbg);border-color:#f0d7d2;color:#854c43}.alert.green{background:var(--sage);border-color:#dbe8d9;color:#456a50}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#819093;font-size:8px;text-transform:uppercase;letter-spacing:.1em;padding:10px 9px;border-bottom:1px solid var(--line)}td{font-size:10px;padding:11px 9px;border-bottom:1px solid #edf1ed}tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8faf7}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 8px;font-size:8px;font-weight:800;background:#eef3ed;color:#56745d}.pill.amber{background:var(--amberbg);color:#906523}.pill.red{background:var(--redbg);color:#9c534a}.pill.gray{background:#f0f2f1;color:#6e7c7d}.table-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:11px}.table-tools input,.table-tools select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:10px;min-width:120px}.metric-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf1ed;font-size:10px}.metric-line:last-child{border:0}.metric-line span{color:var(--muted)}.metric-line b{color:var(--ink)}
+.assistant{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}.pip-card{background:linear-gradient(145deg,#edf4e9,#fff);border:1px solid #dfe9dc;border-radius:17px;padding:18px;text-align:center}.pip-large{height:125px;width:125px;margin:0 auto 9px;position:relative;transform:scale(1.7);transform-origin:center 85%;margin-bottom:40px}.pip-card h3{font:800 17px Manrope;margin:0 0 4px}.pip-card p{font-size:10px;color:var(--muted);margin:0}.chat{padding:0;overflow:hidden}.chat-head{padding:13px 16px;background:var(--navy2);color:#fff;display:flex;justify-content:space-between;align-items:center}.chat-head b{font-size:11px}.chat-head span{font-size:9px;color:#c5d9cb}.messages{height:280px;overflow:auto;padding:15px;background:#fbfcfa;display:flex;flex-direction:column;gap:9px}.bubble{max-width:88%;padding:10px 12px;border-radius:12px;font-size:10px}.bubble.pipmsg{align-self:flex-start;background:#eaf1e7;border:1px solid #dce8d7}.bubble.usermsg{align-self:flex-end;background:#28534e;color:#fff}.chat-form{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:10px}.chat-form button{background:var(--navy2);color:white;border:0;border-radius:9px;padding:0 15px;font-size:10px;font-weight:700}.suggestions{display:flex;gap:6px;flex-wrap:wrap;padding:0 11px 12px}.suggestions button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 9px;font-size:9px;color:#587163}
+.footer{padding:20px 0 4px;text-align:center;color:#8a9897;font-size:9px}.mobile-nav{display:none}
+@media(max-width:1050px){.sidebar{width:205px}main{margin-left:205px}.content{padding:22px 20px}.kpis{grid-template-columns:repeat(2,1fr)}.city-art{width:220px;flex-basis:220px}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.sidebar{display:none}main{margin:0;padding-bottom:65px}.topbar{height:55px;padding:0 14px}.content{padding:15px 13px 30px}.crumb{font-size:10px}.date{display:none}.hero{padding:19px;min-height:155px}.hero p{max-width:75%;font-size:10px}.city-art{position:absolute;right:-5px;bottom:0;transform:scale(.75);transform-origin:bottom right;opacity:.8}.hero-copy{z-index:4}.kpis{gap:8px}.kpi{padding:12px}.kpi-value{font-size:23px}.grid2,.grid3{grid-template-columns:1fr}.page-head{align-items:flex-start}.page-head h1{font-size:20px}.page-head .filters{max-width:150px}.chart-wrap{height:210px}.assistant{grid-template-columns:1fr}.pip-card{display:flex;align-items:center;text-align:left;gap:15px;padding:10px 15px}.pip-large{width:65px;height:70px;flex:0 0 65px;transform:scale(1);margin:0}.pip-card p{font-size:9px}.messages{height:245px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:61px;background:#fff;border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}.mobile-nav button{border:0;background:none;color:#718184;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;flex:1}.mobile-nav button.active{color:var(--green);font-weight:800}.mobile-nav span{font-size:16px}.top-actions .status{display:none}.table-tools{align-items:stretch;flex-direction:column}.table-tools input,.table-tools select{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div class="app-shell">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark">🐭</div>
-        <div><div class="brand-name">RODENT WATCH</div><div class="brand-sub">City response command</div></div>
-      </div>
-      <div class="top-status"><i class="live-dot"></i><span>Decision support workspace</span></div>
-      <div class="top-date" id="todayLabel"></div>
-    </div>
-    <div class="nav-wrap">
-      <nav class="nav" aria-label="Main navigation">
-        <button class="nav-btn active" data-tab="overview">◈ Overview</button>
-        <button class="nav-btn" data-tab="activity">▥ Complaint Data</button>
-        <button class="nav-btn" data-tab="response">⌖ Response Plan</button>
-        <button class="nav-btn" data-tab="assistant">✦ Ask Pip</button>
-        <button class="nav-btn" data-tab="method">ⓘ Data & Method</button>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">Urban pest intelligence · Operations dashboard</div>
-        <h1>A clearer view.<br>A smarter response.</h1>
-        <p>Bring complaint patterns, local conditions and operational priorities into one place — so teams can focus their response where it matters most.</p>
-      </div>
-      <div class="hero-side">
-        <div class="hero-note">“Hi there! I'm Pip. I'll help you explore the city data and understand today's response plan.”</div>
-        <div class="pip-badge" aria-label="Pip the mouse guide">
-          <svg viewBox="0 0 120 120" role="img" aria-label="A friendly cartoon mouse">
-            <circle cx="31" cy="31" r="24" fill="#9b7660"/><circle cx="89" cy="31" r="24" fill="#9b7660"/>
-            <circle cx="31" cy="31" r="15" fill="#e9b9a7"/><circle cx="89" cy="31" r="15" fill="#e9b9a7"/>
-            <ellipse cx="60" cy="66" rx="39" ry="40" fill="#b98f73"/>
-            <ellipse cx="60" cy="78" rx="26" ry="22" fill="#f3dfc7"/>
-            <ellipse cx="46" cy="61" rx="4" ry="6" fill="#243b39"/><ellipse cx="74" cy="61" rx="4" ry="6" fill="#243b39"/>
-            <circle cx="44.5" cy="59" r="1.5" fill="white"/><circle cx="72.5" cy="59" r="1.5" fill="white"/>
-            <ellipse cx="60" cy="73" rx="6" ry="4.5" fill="#754c50"/>
-            <path d="M53 82 Q60 89 67 82" fill="none" stroke="#754c50" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M38 95 Q60 108 82 95" fill="none" stroke="#7b5c45" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="60" cy="101" r="5" fill="#e8c879"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <section class="section active" id="tab-overview">
-      <div class="section-heading"><div><h2>Operations at a glance</h2><p>A quick snapshot of the information used to support daily decisions.</p></div><span class="subtle">Live data connection: pending</span></div>
-      <div class="grid kpi-grid">
-        <article class="card kpi"><span class="kpi-icon">☷</span><div class="kpi-label">Recent complaints</div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting source data</div></article>
-        <article class="card kpi"><span class="kpi-icon">⌖</span><div class="kpi-label">Priority areas</div><div class="kpi-value">—</div><div class="kpi-foot">Calculated from the agreed policy</div></article>
-        <article class="card kpi"><span class="kpi-icon">♙</span><div class="kpi-label">Teams available</div><div class="kpi-value">—</div><div class="kpi-foot">Operational capacity</div></article>
-        <article class="card kpi"><span class="kpi-icon">◷</span><div class="kpi-label">Latest data update</div><div class="kpi-value">—</div><div class="kpi-foot">No timestamp loaded</div></article>
-      </div>
-      <div class="grid two-col" style="margin-top:14px">
-        <article class="card">
-          <div class="card-title"><h3>Complaint trend</h3><span class="tag">DATA VISUAL</span></div>
-          <div class="chart-placeholder"><strong>Your city trend will appear here</strong><span>Once the complaint dataset is connected, this panel can show daily or weekly changes and highlight unusual spikes.</span></div>
-        </article>
-        <article class="card">
-          <div class="card-title"><h3>Today's decision snapshot</h3><span class="tag">OPERATIONS</span></div>
-          <div class="priority-list">
-            <div class="priority-row"><div class="priority-left"><span class="priority-number">01</span><div><b>Highest-priority area</b><small>Waiting for calculated result</small></div></div><span class="priority-pill">Pending</span></div>
-            <div class="priority-row"><div class="priority-left"><span class="priority-number">02</span><div><b>Second-priority area</b><small>Waiting for calculated result</small></div></div><span class="priority-pill">Pending</span></div>
-            <div class="priority-row"><div class="priority-left"><span class="priority-number">03</span><div><b>Third-priority area</b><small>Waiting for calculated result</small></div></div><span class="priority-pill">Pending</span></div>
-          </div>
-          <div class="notice" style="margin-top:13px"><strong>Decision integrity:</strong> final priorities should be calculated by the deterministic policy. Pip explains the results but does not choose or override them.</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="tab-activity">
-      <div class="section-heading"><div><h2>Complaint data explorer</h2><p>Inspect the source records and the patterns behind the operational picture.</p></div></div>
-      <div class="grid two-col">
-        <article class="card">
-          <div class="card-title"><h3>Complaint volume over time</h3><span class="tag">TREND</span></div>
-          <div class="chart-placeholder"><strong>Trend chart placeholder</strong><span>Connect the verified dataset to render complaint counts by date, with filters for time period and area.</span></div>
-        </article>
-        <article class="card">
-          <div class="card-title"><h3>Area comparison</h3><span class="tag">DISTRIBUTION</span></div>
-          <div class="chart-placeholder"><strong>Area comparison placeholder</strong><span>Compare complaint counts across the areas included in the project dataset.</span></div>
-        </article>
-      </div>
-      <article class="card" style="margin-top:14px">
-        <div class="card-title"><h3>Recent source records</h3><span class="tag">SOURCE DATA</span></div>
-        <div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>Area</th><th>Record type</th><th>Value</th><th>Source</th></tr></thead><tbody><tr><td class="empty-row" colspan="5">No records loaded yet. Source data will appear here after integration.</td></tr></tbody></table></div>
-        <div class="mobile-hint">Swipe horizontally to view all columns.</div>
-      </article>
-    </section>
-
-    <section class="section" id="tab-response">
-      <div class="section-heading"><div><h2>Response planning</h2><p>A transparent view of how evidence is translated into operational priorities.</p></div></div>
-      <div class="grid two-col">
-        <article class="card">
-          <div class="card-title"><h3>Recommended deployment</h3><span class="tag">POLICY OUTPUT</span></div>
-          <div class="notice">The deployment table is intentionally empty until the project's actual decision rules and input data are connected. No sample rankings are presented as real recommendations.</div>
-          <div class="table-scroll" style="margin-top:14px"><table class="data-table"><thead><tr><th>Rank</th><th>Area</th><th>Priority</th><th>Assigned team</th></tr></thead><tbody><tr><td class="empty-row" colspan="4">Awaiting policy output</td></tr></tbody></table></div>
-        </article>
-        <article class="card">
-          <div class="card-title"><h3>Decision factors</h3><span class="tag">TRANSPARENCY</span></div>
-          <div class="method-list">
-            <div class="method-item"><span class="method-icon">▤</span><div><b>Complaint evidence</b><p>Recent reports and area-level patterns from the selected source.</p></div></div>
-            <div class="method-item"><span class="method-icon">☼</span><div><b>Environmental context</b><p>Relevant local conditions, where included in the project method.</p></div></div>
-            <div class="method-item"><span class="method-icon">♙</span><div><b>Available resources</b><p>Team capacity and operational constraints.</p></div></div>
-            <div class="method-item"><span class="method-icon">✓</span><div><b>Deterministic decision rules</b><p>Consistent, explainable calculations that can be audited.</p></div></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="tab-assistant">
-      <div class="section-heading"><div><h2>Meet Pip, your data guide</h2><p>Ask questions about the dashboard, source data and the reasoning behind a result.</p></div></div>
-      <div class="assistant-layout">
-        <aside class="pip-panel">
-          <div class="pip-large">
-            <svg viewBox="0 0 120 120" role="img" aria-label="Pip the mouse">
-              <circle cx="31" cy="31" r="24" fill="#9b7660"/><circle cx="89" cy="31" r="24" fill="#9b7660"/>
-              <circle cx="31" cy="31" r="15" fill="#e9b9a7"/><circle cx="89" cy="31" r="15" fill="#e9b9a7"/>
-              <ellipse cx="60" cy="66" rx="39" ry="40" fill="#b98f73"/><ellipse cx="60" cy="78" rx="26" ry="22" fill="#f3dfc7"/>
-              <ellipse cx="46" cy="61" rx="4" ry="6" fill="#243b39"/><ellipse cx="74" cy="61" rx="4" ry="6" fill="#243b39"/>
-              <circle cx="44.5" cy="59" r="1.5" fill="white"/><circle cx="72.5" cy="59" r="1.5" fill="white"/>
-              <ellipse cx="60" cy="73" rx="6" ry="4.5" fill="#754c50"/><path d="M53 82 Q60 89 67 82" fill="none" stroke="#754c50" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div><h3>Hi, I'm Pip!</h3><p>Your friendly guide to the Rodent Watch dashboard. Ask me what a chart means or how a decision is calculated.</p></div>
-        </aside>
-        <div class="card chat-card">
-          <div class="chat-head"><div><b>Chat with Pip</b><br><span>Assistant interface preview</span></div><span>● Ready</span></div>
-          <div class="chat-messages" id="chatMessages"><div class="bubble pip">Hello! What would you like to explore today? I can help explain the dashboard, walk through the decision method, or point out which data is still waiting to be connected.</div></div>
-          <form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Ask Pip a question…" aria-label="Ask Pip a question"><button class="send-btn" type="submit">Send ↗</button></form>
-          <div class="quick-prompts">
-            <button type="button" data-prompt="What information is shown on this dashboard?">Explore the dashboard</button>
-            <button type="button" data-prompt="How will the response priority be calculated?">Explain the method</button>
-            <button type="button" data-prompt="Which data sources still need to be connected?">Check data sources</button>
-          </div>
-        </div>
-      </div>
-      <div class="notice" style="margin-top:14px"><strong>Prototype note:</strong> this chat currently demonstrates the interaction design only. Connect the approved AI endpoint / Cloudflare Worker before presenting it as a live AI assistant.</div>
-    </section>
-
-    <section class="section" id="tab-method">
-      <div class="section-heading"><div><h2>Data, method & transparency</h2><p>Keep source provenance and decision logic visible, not hidden behind the AI assistant.</p></div></div>
-      <div class="grid three-col">
-        <article class="card"><div class="card-title"><h3>Data sources</h3><span class="tag">INPUTS</span></div><div class="method-list"><div class="method-item"><span class="method-icon">▤</span><div><b>Primary dataset</b><p>Source name, coverage period and refresh schedule to be added from the project report.</p></div></div><div class="method-item"><span class="method-icon">☼</span><div><b>Contextual data</b><p>External data source and relevant variables to be documented.</p></div></div><div class="method-item"><span class="method-icon">▦</span><div><b>Operational inputs</b><p>Area list, resource availability and operational notes.</p></div></div></div></article>
-        <article class="card"><div class="card-title"><h3>Decision method</h3><span class="tag">LOGIC</span></div><p class="subtle">The exact thresholds, adjustment rules, tie-breakers and assignment sequence should be documented here verbatim from the approved project method.</p><div class="notice">No thresholds or formula values have been invented in this starter interface.</div></article>
-        <article class="card"><div class="card-title"><h3>AI boundaries</h3><span class="tag">GOVERNANCE</span></div><div class="method-list"><div class="method-item"><span class="method-icon">✓</span><div><b>Explain</b><p>Summarise the inputs and explain why the deterministic policy produced a result.</p></div></div><div class="method-item"><span class="method-icon">⛔</span><div><b>Do not override</b><p>The assistant must not invent values, change rankings or assign teams on its own.</p></div></div><div class="method-item"><span class="method-icon">◎</span><div><b>Show provenance</b><p>Make it clear which data and policy version support each result.</p></div></div></div></article>
-      </div>
-    </section>
-    <div class="footer">RODENT WATCH · Decision support prototype · Data and live services are not connected yet</div>
-  </main>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">◉</div><div><b>RODENT WATCH</b><small>Operations intelligence</small></div></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav" id="sideNav">
+  <button class="active" data-page="overview"><span class="ico">▦</span>Overview</button>
+  <button data-page="analytics"><span class="ico">▥</span>Complaint Analytics</button>
+  <button data-page="boards"><span class="ico">⌖</span>Board Monitoring</button>
+  <button data-page="response"><span class="ico">◈</span>Response Planning</button>
+  <button data-page="field"><span class="ico">♙</span>Field Operations</button>
+  <button data-page="pip"><span class="ico">✦</span>Ask Pip</button>
+  <button data-page="method"><span class="ico">ⓘ</span>Data & Method</button>
+ </nav>
+ <div class="sidebar-bottom"><strong>Decision support workspace</strong>For management and operational teams<br>Prototype · Data integration in progress</div>
+</aside>
+<main>
+ <header class="topbar"><div class="crumb">Rodent Watch <span style="color:#b4c0bd">/</span> <b id="crumbName">Overview</b></div><div class="top-actions"><div class="status"><i class="dot"></i> Prototype workspace</div><div class="date" id="dateNow"></div><div class="user-chip">RW</div></div></header>
+ <div class="content">
+  <section class="page active" id="page-overview">
+   <div class="hero"><div class="hero-copy"><div class="eyebrow">NYC · Urban pest intelligence</div><h1>City operations,<br>in clear view.</h1><p>Explore complaint patterns, monitor Community Boards and review evidence-based response planning in one workspace.</p></div><div class="city-art" aria-hidden="true"><div class="building b1"></div><div class="building b2"></div><div class="building b3"></div><div class="tree"></div><div class="pip"><div class="ear left"></div><div class="ear right"></div><div class="face"></div><div class="muzzle"></div><div class="nose"></div></div></div></div>
+   <div class="kpis">
+    <article class="kpi"><div class="kpi-top">311 complaint records <span class="kpi-icon">▤</span></div><div class="kpi-value">246,192</div><div class="kpi-note">Historical dataset · 2020–2026</div></article>
+    <article class="kpi"><div class="kpi-top">Residential boards <span class="kpi-icon">⌖</span></div><div class="kpi-value">59</div><div class="kpi-note">Boards identified after data preparation</div></article>
+    <article class="kpi"><div class="kpi-top">Operational boards <span class="kpi-icon">♙</span></div><div class="kpi-value">8</div><div class="kpi-note">Boards currently listed in the operations sheet</div></article>
+    <article class="kpi"><div class="kpi-top">Complaint categories <span class="kpi-icon">▥</span></div><div class="kpi-value">5</div><div class="kpi-note">Types included in the prepared dataset</div></article>
+   </div>
+   <div class="grid2">
+    <article class="panel"><div class="panel-head"><h2>Complaint volume by month</h2><span>Historical · all years combined</span></div><div class="chart-wrap"><canvas id="monthlyChart"></canvas></div><div class="legend-note">Monthly totals aggregated across the historical dataset. This is not a live forecast.</div></article>
+    <article class="panel"><div class="panel-head"><h2>Complaint type mix</h2><span>Historical records</span></div><div class="chart-wrap short"><canvas id="typeChart"></canvas></div><div class="legend-note">Distribution of the five complaint categories.</div></article>
+   </div>
+   <div class="grid2" style="margin-top:13px">
+    <article class="panel"><div class="panel-head"><h2>Operational attention</h2><span>From current input sheet</span></div>
+     <div class="alert red"><div>!</div><div><b>Brooklyn 03 · Sensitive-site note</b>School kitchen complaint reported (fictional note in the sample input).</div></div>
+     <div class="alert"><div>◷</div><div><b>Staten Island 01 · Inspection age</b>40 days since last inspection in the sample input.</div></div>
+     <div class="alert green"><div>✓</div><div><b>Capacity snapshot</b>3 crews available per board in the provided sample sheet.</div></div>
+    </article>
+    <article class="panel"><div class="panel-head"><h2>How to use this workspace</h2><span>Quick guide</span></div>
+     <div class="metric-line"><span>Management</span><b>Review trends & priorities</b></div><div class="metric-line"><span>Operations staff</span><b>Check board-level inputs</b></div><div class="metric-line"><span>Decision support</span><b>Review transparent policy outputs</b></div><div class="metric-line"><span>AI assistant</span><b>Ask Pip to explain the data</b></div>
+    </article>
+   </div>
+  </section>
+  <section class="page" id="page-analytics">
+   <div class="page-head"><div><div class="eyebrow">Historical evidence</div><h1>Complaint Analytics</h1><p>Understand when and what types of rodent complaints are reported.</p></div><div class="filters"><select id="analyticsPeriod"><option>All available years</option><option>2020–2026</option></select></div></div>
+   <div class="kpis">
+    <article class="kpi"><div class="kpi-top">Rat sighting <span class="kpi-icon">●</span></div><div class="kpi-value">155,577</div><div class="kpi-note">Largest complaint category</div></article>
+    <article class="kpi"><div class="kpi-top">Condition attracting rodents <span class="kpi-icon">⌂</span></div><div class="kpi-value">46,094</div><div class="kpi-note">Prepared dataset</div></article>
+    <article class="kpi"><div class="kpi-top">Signs of rodents <span class="kpi-icon">⌕</span></div><div class="kpi-value">26,984</div><div class="kpi-note">Prepared dataset</div></article>
+    <article class="kpi"><div class="kpi-top">Mouse sighting <span class="kpi-icon">◉</span></div><div class="kpi-value">17,481</div><div class="kpi-note">Prepared dataset</div></article>
+   </div>
+   <div class="grid2"><article class="panel"><div class="panel-head"><h2>Monthly complaint pattern</h2><span>All years combined</span></div><div class="chart-wrap"><canvas id="seasonChart"></canvas></div></article><article class="panel"><div class="panel-head"><h2>Average complaints by weekday</h2><span>Notebook analysis</span></div><div class="chart-wrap"><canvas id="weekdayChart"></canvas></div></article></div>
+   <article class="panel" style="margin-top:13px"><div class="panel-head"><h2>Interpretation</h2><span>Evidence note</span></div><div class="alert green"><div>i</div><div><b>Seasonality is visible</b>Complaint totals were highest in July and August in the monthly aggregation. This is a descriptive pattern, not proof of causation.</div></div><div class="alert"><div>i</div><div><b>Weather relationship requires care</b>Temperature showed a positive overall correlation, but the within-month relationship was weaker. Rainfall correlations were close to zero in the notebook tests.</div></div></article>
+  </section>
+  <section class="page" id="page-boards">
+   <div class="page-head"><div><div class="eyebrow">Community board view</div><h1>Board Monitoring</h1><p>Review operational inputs for the eight boards in the current sheet.</p></div><div class="filters"><select id="boroughFilter"><option value="All">All boroughs</option><option>MANHATTAN</option><option>BROOKLYN</option><option>QUEENS</option><option>BRONX</option><option>STATEN ISLAND</option></select></div></div>
+   <div class="kpis"><article class="kpi"><div class="kpi-top">Boards in input sheet</div><div class="kpi-value">8</div><div class="kpi-note">Operational sample</div></article><article class="kpi"><div class="kpi-top">Sensitive sites</div><div class="kpi-value">53</div><div class="kpi-note">Sum of supplied board inputs</div></article><article class="kpi"><div class="kpi-top">Crews available</div><div class="kpi-value">24</div><div class="kpi-note">Sum across eight sample rows</div></article><article class="kpi"><div class="kpi-top">Inspection age max</div><div class="kpi-value">40 days</div><div class="kpi-note">Staten Island 01</div></article></div>
+   <article class="panel"><div class="panel-head"><h2>Operational board register</h2><span>Values from provided sample sheet</span></div><div class="table-tools"><input id="boardSearch" placeholder="Search board or note…"><span class="legend-note">Select a borough to filter the table.</span></div><div class="table-wrap"><table><thead><tr><th>Community board</th><th>Borough</th><th>Sensitive sites</th><th>Days since inspection</th><th>Crews needed</th><th>Crews available</th><th>Notes</th></tr></thead><tbody id="boardRows"></tbody></table></div></article>
+  </section>
+  <section class="page" id="page-response">
+   <div class="page-head"><div><div class="eyebrow">Decision support</div><h1>Response Planning</h1><p>Review operational capacity and prepare transparent, auditable deployment decisions.</p></div><span class="pill amber">Policy integration pending</span></div>
+   <div class="grid2"><article class="panel"><div class="panel-head"><h2>Resource availability by board</h2><span>Input sheet</span></div><div class="chart-wrap"><canvas id="crewChart"></canvas></div></article><article class="panel"><div class="panel-head"><h2>Decision inputs</h2><span>Current operational fields</span></div><div class="metric-line"><span>Sensitive sites</span><b>53 across 8 boards</b></div><div class="metric-line"><span>Inspection history</span><b>8 board-level values</b></div><div class="metric-line"><span>Crew demand</span><b>1 per board in sample</b></div><div class="metric-line"><span>Crew availability</span><b>3 per board in sample</b></div><div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div></article></div>
+   <article class="panel" style="margin-top:13px"><div class="panel-head"><h2>Recommended deployment</h2><span>Will populate after policy is confirmed</span></div><div class="alert"><div>i</div><div><b>No priority ranking is generated in this prototype.</b>The project’s exact scoring, thresholds, tie-breakers and crew allocation rules must be connected before the system can recommend deployment.</div></div><div class="table-wrap"><table><thead><tr><th>Board</th><th>Priority score</th><th>Recommended crews</th><th>Reason</th><th>Policy status</th></tr></thead><tbody><tr><td colspan="5" style="text-align:center;color:#899694;padding:23px">Awaiting approved decision policy</td></tr></tbody></table></div></article>
+  </section>
+  <section class="page" id="page-field">
+   <div class="page-head"><div><div class="eyebrow">Field team workspace</div><h1>Field Operations</h1><p>A simplified view for staff checking board information on desktop or mobile.</p></div></div>
+   <div class="grid2"><article class="panel"><div class="panel-head"><h2>Board checklist</h2><span>Example workflow · not a task assignment</span></div><div class="metric-line"><span>1. Confirm assigned board</span><b>Check dispatch record</b></div><div class="metric-line"><span>2. Review latest inspection</span><b>Check date & notes</b></div><div class="metric-line"><span>3. Check sensitive locations</span><b>Review local context</b></div><div class="metric-line"><span>4. Confirm available crew</span><b>Coordinate with supervisor</b></div><div class="metric-line"><span>5. Record completion</span><b>Update the approved system</b></div></article><article class="panel"><div class="panel-head"><h2>Field information</h2><span>Sample notes</span></div><div class="alert red"><div>!</div><div><b>Brooklyn 03</b>School kitchen complaint reported — marked fictional in the supplied sample input.</div></div><div class="alert green"><div>✓</div><div><b>Staten Island 01</b>Note says no change needed; marked fictional in the sample input.</div></div></article></div>
+   <article class="panel" style="margin-top:13px"><div class="panel-head"><h2>Board quick lookup</h2><span>Tap a row to inspect</span></div><div class="table-wrap"><table><thead><tr><th>Board</th><th>Borough</th><th>Inspection age</th><th>Available crews</th><th>Notes</th></tr></thead><tbody id="fieldRows"></tbody></table></div></article>
+  </section>
+  <section class="page" id="page-pip">
+   <div class="page-head"><div><div class="eyebrow">Assistant</div><h1>Ask Pip</h1><p>A friendly guide to help users understand the dashboard and decision outputs.</p></div><span class="pill gray">Demo assistant · not connected to AI</span></div>
+   <div class="assistant"><aside class="pip-card"><div class="pip-large"><div class="pip"><div class="ear left"></div><div class="ear right"></div><div class="face"></div><div class="muzzle"></div><div class="nose"></div></div></div><div><h3>Hello, I'm Pip.</h3><p>I can guide you through the data, explain the charts and help you find the right section.</p></div></aside>
+    <article class="panel chat"><div class="chat-head"><b>Rodent Watch assistant</b><span>● Interface preview</span></div><div class="messages" id="messages"><div class="bubble pipmsg">Good day! Would you like a quick overview of the city data, help reading a chart, or an explanation of the response planning process?</div></div><form class="chat-form" id="chatForm"><input id="chatInput" placeholder="Ask a question…" autocomplete="off"><button>Send ↗</button></form><div class="suggestions"><button type="button" data-q="Give me a quick overview">City overview</button><button type="button" data-q="What does P75 and P90 mean?">Explain P75 / P90</button><button type="button" data-q="What is the response plan?">Response planning</button><button type="button" data-q="What data is available?">Available data</button></div></article>
+   </div>
+  </section>
+  <section class="page" id="page-method">
+   <div class="page-head"><div><div class="eyebrow">Transparency & governance</div><h1>Data & Method</h1><p>Document sources, preparation steps, decision logic and assistant boundaries.</p></div></div>
+   <div class="grid3"><article class="panel"><div class="panel-head"><h2>Primary complaint data</h2><span>Source</span></div><div class="metric-line"><span>Prepared records</span><b>246,192</b></div><div class="metric-line"><span>Residential boards</span><b>59</b></div><div class="metric-line"><span>Data period</span><b>2020–2026</b></div><p class="legend-note">NYC 311 complaint records after preparation. Confirm final refresh timestamp from the source file before production.</p></article><article class="panel"><div class="panel-head"><h2>Weather data</h2><span>Context</span></div><div class="metric-line"><span>Historical observations</span><b>2,527 days</b></div><div class="metric-line"><span>Variables</span><b>Temperature, rainfall</b></div><div class="metric-line"><span>Finding</span><b>Correlation ≠ causation</b></div><p class="legend-note">Weather analysis is contextual evidence, not a standalone prediction of complaints.</p></article><article class="panel"><div class="panel-head"><h2>Board baseline</h2><span>Reference</span></div><div class="metric-line"><span>Long-term summary</span><b>7-year baseline</b></div><div class="metric-line"><span>Recent summary</span><b>105-week baseline</b></div><div class="metric-line"><span>Statistics</span><b>Mean, P75, P90</b></div><p class="legend-note">Both baselines are retained for comparison; final operational selection should follow the approved method.</p></article></div>
+   <div class="grid2" style="margin-top:13px"><article class="panel"><div class="panel-head"><h2>Decision policy</h2><span>To be documented</span></div><div class="alert"><div>i</div><div><b>Policy not hard-coded yet</b>Insert the exact priority formula, thresholds, tie-breakers, constraints and crew assignment sequence from the approved project report.</div></div></article><article class="panel"><div class="panel-head"><h2>AI assistant boundaries</h2><span>Governance</span></div><div class="metric-line"><span>May do</span><b>Explain & summarise</b></div><div class="metric-line"><span>Must not do</span><b>Invent data or change priority</b></div><div class="metric-line"><span>Decision authority</span><b>Deterministic policy + staff</b></div></article></div>
+  </section>
+  <div class="footer">RODENT WATCH · Professional operations interface · Prototype data view · Not for live dispatch</div>
+ </div>
+</main>
+<nav class="mobile-nav" id="mobileNav"><button class="active" data-page="overview"><span>▦</span>Overview</button><button data-page="analytics"><span>▥</span>Analytics</button><button data-page="boards"><span>⌖</span>Boards</button><button data-page="response"><span>◈</span>Response</button><button data-page="pip"><span>✦</span>Pip</button></nav>
 </div>
-
-<div class="welcome-pop" id="welcomePop"><b>🐭 Pip here! Need a hand?</b><p>Want me to show you around or help you understand today's city data?</p><button id="openPip">CHAT WITH PIP ↗</button></div>
-<button class="floating-pip" id="floatingPip" aria-label="Open chat with Pip">
-  <svg viewBox="0 0 120 120" aria-hidden="true">
-    <circle cx="31" cy="31" r="24" fill="#9b7660"/><circle cx="89" cy="31" r="24" fill="#9b7660"/>
-    <circle cx="31" cy="31" r="15" fill="#e9b9a7"/><circle cx="89" cy="31" r="15" fill="#e9b9a7"/>
-    <ellipse cx="60" cy="66" rx="39" ry="40" fill="#b98f73"/><ellipse cx="60" cy="78" rx="26" ry="22" fill="#f3dfc7"/>
-    <ellipse cx="46" cy="61" rx="4" ry="6" fill="#243b39"/><ellipse cx="74" cy="61" rx="4" ry="6" fill="#243b39"/>
-    <ellipse cx="60" cy="73" rx="6" ry="4.5" fill="#754c50"/><path d="M53 82 Q60 89 67 82" fill="none" stroke="#754c50" stroke-width="2.5" stroke-linecap="round"/>
-  </svg>
-</button>
-
 <script>
-  const tabs=[...document.querySelectorAll('.nav-btn')];
-  function showTab(name){
-    tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
-    document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id==='tab-'+name));
-    window.scrollTo({top:0,behavior:'smooth'});
-    if(name==='assistant') document.getElementById('chatInput').focus({preventScroll:true});
-  }
-  tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-  document.getElementById('todayLabel').textContent=new Intl.DateTimeFormat('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
-
-  const messages=document.getElementById('chatMessages');
-  function addBubble(text,who){
-    const el=document.createElement('div');el.className='bubble '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;
-  }
-  function askPip(question){
-    if(!question.trim())return;
-    addBubble(question,'user');
-    const q=question.toLowerCase();
-    let answer='I’m the interface preview right now, so I can explain the sections but I’m not connected to the live project data or AI service yet. Once the approved data and assistant endpoint are connected, I’ll answer using the project evidence.';
-    if(q.includes('dashboard')||q.includes('shown')) answer='The dashboard is organised into five tabs: Overview for key indicators, Complaint Data for trends and records, Response Plan for operational priorities, Ask Pip for guided explanations, and Data & Method for sources and decision rules.';
-    else if(q.includes('method')||q.includes('priority')||q.includes('calculated')) answer='The response plan should come from the project’s fixed, auditable decision policy. Pip will explain the inputs and the reason for each result, but must never calculate a new ranking or override the policy.';
-    else if(q.includes('source')||q.includes('connect')) answer='The live dataset, any contextual data feed, operational inputs and the approved AI endpoint still need to be connected. I have left the values blank rather than showing made-up statistics.';
-    addBubble(answer,'pip');
-  }
-  document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('chatInput');askPip(input.value);input.value='';});
-  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>askPip(b.dataset.prompt)));
-  function openPip(){showTab('assistant');document.getElementById('welcomePop').style.display='none';}
-  document.getElementById('openPip').addEventListener('click',openPip);
-  document.getElementById('floatingPip').addEventListener('click',openPip);
-  setTimeout(()=>{const p=document.getElementById('welcomePop');if(p)p.style.display='block';},900);
+const boards=[
+{board:"MANHATTAN 11",borough:"MANHATTAN",sites:9,days:12,needed:1,available:3,note:""},
+{board:"MANHATTAN 10",borough:"MANHATTAN",sites:6,days:21,needed:1,available:3,note:""},
+{board:"BROOKLYN 03",borough:"BROOKLYN",sites:11,days:8,needed:1,available:3,note:"RAISE: school kitchen complaint reported (fictional)"},
+{board:"BROOKLYN 01",borough:"BROOKLYN",sites:7,days:30,needed:1,available:3,note:""},
+{board:"QUEENS 01",borough:"QUEENS",sites:5,days:15,needed:1,available:3,note:""},
+{board:"QUEENS 05",borough:"QUEENS",sites:4,days:26,needed:1,available:3,note:""},
+{board:"BRONX 04",borough:"BRONX",sites:8,days:18,needed:1,available:3,note:""},
+{board:"STATEN ISLAND 01",borough:"STATEN ISLAND",sites:3,days:40,needed:1,available:3,note:"Park next to the board; no change needed (fictional)"}
+];
+const pages=["overview","analytics","boards","response","field","pip","method"];
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.getElementById("crumbName").textContent=({overview:"Overview",analytics:"Complaint Analytics",boards:"Board Monitoring",response:"Response Planning",field:"Field Operations",pip:"Ask Pip",method:"Data & Method"})[name];window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.getElementById("dateNow").textContent=new Intl.DateTimeFormat("en-IE",{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date());
+function renderBoards(){const borough=document.getElementById("boroughFilter").value,search=document.getElementById("boardSearch").value.toLowerCase();const rows=boards.filter(b=>(borough==="All"||b.borough===borough)&&[b.board,b.borough,b.note].join(" ").toLowerCase().includes(search));document.getElementById("boardRows").innerHTML=rows.map(b=>`<tr><td><b>${b.board}</b></td><td>${b.borough}</td><td>${b.sites}</td><td>${b.days}</td><td>${b.needed}</td><td>${b.available}</td><td>${b.note?'<span class="pill amber">Has note</span>':'<span class="pill gray">—</span>'}</td></tr>`).join("")||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#82908d">No matching boards</td></tr>';document.getElementById("fieldRows").innerHTML=boards.map(b=>`<tr><td><b>${b.board}</b></td><td>${b.borough}</td><td>${b.days} days</td><td>${b.available}</td><td>${b.note||"—"}</td></tr>`).join("");}
+document.getElementById("boroughFilter").addEventListener("change",renderBoards);document.getElementById("boardSearch").addEventListener("input",renderBoards);renderBoards();
+const monthLabels=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monthValues=[15995,14762,18825,20185,24527,25555,26628,26612,23462,21231,16210,12200];
+const typeLabels=["Rat sighting","Condition attracting rodents","Signs of rodents","Mouse sighting","Rodent bite"],typeValues=[155577,46094,26984,17481,56];
+Chart.defaults.font.family="'DM Sans',sans-serif";Chart.defaults.color="#788789";Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=7;
+function barChart(id,labels,data,horizontal=false){const el=document.getElementById(id);if(!el)return;return new Chart(el,{type:"bar",data:{labels,datasets:[{data,backgroundColor:labels.map((_,i)=>i===6||i===7?"#b7cda9":"#6f9a7b"),borderRadius:5,borderSkipped:false,maxBarThickness:27}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:horizontal?"y":"x",plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toLocaleString()+" complaints"}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{beginAtZero:true,grid:{color:"#edf1ed"},ticks:{font:{size:9}}}}}})}
+barChart("monthlyChart",monthLabels,monthValues);barChart("seasonChart",monthLabels,monthValues);barChart("weekdayChart",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],[114.2,113,109.4,105.9,96.7,69.6,73.5]);barChart("crewChart",boards.map(b=>b.board.replace(" ","\n")) ,boards.map(b=>b.available-b.needed));
+const tc=document.getElementById("typeChart");new Chart(tc,{type:"doughnut",data:{labels:typeLabels,datasets:[{data:typeValues,backgroundColor:["#47765d","#9fbea0","#d5bd85","#8ba9ae","#c77b6c"],borderWidth:3,borderColor:"#fff",hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:"66%",plugins:{legend:{position:"bottom",labels:{font:{size:9},padding:10}},tooltip:{callbacks:{label:c=>c.label+": "+c.raw.toLocaleString()}}}}});
+const messages=document.getElementById("messages");function addMessage(t,who){const d=document.createElement("div");d.className="bubble "+(who==="user"?"usermsg":"pipmsg");d.textContent=t;messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
+function askPip(q){if(!q.trim())return;addMessage(q,"user");const s=q.toLowerCase();let a="I’m currently a demonstration assistant, not connected to live data or an AI service. I can still guide you around this prototype. For operational decisions, please refer to the approved decision policy and your supervisor.";if(s.includes("overview"))a="The workspace brings together NYC 311 complaint analysis, Community Board monitoring, response planning and field information. The prepared complaint dataset contains 246,192 records across 59 residential boards; the current operations sheet lists 8 boards.";else if(s.includes("p75")||s.includes("p90"))a="P75 and P90 are historical percentiles used as reference points: they help compare a board’s complaint level with its own historical distribution. The exact way they affect priority must follow the project’s approved decision policy.";else if(s.includes("response")||s.includes("crew"))a="Response Planning is designed to combine complaint evidence, operational context and available crew capacity. This prototype does not yet calculate rankings or assign crews because the final decision rules have not been connected.";else if(s.includes("data"))a="The project materials include NYC 311 complaint records, historical weather observations, two Community Board baseline summaries, and an operational sheet with sensitive sites, inspection age, crew demand, availability and notes.";addMessage(a,"pip")}
+document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("chatInput");askPip(i.value);i.value=""});document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>askPip(b.dataset.q)));
 </script>
-</body>
-</html>
+</body></html>
