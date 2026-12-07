@@ -64,4 +64,5 @@ PASS days in daily series == 2,527
 PASS board_month sums to valid rows
 PASS no board has more months than 12
 
-Note: board_descriptor and change_test are not included in this generated file because their complete board-level table / change-test output was not present as a separately attached artifact.
+
+Provenance: this log is reconstructed from the notebook output pasted into the project chat; it is not the original downloaded evidence_log.txt file.
