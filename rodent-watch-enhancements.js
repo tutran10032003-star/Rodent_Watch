@@ -286,7 +286,7 @@ function renderBoardAndFieldTables(){
   const visibleOps=ops.filter(b=>!filterState.borough||b.borough===filterState.borough);
   if($("fieldRows"))$("fieldRows").innerHTML=visibleOps.map(b=>
     '<tr data-board="'+esc(b.board)+'"><td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td>'+
-    '<td>'+fmt(b.last_inspection_days)+' days</td><td>'+fmt(b.crews_needed)+' needed</td><td>'+esc(b.notes||"—")+'</td></tr>'
+    '<td>'+(b.last_inspection_days===null?"—":fmt(b.last_inspection_days)+" days")+'</td><td>'+(b.crews_needed===null?"—":fmt(b.crews_needed)+" needed")+'</td><td>'+esc(b.notes||"—")+'</td></tr>'
   ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
   document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
   const opCount=ops.length;
@@ -368,7 +368,7 @@ function renderDecisionPanelShell(){
   Array.from(page.children).forEach(el=>{if(!el.classList.contains("page-head"))el.remove();});
   page.insertAdjacentHTML("beforeend",
     '<article class="panel"><div class="panel-head"><h2>Live input status</h2><span id="decisionAsOf">Checking sources…</span></div><div id="decisionStatus"></div><div class="grid3" id="decisionKpis"></div></article>'+
-    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Priority and crew allocation</h2><span>Policy v1 · 5 steps</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day / P90</th><th>Baseline</th><th>Weather</th><th>Notes</th><th>Final priority</th><th>Crew allocation</th></tr></thead><tbody id="decisionRows"><tr><td colspan="8">Waiting for live sources…</td></tr></tbody></table></div><p class="muted-note">Ranking: final priority → 7-day count ÷ P90 → sensitive sites → days since inspection → board A–Z. High/Medium only; no Watch board receives a crew.</p></article>'+
+    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Priority and crew allocation</h2><span>Policy v1 · 5 steps</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day / P90</th><th>Baseline</th><th>Weather</th><th>Sites / inspection</th><th>Notes</th><th>Final priority</th><th>Crew allocation</th></tr></thead><tbody id="decisionRows"><tr><td colspan="9">Waiting for live sources…</td></tr></tbody></table></div><p class="muted-note">Ranking: final priority → 7-day count ÷ P90 → sensitive sites → days since inspection → board A–Z. High/Medium only; no Watch board receives a crew.</p></article>'+
     '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Decision sequence</h2><span>Applied in order</span></div>'+
     '<div class="metric-line"><span>01 · Baseline</span><b>7-day live count vs 105-week P75/P90</b></div>'+
     '<div class="metric-line"><span>02 · Weather</span><b>Tomorrow max below 10°C: lower one level</b></div>'+
@@ -453,12 +453,13 @@ function renderDecision(){
     const allocation=r.assigned?'<b>'+r.assigned+' crew(s) allocated</b>':r.finalLevel==="Watch"?"Not eligible":r.manualReview?"Manual review":d.crewError?"Stopped — crew data conflict":r.finalLevel==="High"||r.finalLevel==="Medium"?"Not allocated":"—";
     const note=r.manualReview?'<span class="pill amber">Review</span> '+esc(r.missing.join("; ")):esc(r.note||"—");
     return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.board)+'</b><div class="muted-note">'+esc(r.borough)+'</div></td>'+
-      '<td>'+fmt(r.n7)+' / '+(r.p90===null?"—":r.p90)+'<div class="muted-note">ratio '+r.ratio.toFixed(2)+'</div></td>'+
+      '<td>'+fmt(r.n7)+' / '+(r.p90===null?"—":r.p90)+'<div class="muted-note">ratio '+r.ratio.toFixed(2)+' · 28-day context: '+fmt(r.n28)+'</div></td>'+
       '<td>'+esc(r.baseLevel)+'<div class="muted-note">P75 '+(r.p75??"—")+'</div></td>'+
-      '<td>'+esc(r.weatherReason)+(r.weatherOverride!==null?'<div class="muted-note">Rehearsal override</div>':"")+'</td>'+
+      '<td>'+esc(r.weatherReason)+(r.weatherOverride!==null?'<div class="muted-note">Rehearsal override</div>':"") + '</td>'+
+      '<td>'+(r.site===null?"—":fmt(r.site))+' sites<div class="muted-note">'+(r.age===null?"inspection age —":fmt(r.age)+" days since inspection")+'</div></td>'+
       '<td>'+note+'</td><td>'+priority+'<div class="muted-note">'+esc(r.baseLevel===r.finalLevel?"No priority change":"Adjusted from "+r.baseLevel)+'</div></td><td>'+allocation+'</td></tr>';
   }).join("");
-  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="8">Allocation withheld: crew values conflict across Sheet rows. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
+  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew values conflict across Sheet rows. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
 }
 async function loadOperationalAndLive(){
   const status=$("decisionStatus");
@@ -466,7 +467,7 @@ async function loadOperationalAndLive(){
     const sheetText=await getText(SHEET_CSV);
     STATE.sheet=parseCSV(sheetText).map(u=>{
       const board=normBoard(u.board_id||u.board_clean);
-      return Object.assign({},u,{board:board,borough:u.borough||board.split(" ").slice(0,-1).join(" "),
+      return Object.assign({},u,{board:board,borough:String(u.borough||board.split(" ").slice(0,-1).join(" ")).toUpperCase(),
         crews_available:num(u.crews_available),crews_needed:num(u.crews_needed),sensitive_sites:num(u.sensitive_sites),last_inspection_days:num(u.last_inspection_days)});
     }).filter(u=>u.board);
     if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
@@ -478,7 +479,8 @@ async function loadOperationalAndLive(){
   else STATE.errors.push("NYC 311 28-day: "+liveResults[1].reason.message);
   if(liveResults[2].status==="fulfilled"){
     const wx=liveResults[2].value;
-    STATE.weather=wx.daily&&wx.daily.temperature_2m_max&&wx.daily.temperature_2m_max.length>1?{max:Number(wx.daily.temperature_2m_max[1]),date:wx.daily.time[1]}:null;
+    const forecastMax=wx.daily&&wx.daily.temperature_2m_max?wx.daily.temperature_2m_max[1]:null;
+    STATE.weather=forecastMax!==null&&Number.isFinite(Number(forecastMax))?{max:Number(forecastMax),date:wx.daily.time[1]}:null;
     if(!STATE.weather)STATE.errors.push("Open-Meteo forecast response did not contain tomorrow's maximum temperature.");
   }else{
     STATE.weather=null;STATE.errors.push("Open-Meteo: "+liveResults[2].reason.message);
@@ -486,10 +488,6 @@ async function loadOperationalAndLive(){
   if(!STATE.live7||!STATE.live28){
     if(status)status.innerHTML='<div class="err">Live NYC 311 counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(STATE.errors.join(" · "))+'</div>';
     renderBoardAndFieldTables();return;
-  }
-  if(!STATE.live7||!STATE.live28){
-    if(status)status.innerHTML='<div class="err">NYC 311 live counts are unavailable. No allocation will be produced.</div>';
-    return;
   }
   STATE.loadedAt=new Date();
   STATE.decision=computeDecision();
