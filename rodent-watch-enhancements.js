@@ -66,10 +66,9 @@ async function requestWithRetry(url, readBody){
 async function getText(url){return requestWithRetry(url,response=>response.text());}
 async function getJSON(url){return requestWithRetry(url,response=>response.json());}
 async function latestRodentTime(){
-  const year=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric"}).format(new Date());
   const params=new URLSearchParams({
     "$select":"created_date",
-    "$where":"complaint_type='Rodent' AND created_date >= '"+year+"-01-01T00:00:00'",
+    "$where":"complaint_type='Rodent'",
     "$order":"created_date DESC",
     "$limit":"1"
   });
@@ -434,11 +433,13 @@ function computeDecision(){
   const baselines={};STATE.baseline.forEach(r=>baselines[normBoard(r.board_clean)]={p75:num(r.p75),p90:num(r.p90),mean:num(r.mean)});
   const rows=STATE.sheet.map(u=>{
     const board=normBoard(u.board_id||u.board_clean);
-    const base=baselines[board],n7=STATE.live7[board]||0,n28=STATE.live28[board]||0;
+    const base=baselines[board],n7=STATE.live7[board]||0,n28=STATE.live28?(STATE.live28[board]||0):null;
     const site=num(u.sensitive_sites),age=num(u.last_inspection_days),need=num(u.crews_needed);
     const note=String(u.notes||"").trim();
     const hasRaise=/^\s*RAISE\b/i.test(note),hasLower=/^\s*LOWER\b/i.test(note);
+    const weatherRaw=String(u.rehearsal_weather_raw??u.rehearsal_weather??"").trim();
     const weatherOverride=num(u.rehearsal_weather);
+    const invalidWeatherOverride=weatherRaw!==""&&weatherOverride===null;
     const temp=weatherOverride!==null?weatherOverride:(STATE.weather?STATE.weather.max:null);
     let baseLevel="Watch";
     if(base&&base.p90!==null&&n7>=base.p90)baseLevel="High";
@@ -458,6 +459,7 @@ function computeDecision(){
     if(age===null||!Number.isInteger(age)||age<0)missing.push("last_inspection_days missing/invalid");
     if(need===null||!Number.isInteger(need)||need<=0)missing.push("crews_needed missing/invalid");
     if(hasRaise&&hasLower)missing.push("manual review: conflicting notes");
+    if(invalidWeatherOverride)missing.push("rehearsal_weather invalid");
     return {board,borough:u.borough||board.split(" ").slice(0,-1).join(" "),n7,n28,p75:base?.p75??null,p90:base?.p90??null,baseLevel,finalLevel,temp,weatherReason,weatherOverride,site,age,need,note,ratio:base&&base.p90? n7/base.p90:0,missing,manualReview:missing.length>0,assigned:0};
   });
   const crewValues=STATE.sheet.map(u=>u.crews_available).filter(v=>v!==null);
@@ -479,9 +481,9 @@ function computeDecision(){
     return !Number.isFinite(value)||!Number.isInteger(value)||value<0;
   });
   const crewInvalid=invalidCrewCapacity||invalidRehearsalCapacity;
-  const crewsAvailable=(rehearsalConflict||crewInvalid)?null:
-    (rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null));
   const crewError=uniqueCrewValues.length>1||rehearsalConflict||crewInvalid;
+  const crewsAvailable=crewError?null:
+    (rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null));
   const crewErrorReason=invalidCrewCapacity
     ?"crews_available contains an invalid value; use a non-negative whole number"
     :invalidRehearsalCapacity
@@ -508,7 +510,9 @@ function renderDecision(){
   const stamp=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"}).format(new Date());
   if($("decisionAsOf"))$("decisionAsOf").textContent="Refreshed "+stamp+" ET";
   const status=[];
-  status.push('<div class="evidence-good">NYC 311 counts loaded · 7 and 28 days ending at the latest published rodent record.</div>');
+  status.push('<div class="evidence-good">NYC 311 7-day counts loaded · ending at the latest published rodent record.</div>');
+  if(STATE.live28)status.push('<div class="evidence-good">NYC 311 28-day context loaded.</div>');
+  else status.push('<div class="evidence-warn">28-day context unavailable; this does not block the 7-day priority calculation.</div>');
   status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
   if(STATE.weather)status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather.date)+': '+fmt(STATE.weather.max)+' °C.</div>');
   else status.push('<div class="evidence-warn">Open-Meteo forecast unavailable. The weather adjustment was skipped; baseline and operational-note rules still apply.</div>');
@@ -549,7 +553,7 @@ async function loadOperationalAndLive(){
     STATE.sheet=parseCSV(sheetText).map(u=>{
       const board=normBoard(u.board_id||u.board_clean);
       return Object.assign({},u,{board:board,borough:String(u.borough||board.split(" ").slice(0,-1).join(" ")).toUpperCase(),
-        crews_available_raw:u.crews_available,rehearsal_crews_raw:u.rehearsal_crews,
+        crews_available_raw:u.crews_available,rehearsal_crews_raw:u.rehearsal_crews,rehearsal_weather_raw:u.rehearsal_weather,
         crews_available:num(u.crews_available),crews_needed:num(u.crews_needed),sensitive_sites:num(u.sensitive_sites),last_inspection_days:num(u.last_inspection_days)});
     }).filter(u=>u.board);
     if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
@@ -574,9 +578,12 @@ async function loadOperationalAndLive(){
   }else{
     STATE.weather=null;STATE.errors.push("Open-Meteo: "+liveResults[2].reason.message);
   }
-  if(!STATE.live7||!STATE.live28){
-    if(status)status.innerHTML='<div class="err">Live NYC 311 counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(STATE.errors.join(" · "))+'</div>';
+  if(!STATE.live7){
+    if(status)status.innerHTML='<div class="err">Live NYC 311 7-day counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(STATE.errors.join(" · "))+'</div>';
     renderBoardAndFieldTables();return;
+  }
+  if(!STATE.live28&&status){
+    status.innerHTML='<div class="evidence-warn">The 28-day context count is unavailable. The 7-day baseline classification can still be calculated; the 28-day column will show —.</div>';
   }
   STATE.loadedAt=new Date();
   STATE.decision=computeDecision();
@@ -644,6 +651,7 @@ window.askPip=async function(q){
     live:{
       loadedAt:STATE.loadedAt?STATE.loadedAt.toISOString():null,
       sevenDayCountsAvailable:!!STATE.live7,
+      twentyEightDayCountsAvailable:!!STATE.live28,
       weather:STATE.weather,
       operationalBoardsCovered:operationalRows.length,
       operationalBoardsInDataset:RAW_DATA.residentialBoards,
@@ -655,9 +663,9 @@ window.askPip=async function(q){
     },
     operationalInputsAreFictional:true,
     policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C today's forecast max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. The operational Sheet supplies the city-wide crew capacity.",
-    limitations:["Historical snapshot is generated by build_evidence.py from the downloaded 311 CSV; aggregate counts only, the raw rows are not in the dashboard.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","AI may explain but cannot change a rule, level or allocation."]
+    limitations:["Historical snapshot is generated by build_evidence.py from the downloaded 311 CSV; aggregate counts only, the raw rows are not in the dashboard.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","The 28-day count is context only; the 7-day count drives baseline classification.","AI may explain but cannot change a rule, level or allocation."]
   };
-  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply concise, friendly and easy to scan. Start with a direct answer, then use short headings and compact bullets only when useful. SCOPE RULES: If no Community Board is selected, citywide is the default. Answer citywide questions about NYC totals, boroughs, months, descriptors, historical trends and historical Board comparisons without asking the user to select a Board. If the user explicitly asks about 'the selected Board', 'this Board', or a Board-specific detail and selectedBoard is null, explain briefly that no Board is selected and direct them to the Community Board dropdown above the chat; do not pretend a Board has been selected. The dropdown contains all 59 Boards and choosing one filters the dashboard context. If a Board is selected, focus on that Board. DATA STATUS RULES: Do not add a generic 'Data Status' section to every answer. Mention a limitation only when it affects the specific question. State live 7-day counts are unavailable only if live.sevenDayCountsAvailable is false. State current operational ranking is unavailable only if live.decision is absent or empty. Historical 311 data is not live. Operational Sheet fields are fictional coursework assumptions. Mention Open-Meteo only when discussing the live forecast/weather input; do not describe historical weather-correlation data as coming from Open-Meteo unless the context explicitly says so. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; never use historical totals to recommend current dispatch. For current priority or crew allocation, use only live.decision. Check live operational coverage against the number of boards and state limitations if coverage is incomplete. Never invent missing operational values. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Never dump the full context as a report unless explicitly asked. Do not recompute or change the deterministic policy. If live inputs are missing, say so only when relevant. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
+  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply concise, friendly and easy to scan. Start with a direct answer, then use short headings and compact bullets only when useful. SCOPE RULES: If no Community Board is selected, citywide is the default. Answer citywide questions about NYC totals, boroughs, months, descriptors, historical trends and historical Board comparisons without asking the user to select a Board. If the user explicitly asks about 'the selected Board', 'this Board', or a Board-specific detail and selectedBoard is null, explain briefly that no Board is selected and direct them to the Community Board dropdown above the chat; do not pretend a Board has been selected. The dropdown contains all 59 Boards and choosing one filters the dashboard context. If a Board is selected, focus on that Board. DATA STATUS RULES: Do not add a generic 'Data Status' section to every answer. Mention a limitation only when it affects the specific question. State live 7-day counts are unavailable only if live.sevenDayCountsAvailable is false. The 28-day count is context only; if live.twentyEightDayCountsAvailable is false, say that context is unavailable without withholding a valid 7-day decision. State current operational ranking is unavailable only if live.decision is absent or empty. Historical 311 data is not live. Operational Sheet fields are fictional coursework assumptions. Mention Open-Meteo only when discussing the live forecast/weather input; do not describe historical weather-correlation data as coming from Open-Meteo unless the context explicitly says so. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; never use historical totals to recommend current dispatch. For current priority or crew allocation, use only live.decision. Check live operational coverage against the number of boards and state limitations if coverage is incomplete. Never invent missing operational values. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Never dump the full context as a report unless explicitly asked. Do not recompute or change the deterministic policy. If live inputs are missing, say so only when relevant. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
   try{
     const response=await fetch(PIP_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.25,maxOutputTokens:650}})});
     const payload=await response.json().catch(()=>({}));
