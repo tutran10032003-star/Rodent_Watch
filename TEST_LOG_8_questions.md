@@ -46,7 +46,7 @@ https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=count(*)%20AS%20co
 
 - Expected API response: [{"count":"41748"}] (the API may serialise the count as text).
 - Saved evidence cross-check: by_year → 2023 → count: 41748.
-- **Verification status:** expected value is recorded; open the endpoint and save the actual response/screenshot before marking the independent API check PASS.
+- **Verification status:** independently queried on 7 Dec 2026 in GitHub Actions live API snapshot run #1 (run ID `47941314636`); actual API count = **41,748**, matching the saved evidence. Pip's answer to question 5 remains NOT RUN.
 - API source: https://data.cityofnewyork.us/resource/erm2-nwe9.json
 
 ## Live 7-day source check — question 3
