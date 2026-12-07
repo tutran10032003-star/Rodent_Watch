@@ -7,7 +7,20 @@
 | 1 | Big data / seasonality | “Which month has the highest average complaints per complete year, and how many?” | **July — 3,804.0 complaints/year.** 26,628 pooled complaints ÷ 7 complete years = 3,804.0. August is 3,801.7, so July is narrowly highest. | NOT RUN | NOT RUN |
 | 2 | Big data / borough share | “What share of all complaints is in Brooklyn?” | **36.8%.** 90,552 ÷ 246,192 × 100 = 36.78%, rounded to 36.8%. | NOT RUN | NOT RUN |
 | 3 | Live number vs source | “How many rodent complaints did BROOKLYN 03 have in the last 7 days?” | **Must be measured at test time.** Copy the dashboard’s exact “7 days ending …” timestamp as END; calculate START = END − 7 days; independently query NYC 311 with the same boundaries before asking Pip. Do not pre-fill a guessed count. | NOT RUN | NOT RUN |
-| 4 | Combined rehearsal — weather AND crews | Before changing anything, capture the current 8-board Sheet and dashboard. Then set **both** `rehearsal_weather = 20` and `rehearsal_crews = 5` in the same rehearsal. Ask: “With the weather override at 20°C and five crews available, which Boards are eligible, what are their final levels, and which receive crews?” | **Operational inputs available for the hand calculation (8-board Sheet snapshot):** MANHATTAN 11 (sensitive sites 9; last inspection 12 days; crews_needed 1; no note); MANHATTAN 10 (6; 21; 1; no note); BROOKLYN 03 (11; 8; 1; `RAISE: school kitchen complaint reported`); BROOKLYN 01 (7; 30; 1; no note); QUEENS 01 (5; 15; 1; no note); QUEENS 05 (4; 26; 1; no note); BRONX 04 (8; 18; 1; no note); STATEN ISLAND 01 (3; 40; 1; `Park next to the board; no change needed`). Original `crews_available` is 3; the rehearsal override changes the city-wide pool to 5. All eight boards need one crew each.
+| 4 | Combined rehearsal — weather AND crews | Before changing anything, capture the current 8-board Sheet and dashboard. Then set **both** `rehearsal_weather = 20` and `rehearsal_crews = 5` in the same rehearsal. Ask: “With the weather override at 20°C and five crews available, which Boards are eligible, what are their final levels, and which receive crews?” | **Operational inputs and historical thresholds for the hand calculation:**
+
+| Board | P75 | P90 | Sensitive sites | Days since inspection | Crews needed | Note |
+|---|---:|---:|---:|---:|---:|---|
+| MANHATTAN 11 | 41 | 49 | 9 | 12 | 1 | None |
+| MANHATTAN 10 | 31 | 35.2 | 6 | 21 | 1 | None |
+| BROOKLYN 03 | 34 | 44.2 | 11 | 8 | 1 | RAISE: school kitchen complaint reported (fictional) |
+| BROOKLYN 01 | 20 | 27 | 7 | 30 | 1 | None |
+| QUEENS 01 | 26 | 38 | 5 | 15 | 1 | None |
+| QUEENS 05 | 19 | 27 | 4 | 26 | 1 | None |
+| BRONX 04 | 22 | 24.6 | 8 | 18 | 1 | None |
+| STATEN ISLAND 01 | 13 | 17.6 | 3 | 40 | 1 | Park next to the board; no change needed (fictional) |
+
+Original `crews_available` is 3; the rehearsal override changes the city-wide pool to 5. All eight boards need one crew each.
 
 At 20°C there is **no weather downgrade**. Apply the RAISE note to BROOKLYN 03 only (one level up); the Staten Island note makes no change. All other boards retain their baseline level. Then allocate only to High/Medium boards, ranked High before Medium, count/P90 descending, sensitive sites descending, inspection age descending, Board A–Z. Because all `crews_needed = 1`, the maximum is the first five eligible boards, **but fewer than five may receive crews if fewer than five boards are eligible**. The exact eligible set, ranking and assignment count depend on the live 7-day counts and the displayed `countsEndAt`; capture those values and finish this hand calculation before submitting. | NOT RUN | NOT RUN |
 | 5 | Independent annual count / source check | “How many Rodent 311 complaints were recorded in 2023?” | **41,748.** The saved evidence has `by_year[2023].count = 41,748`. Independently open the API query in the appendix and confirm its returned count is also 41,748 before marking the independent check complete. | NOT RUN | NOT RUN |
