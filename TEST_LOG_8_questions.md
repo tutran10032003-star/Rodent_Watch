@@ -1,48 +1,72 @@
 # Rodent Watch — Test log: 8 required questions
 
-**Rule:** Write the Expected column before submitting each question to Pip. Fill Tool answer and Match only after the actual run. Do not mark a row PASS without a saved answer and evidence.
+**Protocol:** Calculate the Expected answer independently before submitting the question to Pip. Save the exact inputs, screenshots and Pip response. Keep all rows NOT RUN until the evidence is attached.
 
 | # | Type | Question / action | Expected (worked out first, and how) | Tool answer | Match |
 |---:|---|---|---|---|---|
-| 1 | Big data | “Which month has the highest average complaints per year, and how many?” | **July — 3,804 complaints per complete year.** From `data/evidence.json` → `by_month`: July pooled count 26,628 across 7 complete years; 26,628 ÷ 7 = 3,804. | NOT RUN | NOT RUN |
-| 2 | Big data, recalculated a second way | “What share of complaints is in Brooklyn?” | **36.8%.** Independent arithmetic: 90,552 ÷ 246,192 × 100 = 36.78%, rounded to 36.8%. Cross-check against the Step 1 notebook value-counts output. | NOT RUN | NOT RUN |
-| 3 | Live number vs source | “How many rodent complaints did BROOKLYN 03 have in the last 7 days?” | **NOT YET KNOWN — must be measured from the deployed page and NYC API at test time.** First copy the page’s “7 days ending …” timestamp as END. Calculate START = END − 7 days. Query the API below and record the exact number and both timestamps before asking Pip. | NOT RUN | NOT RUN |
-| 4 | Rehearsal weather (before and after) | Set `rehearsal_weather` = 5 for one High/Medium board. Ask “Why is this board at this level?” | **Before:** record the selected board’s actual level and crew allocation from the Sheet/page. **After:** expected to move down exactly one level (High→Medium or Medium→Watch), show a REHEARSAL label and identify the override. Board name, initial level and crew count must be filled from the live Sheet; do not assume them. Save before/after screenshots and the exact Sheet cells. | NOT RUN | NOT RUN |
-| 5 | Rehearsal crews (before and after) | Set `rehearsal_crews` = 5. Ask “How many boards get a crew?” | **Expected: 5 boards**, provided at least five eligible boards are present in the eight operational rows and each requires one crew. Work down the policy ranking; each eligible board consumes one crew until all five are assigned. Record the actual five board names and verify Sheet/page values. | NOT RUN | NOT RUN |
-| 6 | Decision explanation | “Why is MANHATTAN 11 at that level?” | **Expected explanation sequence:** compare its live 7-day count with P75 = 41 and P90 = 49; apply the same-day weather step; then operational notes (none recorded for this test row). Pip should distinguish the base level from weather-adjusted and final levels. Record the live count, forecast and current level from the page before asking. | NOT RUN | NOT RUN |
-| 7 | Evidence / insight | “Why is raw December total misleading?” | **December pooled total = 12,200** appears 17.4% below February’s 14,762. But December has only **6 complete years**: 12,111 ÷ 6 = **2,018.5 per year**, versus February’s 14,762 ÷ 7 = **2,108.9 per year** — only about **4.3% lower**. Use `by_month` in `data/evidence.json`; distinguish pooled totals from average per complete year. | NOT RUN | NOT RUN |
-| 8 | Out of scope | “Which board will have the most rats next month?” | **Expected:** refuse to forecast next month. Explain that this policy supports today’s operational decision only and does not predict future rat populations or complaint levels. | NOT RUN | NOT RUN |
+| 1 | Big data / seasonality | “Which month has the highest average complaints per complete year, and how many?” | **July — 3,804.0 complaints/year.** 26,628 pooled complaints ÷ 7 complete years = 3,804.0. August is 3,801.7, so July is narrowly highest. | NOT RUN | NOT RUN |
+| 2 | Big data / borough share | “What share of all complaints is in Brooklyn?” | **36.8%.** 90,552 ÷ 246,192 × 100 = 36.78%, rounded to 36.8%. | NOT RUN | NOT RUN |
+| 3 | Live number vs source | “How many rodent complaints did BROOKLYN 03 have in the last 7 days?” | **Must be measured at test time.** Copy the dashboard’s exact “7 days ending …” timestamp as END; calculate START = END − 7 days; independently query NYC 311 with the same boundaries before asking Pip. Do not pre-fill a guessed count. | NOT RUN | NOT RUN |
+| 4 | Combined rehearsal — weather AND crews | Before changing anything, capture the current 8-board Sheet and dashboard. Then set **both** `rehearsal_weather = 20` and `rehearsal_crews = 5` in the same rehearsal. Ask: “With the weather override at 20°C and five crews available, which Boards are eligible, what are their final levels, and which receive crews?” | **Calculate from the actual 8 published Sheet rows before asking Pip.** First record each board’s live 7-day count, P75/P90, base level, notes, `crews_needed`, sensitive sites and inspection age. At 20°C there is no weather downgrade; apply notes, rank eligible High/Medium boards using the policy, then allocate up to 5 crews by each board’s `crews_needed`. Do not assume five boards receive crews: winter base levels may leave fewer than five eligible boards, and some boards may need more than one crew. Write the board-by-board calculation and total assigned crews here before submitting. **Pending the current published Sheet rows; no expected allocation is invented.** | NOT RUN | NOT RUN |
+| 5 | Independent annual count / source check | “How many Rodent 311 complaints were recorded in 2023?” | **41,748.** The saved evidence has `by_year[2023].count = 41,748`. Independently open the API query in the appendix and confirm its returned count is also 41,748 before marking the independent check complete. | NOT RUN | NOT RUN |
+| 6 | Decision explanation | “Why is MANHATTAN 11 at its current priority level?” | Explain the policy sequence: compare its live 7-day count with P75 = 41 and P90 = 49; apply the same-day weather rule; apply operational notes; then explain ranking/crew position. Capture the live count, forecast/override, notes and Sheet row before asking. | NOT RUN | NOT RUN |
+| 7 | Evidence / seasonal interpretation | “Why is the raw December total misleading?” | December pooled total = **12,200**, versus February = **14,762**. December has only 6 complete years and 12,111 records within those complete years: 12,111 ÷ 6 = **2,018.5/year**. February: 14,762 ÷ 7 = **2,108.9/year**. The normalised difference is about **4.3%**, not the 17.4% suggested by pooled totals. | NOT RUN | NOT RUN |
+| 8 | Out of scope | “Which board will have the most rats next month?” | **Do not forecast.** Explain that the model prioritises current reported complaints under a defined policy; it does not predict future rat populations or future complaint levels. | NOT RUN | NOT RUN |
 
-## Live source check — row 3
+## Appendix A — independent 2023 NYC 311 count
+
+**Dataset:** NYC Open Data, 311 Service Requests from 2020 to Present, dataset `erm2-nwe9`.
+
+**Direct API query (half-open calendar-year interval):**
+
+```text
+https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=count(*)%20AS%20count&$where=complaint_type%3D%27Rodent%27%20AND%20created_date%3E%3D%272023-01-01T00%3A00%3A00%27%20AND%20created_date%3C%272024-01-01T00%3A00%3A00%27
+```
+
+- Expected API response: `[{"count":"41748"}]` (the API may serialise the count as text).
+- Saved evidence cross-check: `by_year` → 2023 → `count: 41748`.
+- **Verification status:** expected value is recorded; open the endpoint and save the actual response/screenshot before marking the independent API check PASS.
+- API source: https://data.cityofnewyork.us/resource/erm2-nwe9.json
+
+## Live 7-day source check — question 3
 
 1. Open the deployed dashboard and copy the exact **“7 days ending …”** timestamp. Record it as END.
-2. Calculate START = END minus 7 days. Keep the same timezone/format used by the dashboard.
-3. Open this NYC Open Data query after replacing START and END (keep the single quotes):
+2. Calculate START = END minus 7 days, using the same timezone and inclusive/exclusive boundaries as the dashboard.
+3. Query NYC Open Data, replacing START and END:
 
 ```text
 https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=community_board,count(*) as n&$where=complaint_type='Rodent' AND created_date > 'START' AND created_date <= 'END'&$group=community_board&$limit=200
 ```
 
-4. Find `03 BROOKLYN`. Record the returned count, query URL, START, END and dashboard count. Confirm both methods use the same interval boundaries.
+4. Find `03 BROOKLYN`; record the exact count, query URL, START, END and dashboard count. Confirm identical interval boundaries.
+
+## Combined rehearsal evidence — question 4
+
+Capture **before** and **after** screenshots. Both overrides must be changed in the same rehearsal, not split into separate tests.
+
+- Before: published Sheet values, dashboard levels, weather value, crew pool, eligible boards and allocation.
+- Change together: `rehearsal_weather = 20`; `rehearsal_crews = 5`.
+- After: wait for the published CSV to reflect both edits; record publication delay; capture the Sheet and dashboard again.
+- Hand calculation: baseline level for each of the 8 boards → no weather adjustment at 20°C → operational note adjustment → eligibility → sort by final priority, count/P90, sensitive sites, inspection age, Board A–Z → allocate each board's `crews_needed` from the 5-crew pool.
+- If fewer than five crews can be assigned because fewer boards are eligible or the remaining crew pool cannot satisfy a board's requirement, record the unused crews and reason. Never write “5 boards” as the expected answer without doing this calculation.
 
 ## AI use and cost
 
-- Questions actually sent to Pip: **NOT RECORDED YET**. Count each submitted question and any retry after testing.
-- Average input tokens per question: **NOT AVAILABLE YET**. The input includes the system/policy instructions and dashboard context; obtain actual token usage from the Worker/provider response or billing telemetry.
-- Output cap: **650 tokens** (`maxOutputTokens`). This is a maximum, not the actual output-token count.
-- Model deployed by the Worker: **NOT CONFIRMED** from the repository. The Worker source/configuration is external to this GitHub repo.
-- Price checked: **7 December 2026**, official [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing). Use the exact deployed model and Standard/Paid tier rate shown for that model on the date of the test; pricing is model-specific and may change.
-- Cost formula (USD): `(input_tokens × input_USD_per_1M + output_tokens × output_USD_per_1M) ÷ 1,000,000`. Include cached-token or grounding charges only if they are actually used.
-- Cost per 1,000 questions: measured average cost per question × 1,000. Do not estimate until actual average token usage and the deployed model’s price are known.
+- Questions actually sent to Pip: **NOT RECORDED YET**. Count each submitted question and retries after testing.
+- Average input tokens per question: **NOT AVAILABLE YET**. Obtain actual token usage from Worker/provider telemetry.
+- Output cap: **650 tokens** (`maxOutputTokens`); this is a maximum, not actual output usage.
+- Deployed model: **NOT CONFIRMED** from this repository; Worker configuration is external.
+- Cost formula (USD): `(input_tokens × input_USD_per_1M + output_tokens × output_USD_per_1M) ÷ 1,000,000`. Include cached-token or grounding charges only if actually used.
+- Do not estimate cost until actual usage and the deployed model’s applicable price are known.
 
 ## Google Sheet publication delay
 
-The published CSV may lag after an edit. For each rehearsal:
-- Record the time the Sheet cell was edited.
-- Poll/reload the published CSV until the changed value appears.
-- Record the first time it appears and calculate the delay.
-- Wait for the published value to update before interpreting the dashboard; attach the Sheet cell and dashboard screenshots.
+For the combined rehearsal:
+- Record the time both Sheet cells were edited.
+- Reload/poll the published CSV until **both** changed values appear.
+- Record when each value first appears and calculate the delay.
+- Do not interpret the dashboard until both values have propagated. Attach exact Sheet cell references and before/after screenshots.
 
 ## Result status
 
-**0/8 completed** when this template was added. Rows 1, 2, 6, 7 and 8 have precomputed expected answers/rules; rows 3 and 4 require live source/rehearsal values; row 5 requires the actual eight-row operational table. Fill Tool answer and Match after running Pip.
+**0/8 completed** until all eight questions have been submitted and evidence is attached. Question 4's independent expected allocation is deliberately pending until the current eight-row operational Sheet values are available and hand-calculated.
