@@ -435,7 +435,7 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
     <nav class="nav" id="sideNav">
       <button class="active" data-page="overview"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>Overview</button>
       <button data-page="analytics"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Complaint Analytics</button>
-      <button data-page="boards"><span class="ico"><svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg></span>Board Monitoring</button>
+      <button data-page="boards"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 20h17"/><path d="M5.5 20V9l6.5-5 6.5 5v11"/><path d="M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></span>Board Monitoring</button>
       <button data-page="response"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>Response Planning</button>
       <button data-page="field"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 11h7M8.5 15h5"/></svg></span>Field Operations</button>
       <button data-page="pip"><span class="ico pip-icon"><svg viewBox="0 0 24 24"><path d="M5 9 3.5 5.5A3 3 0 0 1 8 3l3 3h2l3-3a3 3 0 0 1 4.5 2.5L19 9a7.5 7.5 0 0 1 1 3.8c0 4.2-3.6 7.2-8 7.2s-8-3-8-7.2A7.5 7.5 0 0 1 5 9Z"/><circle cx="9" cy="12" r="1" class="fill"/><circle cx="15" cy="12" r="1" class="fill"/><path d="M10 15c1.2 1 2.8 1 4 0"/></svg></span>Ask Pip</button>
@@ -488,7 +488,7 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
 
         <div class="kpis" id="overviewKpis">
           <article class="kpi" data-kpi="records" title="Click to toggle filter">
-            <div class="kpi-top">311 Complaint Records <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></svg></span></div>
+            <div class="kpi-top">311 Complaint Records <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/><path d="M8 2.5v4M16 2.5v4"/></svg></span></div>
             <div class="kpi-value" id="kpiRecords">246,192</div>
             <div class="kpi-note" id="kpiRecordsNote">Historical dataset · 2020–2026 (100%)</div>
           </article>
@@ -498,12 +498,12 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
             <div class="kpi-note" id="kpiResBoardsNote">Boards identified after data preparation</div>
           </article>
           <article class="kpi" data-kpi="opboards">
-            <div class="kpi-top">Operational Boards <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4"/></svg></span></div>
+            <div class="kpi-top">Operational Boards <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><circle cx="4" cy="7" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="16" cy="10" r="2"/></svg></span></div>
             <div class="kpi-value" id="kpiOpBoards">8</div>
             <div class="kpi-note" id="kpiOpBoardsNote">Boards listed in operations sheet</div>
           </article>
           <article class="kpi" data-kpi="types">
-            <div class="kpi-top">Complaint Categories <span class="kpi-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></span></div>
+            <div class="kpi-top">Complaint Categories <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9.3 5v14M14.7 5v14"/></svg></span></div>
             <div class="kpi-value" id="kpiCategories">5</div>
             <div class="kpi-note" id="kpiCategoriesNote">Types included in prepared dataset</div>
           </article>
@@ -569,22 +569,22 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
         </div>
         <div class="kpis" id="categoryKpis">
           <article class="kpi" data-type="Rat sighting">
-            <div class="kpi-top">Rat sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M5 14c0-4 3-7 7-7 3.6 0 6 2.2 6 5.5 0 3-2.4 5-5.8 5H8.5A3.5 3.5 0 0 1 5 14Z"/><circle cx="8" cy="6" r="2.2"/><circle cx="14" cy="6" r="2.2"/><circle cx="15.5" cy="11.5" r=".7" class="fill"/><path d="M18 14c2 0 3 .8 3 2"/></svg></span></div>
+            <div class="kpi-top">Rat sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.5-3 2-4.5 4-4.5S11.5 16 12 19M12 19c.5-3 2-4.5 4-4.5s3.5 1.5 4 4.5"/></svg></span></div>
             <div class="kpi-value" id="catVal0">155,577</div>
             <div class="kpi-note">63.2% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Condition attracting rodents">
-            <div class="kpi-top">Condition attracting rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5.5 10v10h13V10M9 20v-6h6v6"/></svg></span></div>
+            <div class="kpi-top">Condition attracting rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6M8 10h.01M16 10h.01"/></svg></span></div>
             <div class="kpi-value" id="catVal1">46,094</div>
             <div class="kpi-note">18.7% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Signs of rodents">
-            <div class="kpi-top">Signs of rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 18c2-5 4-8 8-8s6 3 8 8"/><circle cx="8" cy="7" r="1.2"/><circle cx="12" cy="5" r="1.2"/><circle cx="16" cy="7" r="1.2"/></svg></span></div>
+            <div class="kpi-top">Signs of rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 18c2-4 4-6 8-6s6 2 8 6"/><path d="M7 8l2 2M12 5v3M17 8l-2 2"/><circle cx="12" cy="12" r="1.3"/></svg></span></div>
             <div class="kpi-value" id="catVal2">26,984</div>
             <div class="kpi-note">11.0% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Mouse sighting">
-            <div class="kpi-top">Mouse sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="10" cy="12" r=".8" class="fill"/><circle cx="14" cy="12" r=".8" class="fill"/><path d="M11 15q1 1 2 0"/></svg></span></div>
+            <div class="kpi-top">Mouse sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/><circle cx="10" cy="11" r="1" class="fill"/><circle cx="14" cy="11" r="1" class="fill"/><path d="M10 15q2 2 4 0"/></svg></span></div>
             <div class="kpi-value" id="catVal3">17,481</div>
             <div class="kpi-note">7.1% · Click to filter</div>
           </article>
