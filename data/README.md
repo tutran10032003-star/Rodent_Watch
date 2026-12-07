@@ -51,3 +51,12 @@ The script writes `evidence.json` and `evidence_log.txt`. The source CSVs are no
 ## Operational baseline note
 
 The script header mentions `board_summary.csv`, but the current script does not read it. P75/P90 baselines therefore remain a separate input to the operational decision logic.
+
+
+## Board threshold files
+
+- `board_summary_105w.csv` is the current operational baseline, copied from the supplied `board_summary(1).xls` file. It contains all 59 boards with mean, P75 and P90 over 105 calendar weeks (01 Dec 2024–29 Nov 2026).
+- `board_summary_7yr.csv` preserves the earlier seven-year baseline for comparison. It is not used by the current daily decision rule.
+- The operational dashboard uses the 105-week P75/P90 values for baseline classification. The 7-year file is retained as historical comparison evidence.
+
+See [data_dictionary.md](data_dictionary.md) for field definitions, source notes and the published Sheet schema.
