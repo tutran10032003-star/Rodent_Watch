@@ -1,0 +1,21 @@
+name: INS-01 sensitivity analysis
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sensitivity_ins01.py"
+      - ".github/workflows/ins01-sensitivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sensitivity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Recompute MANHATTAN 11 sensitivity from NYC 311
+        run: python scripts/sensitivity_ins01.py
