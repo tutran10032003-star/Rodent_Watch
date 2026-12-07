@@ -705,7 +705,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <div>
             <div class="eyebrow">Community board view</div>
             <h1>Board Monitoring</h1>
-            <p>Historical thresholds for the 8 selected boards. *Sensitive-site and inspection values are illustrative Sheet assumptions.</p>
+            <p>Historical thresholds for all 59 Community Boards. *Sensitive-site and inspection values are illustrative Sheet assumptions.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <select id="boroughFilter" class="pill-select">
@@ -814,7 +814,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           <div class="panel-head"><h2>Board quick lookup</h2><span>Tap a row to filter</span></div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Board</th><th>Borough</th><th>Inspection age</th><th>Available crews</th><th>Notes</th></tr></thead>
+              <thead><tr><th>Board</th><th>Borough</th><th>Inspection age</th><th>Crews needed</th><th>Notes</th></tr></thead>
               <tbody id="fieldRows"></tbody>
             </table>
           </div>
@@ -2223,5 +2223,6 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
   avatar.addEventListener("click", next);
 })();
 </script>
+<script src="rodent-watch-enhancements.js"></script>
 </body>
 </html>
