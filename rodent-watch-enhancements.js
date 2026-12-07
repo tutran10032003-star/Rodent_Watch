@@ -532,7 +532,7 @@ window.askPip=async function(q){
   const boardMonth=STATE.evidence?.board_month||{};
   const citywideBoardHistory=Object.entries(boardMonth).map(([board,monthlyCounts])=>({
     board,
-    borough:board.replace(/\\s+\\d+$/,""),
+    borough:board.replace(/\s+\d+$/,""),
     historicalComplaints:monthlyCounts.reduce((sum,value)=>sum+Number(value||0),0)
   })).sort((a,b)=>b.historicalComplaints-a.historicalComplaints);
   const operationalRows=STATE.decision?.rows||[];
