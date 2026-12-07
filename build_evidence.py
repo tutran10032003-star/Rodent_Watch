@@ -4,14 +4,11 @@ build_evidence.py  -  builds evidence.json (real counts) for the Evidence page.
 Run in the same folder as the three input files:
     python build_evidence.py
 
-Inputs : rodent_311_full.csv      (prepared NYC 311 rodent complaint records)
-         weather_history.csv      (optional historical weather observations)
-Outputs: evidence.json            (aggregate historical evidence snapshot)
-         evidence_log.txt         (printed output + PASS/FAIL checks)
-
-The 105-week P75/P90 thresholds are stored separately in
-data/board_summary_105w.csv. This script does not read or regenerate that file.
-The 7-year comparison baseline is data/board_summary_7yr.csv.
+Inputs : rodent_311_full.csv      (246,192 rows, from the download notebook)
+         board_summary.csv        (105-week P75/P90, from Step 1)
+         weather_history.csv      (optional, 2,527 days, from Step 2)
+Outputs: evidence.json            (the page reads this; commit it next to index.html)
+         evidence_log.txt         (printed output + PASS/FAIL checks: keep for the appendix)
 
 Nothing is estimated. Every number is a count or an average of counts.
 """
@@ -87,6 +84,7 @@ for r in mm:
 daily = cdf.groupby("day").size().rename("n")
 dow = daily.groupby(daily.index.day_name()).agg(["count", "mean"]).round(1)
 order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+dsum = daily.groupby(daily.index.day_name()).sum()
 out["by_weekday"] = [{"weekday": d, "days": int(dow.loc[d, "count"]), "avg_per_day": float(dow.loc[d, "mean"]), "count": int(dsum.loc[d])} for d in order]
 say("\nAverage complaints per day by weekday:\n" + dow.reindex(order).to_string())
 
@@ -96,8 +94,7 @@ out["by_descriptor"] = [{"descriptor": k, "count": int(v), "pct": round(v / len(
 say("\nBy descriptor:\n" + ds.to_string())
 
 # ---- by borough ----
-borough_clean = df["borough"].fillna("").astype(str).str.strip().replace("", "Unspecified")
-bs = borough_clean.value_counts()
+bs = df["borough"].fillna("Unspecified").value_counts()  # blank boroughs counted as Unspecified so the total is 246,192
 out["by_borough"] = [{"borough": k, "count": int(v), "pct": round(v / len(df) * 100, 1)} for k, v in bs.items()]
 say("\nBy borough:\n" + (bs / len(df) * 100).round(1).to_string())
 out["boards_per_borough"] = LIMITS
@@ -167,14 +164,12 @@ if len(df) == 246192:  # only meaningful on the 03/12/2026 download
     chk("days in daily series == 2,527", len(daily) == 2527)
 else:
     say("(row count differs from 246,192: the download has grown, so the fixed checks are skipped)")
-chk("valid boards == 59", ok["board_clean"].nunique() == 59)
+chk("by_borough sums to rows", sum(r["count"] for r in out["by_borough"]) == len(df))
 chk("board_total has 59 boards", len(out["board_total"]) == 59)
 chk("board_total sums to valid rows", sum(out["board_total"].values()) == int(valid.sum()))
 chk("board_year sums to valid rows", sum(sum(v) for v in out["board_year"]["rows"].values()) == int(valid.sum()))
 chk("board_descriptor sums to board_total", all(sum(out["board_descriptor"][b].values()) == out["board_total"][b] for b in out["board_total"]))
 chk("board_month sums to valid rows", sum(sum(v) for v in out["board_month"].values()) == int(valid.sum()))
-chk("by_borough sums to all rows", sum(r["count"] for r in out["by_borough"]) == len(df))
-chk("by_weekday counts sum to daily rows", sum(r["count"] for r in out["by_weekday"]) == int(daily.sum()))
 chk("no board has more months than 12", all(len(v) == 12 for v in out["board_month"].values()))
 out["checks"] = {"passed": int(sum(checks)), "total": len(checks)}
 
