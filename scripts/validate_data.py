@@ -22,5 +22,12 @@ assert {r["board_clean"] for r in baseline_105} == boards, "105-week baseline bo
 assert {r["board_clean"] for r in baseline_7y} == boards, "7-year baseline board keys do not match evidence"
 assert all(int(r["weeks"]) == 105 for r in baseline_105), "105-week file has an unexpected window"
 assert all(float(r["p75"]) <= float(r["p90"]) for r in baseline_105), "P75 must not exceed P90"
-assert sum(sum(v) for v in evidence["board_month"].values()) == evidence["meta"]["valid_board_rows"], "Board-month totals do not reconcile"
-print("PASS: evidence JSON, 59 boards, both baseline files, percentile order, and board-month reconciliation")
+valid_rows = evidence["meta"]["valid_board_rows"]
+assert len(evidence["board_total"]) == 59, "Expected 59 board totals"
+assert sum(evidence["board_total"].values()) == valid_rows, "Board totals do not reconcile"
+assert sum(sum(v) for v in evidence["board_month"].values()) == valid_rows, "Board-month totals do not reconcile"
+assert sum(sum(v) for v in evidence["board_year"]["rows"].values()) == valid_rows, "Board-year totals do not reconcile"
+assert all(sum(evidence["board_descriptor"][b].values()) == evidence["board_total"][b] for b in boards), "Board descriptor totals do not reconcile"
+assert sum(r["count"] for r in evidence["by_borough"]) == evidence["meta"]["rows"], "Borough totals do not reconcile to all records"
+assert all("count" in r for r in evidence["by_weekday"]), "Weekday count field is missing"
+print("PASS: evidence JSON, 59 boards, both baseline files, percentile order, and board/borough aggregate reconciliation")
