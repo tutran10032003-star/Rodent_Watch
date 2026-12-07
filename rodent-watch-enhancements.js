@@ -529,15 +529,43 @@ window.askPip=async function(q){
   const send=document.querySelector("#chatForm button[type='submit']"),input=$("chatInput");
   if(send){send.disabled=true;send.textContent="Thinking…";}if(input)input.disabled=true;
   const selected=filterState.board?RAW_DATA.boards.find(b=>b.board===filterState.board):null;
+  const boardMonth=STATE.evidence?.board_month||{};
+  const citywideBoardHistory=Object.entries(boardMonth).map(([board,monthlyCounts])=>({
+    board,
+    borough:board.replace(/\\s+\\d+$/,""),
+    historicalComplaints:monthlyCounts.reduce((sum,value)=>sum+Number(value||0),0)
+  })).sort((a,b)=>b.historicalComplaints-a.historicalComplaints);
+  const operationalRows=STATE.decision?.rows||[];
   const context={
-    historical:{rows:STATE.evidence?.meta.rows,period:[STATE.evidence?.meta.date_min,STATE.evidence?.meta.date_max],validBoardRows:STATE.evidence?.meta.valid_board_rows,boards:RAW_DATA.residentialBoards,descriptorTotals:STATE.evidence?.by_descriptor,monthlyAveragePerCompleteYear:STATE.evidence?.by_month,boroughs:STATE.evidence?.by_borough,weatherCorrelation:STATE.evidence?.weather},
+    scopeMode:selected?"selected_board":"citywide",
+    scopeInstruction:selected
+      ?"A Community Board is selected. Answer board-specific questions for that Board and use citywide data only for comparisons."
+      :"No Community Board is selected. CITYWIDE is the default scope. Answer from NYC-wide historical evidence and all 59 historical Board totals. Do not ask the user to select a Board for citywide questions.",
+    historical:{
+      rows:STATE.evidence?.meta.rows,
+      period:[STATE.evidence?.meta.date_min,STATE.evidence?.meta.date_max],
+      validBoardRows:STATE.evidence?.meta.valid_board_rows,
+      boards:RAW_DATA.residentialBoards,
+      descriptorTotals:STATE.evidence?.by_descriptor,
+      monthlyAveragePerCompleteYear:STATE.evidence?.by_month,
+      boroughs:STATE.evidence?.by_borough,
+      weatherCorrelation:STATE.evidence?.weather,
+      allBoardHistoricalTotals:citywideBoardHistory
+    },
     selectedBoard:selected?{board:selected.board,borough:selected.borough,historicalTotal:selected.total,p75:selected.p75,p90:selected.p90}:null,
-    live:{loadedAt:STATE.loadedAt?STATE.loadedAt.toISOString():null,sevenDayCountsAvailable:!!STATE.live7,weather:STATE.weather,decision:STATE.decision?STATE.decision.rows.map(r=>({board:r.board,count7:r.n7,p75:r.p75,p90:r.p90,base:r.baseLevel,final:r.finalLevel,assignedCrews:r.assigned,review:r.missing})):null},
+    live:{
+      loadedAt:STATE.loadedAt?STATE.loadedAt.toISOString():null,
+      sevenDayCountsAvailable:!!STATE.live7,
+      weather:STATE.weather,
+      operationalBoardsCovered:operationalRows.length,
+      operationalBoardsInDataset:RAW_DATA.residentialBoards,
+      decision:operationalRows.map(r=>({board:r.board,count7:r.n7,p75:r.p75,p90:r.p90,base:r.baseLevel,final:r.finalLevel,assignedCrews:r.assigned,review:r.missing}))
+    },
     operationalInputsAreFictional:true,
     policy:"Baseline -> weather -> operational notes -> final priority -> ranking/allocation. <10C tomorrow max lowers one level. RAISE or LOWER changes one level; both means manual review. Tie-break: final priority desc, count/P90 desc, sensitive sites desc, days since inspection desc, board A-Z. 3 crews shared citywide.",
-    limitations:["Historical snapshot is reconstructed from supplied notebook output, not raw data.","The saved 311 dataset is not live.","The operational Sheet values are fictional assumptions.","AI may explain but cannot change a rule, level or allocation."]
+    limitations:["Historical snapshot is reconstructed from supplied notebook output, not raw data.","The saved 311 dataset is not live.","The operational Sheet fields are fictional coursework assumptions.","Historical totals are not current complaint counts and must never be used as live dispatch rankings.","AI may explain but cannot change a rule, level or allocation."]
   };
-  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply easy to scan: use short headings (##), compact bullet points, and bold only for key values; put each idea on its own line. Start with a one-sentence direct answer. For data questions, group information into small sections such as What the data shows, What it means, and Data status. Keep each bullet to one short sentence. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not calculate or invent data. Choose the most useful comparison (e.g. borough shares OR descriptor shares), not both. Do not make a chart for unrelated values, dates, missing live data, or a single number. Keep other text brief and explain the takeaway in one sentence. Use a short final note for limitations or human review. Never output raw escaped Markdown such as backslash-escaped asterisks or literal backslashes around formatting. Avoid long paragraphs and never dump the full context as a report unless explicitly asked. Use only this context. Never invent live values, sources, or crew assignments. Historical evidence and current live data must be clearly distinguished. The Sheet's sensitive-site, inspection and crew fields are fictional coursework assumptions. Do not recompute or change the deterministic policy. If live inputs are missing, say so. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
+  const prompt="You are Pip, the friendly professional mouse guide for Rodent Watch, a NYC pest-control decision-support dashboard. Answer in the user's language. Make every reply easy to scan: use short headings (##), compact bullet points, and bold only for key values; put each idea on its own line. Start with a one-sentence direct answer. SCOPE RULES ARE MANDATORY: When scopeMode is citywide and selectedBoard is null, answer in CITYWIDE mode by default. You have citywide historical statistics and historical totals for all 59 Community Boards. Never say that no Board is selected prevents you from answering a citywide question. Never ask the user to select a Board for questions about citywide totals, boroughs, months, descriptors, historical trends, or historical Board comparisons. Ask for a Board only when the user explicitly asks for a detail unique to one unspecified Board (for example, 'this Board's inspection date'). When a Board is selected, focus on that Board. HISTORICAL VS OPERATIONAL: Use allBoardHistoricalTotals only for historical comparisons; these are not live counts and must not be used to recommend dispatch. For current priority or crew allocation, use only live.decision. Check live.operationalBoardsCovered against live.operationalBoardsInDataset. If operational coverage is below 59, clearly state that current operational ranking covers only the available Boards, not all 59; do not imply citywide completeness. Never invent missing operational values. Answer in a concise, friendly, practical way. Use short headings and compact bullets; keep each bullet to one short sentence. ADAPTIVE VISUALS: For a short factual answer, use 1-3 sentences and no chart. For a longer answer with at least 2-3 comparable numeric values, include at most ONE compact horizontal bar chart using exactly this format on separate lines: [[bar: Short chart title]] then 2-5 rows formatted Label | number% (or Label | number) then [[/bar]]. Use only values explicitly present in the context; do not invent values. Choose the most useful comparison, not multiple charts. Do not chart unrelated values, dates, missing live data, or a single number. Use only this context. Historical evidence and current live data must be clearly distinguished. The Sheet's sensitive-site, inspection and crew fields are fictional coursework assumptions. Do not recompute or change the deterministic policy. If live inputs are missing, say so. A person makes the final decision.\n\nDashboard context:\n"+JSON.stringify(context)+"\n\nQuestion: "+question;
   try{
     const response=await fetch(PIP_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:prompt}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.25,maxOutputTokens:650}})});
     const payload=await response.json().catch(()=>({}));
