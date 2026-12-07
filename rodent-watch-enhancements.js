@@ -122,6 +122,8 @@ function loadHistoricalIntoDashboard(evidence, baseline){
     const peak=byMonth.slice().sort((a,b)=>Number(b.avg_per_year)-Number(a.avg_per_year))[0];
     seasonalNote.innerHTML="<div>i</div><div><b>Seasonality is clearly visible</b>Average monthly complaints per complete year peak in "+MONTHS[Number(peak.month)-1]+" ("+fmt(peak.avg_per_year)+"). This is descriptive evidence, not proof of causation.</div>";
   }
+  const analyticsIntro=document.querySelector("#page-analytics .page-head p");
+  if(analyticsIntro)analyticsIntro.textContent="Explore historical descriptor, month, borough and weekday totals. Combined multi-filter intersections are not available in the saved aggregate snapshot, so the dashboard does not estimate them.";
   const header=document.querySelector("#page-boards .page-head p");
   if(header) header.textContent="Historical baselines for all 59 Community Boards. Sensitive-site and inspection fields appear only for the 8 operational Sheet rows and are fictional assumptions.";
   const boardHead=document.querySelector("#boardRows")?.closest("table")?.querySelector("thead");
@@ -303,6 +305,9 @@ function renderBoardAndFieldTables(){
 function applyEvidenceFilters(){
   if(!STATE.evidence)return;
   const active=Object.entries(filterState).filter(([,v])=>v!==null);
+  if($("globalMonthSelect"))$("globalMonthSelect").value=filterState.month||"All";
+  if($("globalBoroughSelect"))$("globalBoroughSelect").value=filterState.borough||"All";
+  if($("boroughFilter"))$("boroughFilter").value=filterState.borough||"All";
   const exactCount=()=>{
     if(active.length===0)return RAW_DATA.totalRecords;
     if(active.length>1)return null;
@@ -316,7 +321,7 @@ function applyEvidenceFilters(){
   };
   const n=exactCount();
   if($("kpiRecords"))$("kpiRecords").textContent=n===null?"—":fmt(n);
-  if($("kpiRecordsNote"))$("kpiRecordsNote").textContent=active.length===0?"Complete saved historical snapshot":active.length===1?"Exact marginal total for this filter":"Combined intersection not stored in aggregate snapshot";
+  if($("kpiRecordsNote"))$("kpiRecordsNote").textContent=active.length===0?"Complete saved historical snapshot":active.length>1?"Combined intersection not stored in aggregate snapshot":active[0][0]==="weekday"?"Approx. total from rounded daily average":"Exact marginal total for this filter";
   const bCount=filterState.board?1:RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).length;
   if($("kpiResBoards"))$("kpiResBoards").textContent=String(bCount);
   if($("kpiResBoardsNote"))$("kpiResBoardsNote").textContent=filterState.borough||"All five boroughs";
@@ -427,10 +432,12 @@ function renderDecision(){
   status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"tomorrow")+'.</div>');
   status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
   if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
+  if(d.crewsAvailable===null)status.push('<div class="err">Crew availability is missing from the Sheet. Automatic allocation is withheld.</div>');
   if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>REHEARSAL MODE</b> '+(d.rehearsalCrew?"rehearsal_crews replaced the city crew count. ":"")+(d.rehearsalWeather?"rehearsal_weather replaced forecast temperature for one or more boards.":"")+'</div>');
   if(!STATE.weather)status.push('<div class="evidence-warn">Weather API unavailable. The weather step was skipped; levels are based on baseline and notes only.</div>');
   const et=etNow(),weekday=["Mon","Tue","Wed","Thu","Fri"].includes(et.weekday);
   if(!weekday)status.push('<div class="evidence-warn">Non-working day in New York. Treat this as a preview, not the formal 08:00 ET working-day review.</div>');
+  if(STATE.live7 && Object.values(STATE.live7).reduce((a,b)=>a+b,0)===0)status.push('<div class="evidence-warn">The live 311 query returned zero records across the grouped response. Check the source delay and query before relying on this snapshot.</div>');
   else if(et.hour<8)status.push('<div class="evidence-warn">Preview only: the formal decision review is at 08:00 ET on working days.</div>');
   if($("decisionStatus"))$("decisionStatus").innerHTML=status.join("");
   if($("decisionKpis"))$("decisionKpis").innerHTML=
