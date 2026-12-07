@@ -333,6 +333,15 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 .pip-answer code{background:#edf1e7;border-radius:4px;padding:1px 4px;font-size:12px}
 .pip-answer .pip-note{padding:9px 11px;background:#f2f0e5;border-left:3px solid #b39a5a;border-radius:7px;font-size:12px;color:#625637}
 .pip-answer .pip-kicker{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#71816a}
+.pip-mini-chart{background:#f7f8f2;border:1px solid #e0e6d7;border-radius:11px;padding:11px 12px;display:grid;gap:9px}
+.pip-chart-title{font-size:12px;font-weight:800;color:#405c38}
+.pip-chart-row{display:grid;gap:4px}
+.pip-chart-head{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;line-height:1.3}
+.pip-chart-head span{color:#52634b}
+.pip-chart-head strong{color:#314d2d;white-space:nowrap}
+.pip-chart-track{height:7px;background:#e4e9dc;border-radius:99px;overflow:hidden}
+.pip-chart-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#9bb88c,#557b48)}
+
 .chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
 .chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
 .chat-form button{background:var(--leaf);color:white;border:0;border-radius:10px;padding:0 18px;font-size:13px;font-weight:700}
@@ -1983,14 +1992,38 @@ applyCrossFilters();
 const messages = document.getElementById("messages");
 function renderPipAnswer(source){
   const root=document.createElement("div");root.className="pip-answer";
-  const safeInline=(value)=>value.replace(/\\\*/g,"*").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`([^\`]+)`/g,"<code>$1</code>");
-  const lines=String(source||"").replace(/\r/g,"").split("\n");
+  const safeInline=(value)=>value.replace(/\\\\\\*/g,"*").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/" /g,"&quot; ").replace(/\\*\\*(.+?)\\*\\*/g,"<strong>$1</strong>").replace(/`([^\\`]+)`/g,"<code>$1</code>");
+  const lines=String(source||"").replace(/\\r/g,"").split("\\n");
   let list=null;
-  for(const raw of lines){
-    const line=raw.trim();
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i].trim();
     if(!line){list=null;continue;}
-    const h=line.match(/^#{1,3}\s+(.+)$/);
-    const bullet=line.match(/^(?:[-*]|\d+[.)])\s+(.+)$/);
+    const chart=line.match(/^\\[\\[bar:\\s*(.+?)\\]\\]$/i);
+    if(chart){
+      const rows=[];let j=i+1;
+      for(;j<lines.length&&!/^\\[\\[\\/bar\\]\\]$/i.test(lines[j].trim());j++){
+        const m=lines[j].match(/^\\s*(.+?)\\s*\\|\\s*([\\d,.]+)\\s*(%?)\\s*$/);
+        if(m){const value=Number(m[2].replace(/,/g,""));if(Number.isFinite(value))rows.push({label:m[1],value,suffix:m[3]||""});}
+      }
+      if(rows.length>=2){
+        const max=Math.max(...rows.map(r=>r.value),1);
+        const card=document.createElement("section");card.className="pip-mini-chart";
+        const title=document.createElement("div");title.className="pip-chart-title";title.textContent=chart[1];card.appendChild(title);
+        rows.slice(0,5).forEach(row=>{
+          const item=document.createElement("div");item.className="pip-chart-row";
+          const head=document.createElement("div");head.className="pip-chart-head";
+          const name=document.createElement("span");name.textContent=row.label;
+          const val=document.createElement("strong");val.textContent=row.value.toLocaleString("en-US")+row.suffix;
+          head.append(name,val);
+          const track=document.createElement("div");track.className="pip-chart-track";
+          const fill=document.createElement("div");fill.className="pip-chart-fill";fill.style.width=Math.max(2,row.value/max*100)+"%";track.appendChild(fill);
+          item.append(head,track);card.appendChild(item);
+        });
+        root.appendChild(card);i=j;list=null;continue;
+      }
+    }
+    const h=line.match(/^#{1,3}\\s+(.+)$/);
+    const bullet=line.match(/^(?:[-*]|\\d+[.)])\\s+(.+)$/);
     if(h){const el=document.createElement("h3");el.innerHTML=safeInline(h[1]);root.appendChild(el);list=null;continue;}
     if(bullet){if(!list){list=document.createElement("ul");root.appendChild(list);}const li=document.createElement("li");li.innerHTML=safeInline(bullet[1]);list.appendChild(li);continue;}
     list=null;
