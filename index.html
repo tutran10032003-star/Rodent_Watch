@@ -59,48 +59,76 @@ button{cursor:pointer}
   position:fixed;
   inset:0 auto 0 0;
   width:244px;
-  background:rgba(21,51,48,.92);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-  color:#eaf1eb;
-  padding:22px 15px;
+  background:linear-gradient(180deg, rgba(64, 74, 52, 0.90) 0%, rgba(96, 86, 60, 0.88) 100%);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:#f3ecdc;
+  padding:0 15px 22px;
   display:flex;
   flex-direction:column;
   z-index:25;
-  border-right:1px solid rgba(255,255,255,.12);
+  border-right:1px solid rgba(255,255,255,.16);
 }
-.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+.brand{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:6px;
+  margin:0 -15px 14px;
+  padding:24px 16px 20px;
+  background:linear-gradient(180deg, rgba(46, 54, 38, 0.88) 0%, rgba(56, 64, 46, 0.65) 100%);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  overflow:hidden;
+}
+.brand-skyline{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0.22;
+  pointer-events:none;
+}
 .brand-icon{
-  width:42px;height:42px;border-radius:13px;
-  background:linear-gradient(145deg,#e4f0df,#bcd7bd);
-  color:var(--navy);display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(0,0,0,.2);
+  position:relative;
+  z-index:1;
+  width:52px;height:38px;
+  color:#f8f5ec;
+  display:grid;place-items:center;
 }
-.brand b{font:800 15px Manrope,sans-serif;letter-spacing:.05em;display:block}
-.brand small{display:block;color:#a9c2b5;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
-.nav-label{font-size:10px;color:#8da9a0;letter-spacing:.14em;text-transform:uppercase;padding:12px 10px 7px}
-.nav{display:grid;gap:5px}
+.brand-title{
+  position:relative;
+  z-index:1;
+  font:800 22px/1.05 Manrope,sans-serif;
+  letter-spacing:-.02em;
+  color:#ffffff;
+  text-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.nav-label{font-size:10px;color:#d6ceb8;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px 7px}
+.nav{display:grid;gap:6px}
 .nav button{
-  display:flex;align-items:center;gap:11px;width:100%;border:0;border-radius:11px;
-  padding:11px 12px;color:#c9dad2;background:transparent;text-align:left;font-size:14px;font-weight:600;
+  display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;
+  padding:11px 14px;color:#f3ecdc;background:transparent;text-align:left;font-size:14px;font-weight:600;
   transition:all .18s ease;
 }
-.nav button:hover,.nav button.active{background:rgba(62,115,103,.68);color:#fff}
-.nav button.active{box-shadow:inset 3px 0 #d5e8c8;background:linear-gradient(90deg,rgba(78,136,118,.82),rgba(46,89,84,.72))}
-.nav .ico{width:20px;text-align:center;font-size:15px}
-.sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding:15px 9px 0;color:#b2c9bd;font-size:11px}
-.sidebar-bottom strong{display:block;color:#eef5f0;font-size:12px;margin-bottom:3px}
-
+.nav button:hover{background:rgba(220, 229, 198, 0.16);color:#ffffff}
+.nav button.active{
+  background:#dce5c6;
+  color:#2f4d32;
+  font-weight:800;
+  box-shadow:0 6px 16px rgba(24, 32, 20, 0.18);
+}
+.sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.16);padding:15px 9px 0;color:#dfd7c3;font-size:11px}
+.sidebar-bottom strong{display:block;color:#f7f3e8;font-size:11px;line-height:1.55;font-weight:650;margin-bottom:3px}
+.sidebar-bottom .quote-credit{display:block;margin-top:9px;color:#e8e0cc;font-size:11px}
 
 /* Unified custom line-icon family */
-.nav .ico{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;color:#b9d1c1}
-.sidebar-bottom strong{font-size:11px;line-height:1.55;font-weight:650}
-.sidebar-bottom .quote-credit{display:block;margin-top:9px;color:#d0dfd3;font-size:11px}
-.nav .ico svg,.kpi-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav .ico .fill,.kpi-icon .fill{fill:currentColor;stroke:none}
-.nav button.active .ico{color:#f0f5e8}
-.kpi-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#edf4e9,#dcebdc);display:grid;place-items:center;color:#47765b;flex:0 0 34px}
-.kpi-icon svg{width:21px;height:21px;stroke-width:1.65}
+.nav .ico{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;color:#e8dec6}
+.nav .ico svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.nav .ico .fill{fill:currentColor;stroke:none}
+.nav button.active .ico{color:#4b7844}
 
 /* Main Content Area */
 main{margin-left:244px;min-height:100vh;background:transparent}
@@ -127,66 +155,91 @@ main{margin-left:244px;min-height:100vh;background:transparent}
 .page.active{display:block;animation:fade .22s ease}
 @keyframes fade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* Power BI Interactive Cross-Filter Bar */
-.pbi-bar{
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
-  background:rgba(255,253,247,.93);
-  border:1px solid rgba(255,255,255,.9);
-  border-radius:15px;
-  padding:10px 16px;
-  margin-bottom:16px;
-  box-shadow:0 8px 24px rgba(28,44,38,.12);
-  backdrop-filter:blur(12px);
+/* Compact Inline Filter Chips & Leaf-Green Reset Button (No Full-Width Bar) */
+.active-filter-strip{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:14px;
 }
-.pbi-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pbi-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  background:#1c4743;color:#fff;font-size:11px;font-weight:800;
-  padding:5px 10px;border-radius:8px;letter-spacing:.04em;text-transform:uppercase;
-}
-.pbi-hint{font-size:12px;color:var(--muted)}
+.active-filter-strip.has-filters{display:flex}
 .filter-chips{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .chip{
   display:inline-flex;align-items:center;gap:6px;
-  background:#e4f0e5;border:1px solid #b8d3bc;color:#1e4a3b;
-  font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;
+  background:rgba(247, 241, 230, 0.94);border:1px solid #b8cbb2;color:#264933;
+  font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;
+  box-shadow:0 4px 12px rgba(28,44,38,.12);
 }
 .chip button{
-  border:0;background:#295c4b;color:#fff;width:16px;height:16px;border-radius:50%;
+  border:0;background:#4b8356;color:#fff;width:16px;height:16px;border-radius:50%;
   font-size:10px;line-height:1;display:grid;place-items:center;padding:0;
 }
-.pbi-reset{
-  border:1px solid #cbd9ce;background:#fff;color:#275245;
-  font-size:12px;font-weight:700;padding:6px 12px;border-radius:9px;
-  transition:all .15s ease;
+.leaf-reset-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg, #4b8356, #356642);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:10px 16px;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 4px 14px rgba(53, 102, 66, 0.25);
+  transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  white-space:nowrap;
 }
-.pbi-reset:hover{background:#214d4d;color:#fff;border-color:#214d4d}
-.pbi-reset:disabled{opacity:.45;cursor:default;background:#f4f6f4;color:#8a9897;border-color:#e1e8e2}
-/* Hero Banner (Translucent over Pixar Street Art) */
+.leaf-reset-btn:hover:not(:disabled){
+  transform:translateY(-1px);
+  box-shadow:0 6px 18px rgba(53, 102, 66, 0.35);
+}
+.leaf-reset-btn:disabled{
+  opacity:0.55;
+  cursor:default;
+}
+
+/* Hero Banner (Clean Text Over Sunlit NYC Street) */
 .hero{
   display:flex;justify-content:space-between;align-items:center;gap:18px;
-  margin-bottom:18px;flex-wrap:nowrap;width:100%;
+  margin-bottom:20px;flex-wrap:wrap;width:100%;
 }
 .hero-copy{
-  flex:1 1 auto;min-width:0;max-width:none;padding:20px 26px;
-  background:rgba(255,253,247,.84);
-  border:1px solid rgba(255,255,255,.92);
-  border-radius:20px;
-  box-shadow:0 12px 34px rgba(32,44,37,.14);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  flex:1 1 auto;min-width:280px;
+  padding:4px 2px;
 }
-.eyebrow{font-size:11px;color:#38735d;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:5px}
-.hero h1{font:800 clamp(26px,2.8vw,38px) Manrope,sans-serif;line-height:1.12;margin:0 0 8px;letter-spacing:-.8px;color:#183f37}
-.hero p{color:#415853;font-size:14px;max-width:none;margin:0}
+.hero h1{
+  display:flex;align-items:center;gap:10px;
+  font:800 clamp(26px,2.9vw,38px) Manrope,sans-serif;
+  line-height:1.12;margin:0 0 6px;letter-spacing:-.8px;
+  color:#ffffff;
+  text-shadow:0 2px 14px rgba(28, 36, 26, 0.45);
+}
+.hero-leaf{
+  width:28px;height:28px;flex:0 0 28px;
+  filter:drop-shadow(0 2px 6px rgba(28, 36, 26, 0.35));
+}
+.hero p{
+  display:flex;align-items:center;gap:7px;
+  color:#fdfaf2;font-size:15px;font-weight:600;margin:0;
+  text-shadow:0 1px 10px rgba(28, 36, 26, 0.45);
+}
 
 .hero-controls{
-  display:flex;gap:8px;align-items:center;flex:0 0 auto;flex-wrap:nowrap;
-  background:rgba(255,253,247,.88);padding:10px 14px;border-radius:16px;
-  border:1px solid rgba(255,255,255,.92);box-shadow:0 10px 28px rgba(32,44,37,.13);
-  backdrop-filter:blur(12px);
+  display:flex;gap:10px;align-items:center;flex:0 0 auto;flex-wrap:wrap;
 }
-.hero-controls select,.filters select,.filters input{
+.hero-controls select{
+  border:1px solid rgba(255,255,255,.85);
+  background:rgba(247, 241, 230, 0.92);
+  backdrop-filter:blur(12px);
+  border-radius:99px;
+  padding:10px 16px;
+  color:#2b3a2e;
+  font-size:13px;
+  font-weight:700;
+  outline:none;
+  box-shadow:0 6px 18px rgba(28, 36, 26, 0.14);
+}
+.filters select,.filters input{
   border:1px solid #d5e0d7;background:#fff;border-radius:10px;
   padding:9px 12px;color:var(--ink);font-size:13px;font-weight:600;outline:none;
 }
@@ -216,230 +269,97 @@ main{margin-left:244px;min-height:100vh;background:transparent}
 .kpi:hover{transform:translateY(-2px);border-color:#9fc2a7;box-shadow:0 14px 32px rgba(24,52,42,.18)}
 .kpi.selected{border:2px solid #2e6b56;background:rgba(244,251,245,.97)}
 .kpi-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
-.kpi-icon{width:30px;height:30px;border-radius:9px;background:var(--sage);display:grid;place-items:center;color:var(--green);font-size:15px}
+.kpi-icon{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#edf4e9,#dcebdc);display:grid;place-items:center;color:#47765b;flex:0 0 34px}
+.kpi-icon svg{width:21px;height:21px;stroke-width:1.65;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .kpi-value{font:800 31px Manrope,sans-serif;letter-spacing:-.8px;margin:8px 0 2px;color:var(--navy)}
 .kpi-note{font-size:12px;color:var(--muted)}
 
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:14px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.panel{padding:20px}
-.panel.tour-focus{
-  outline:3px solid #f0b441;
-  box-shadow:0 0 0 8px rgba(240,180,65,.24), 0 18px 42px rgba(20,40,32,.25);
+/* Warm Frosted-Cream Overview KPI Cards (Matching Reference Mockup) */
+#overviewKpis .kpi{
+  background:rgba(247, 241, 230, 0.84);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,0.75);
+  padding:18px 18px 16px;
+  display:flex;
+  align-items:center;
+  gap:14px;
 }
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}
-.panel-head h2{font:800 16px Manrope,sans-serif;margin:0;color:#1a3d39}
-.panel-head span{font-size:12px;color:var(--muted)}
-.chart-wrap{height:260px;position:relative}
-.chart-wrap.short{height:225px}
-.chart-wrap canvas{cursor:pointer}
-.legend-note{font-size:12px;color:var(--muted);margin-top:9px}
-
-.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--amberbg);border:1px solid #f0dfbd;color:#725322;font-size:13px;margin-bottom:10px}
-.alert b{display:block;margin-bottom:2px;color:#5e451a}
-.alert.red{background:var(--redbg);border-color:#f0d7d2;color:#854c43}
-.alert.green{background:var(--sage);border-color:#dbe8d9;color:#456a50}
-
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;white-space:nowrap}
-th{text-align:left;color:#687b7e;font-size:11px;text-transform:uppercase;letter-spacing:.09em;padding:11px 10px;border-bottom:1px solid var(--line)}
-td{font-size:13px;padding:12px 10px;border-bottom:1px solid #edf1ed}
-tr:last-child td{border-bottom:0}
-tbody tr{cursor:pointer;transition:background .14s ease}
-tbody tr:hover{background:#eff6ef}
-tbody tr.row-selected{background:#dfeee1;font-weight:600}
-.pill{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;background:#eef3ed;color:#476c52}
-.pill.amber{background:var(--amberbg);color:#906523}
-.pill.red{background:var(--redbg);color:#9c534a}
-.pill.gray{background:#f0f2f1;color:#6e7c7d}
-
-.table-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-.table-tools input,.table-tools select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;min-width:160px}
-.metric-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #edf1ed;font-size:13px}
-.metric-line:last-child{border:0}
-.metric-line span{color:var(--muted)}
-.metric-line b{color:var(--ink)}
-
-/* Ask Pip Page */
-.assistant{display:grid;grid-template-columns:250px minmax(0,1fr);gap:15px}
-.pip-card{
-  background:linear-gradient(155deg,rgba(237,245,233,.95),rgba(255,253,248,.95));
-  border:1px solid #fff;border-radius:18px;padding:20px;text-align:center;
-  box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;
+#overviewKpis .kpi.selected{
+  border:2px solid #4b8356;
+  background:rgba(247, 244, 234, 0.96);
 }
-.pip-portrait{width:170px;height:190px;margin:0 auto 10px;position:relative}
-.pip-portrait canvas{width:100%;height:100%;display:block}
-.pip-card h3{font:800 18px Manrope;margin:0 0 5px;color:#183f37}
-.pip-card p{font-size:13px;color:var(--muted);margin:0}
-
-.chat{padding:0;overflow:hidden}
-.chat-head{padding:14px 18px;background:var(--navy2);color:#fff;display:flex;justify-content:space-between;align-items:center}
-.chat-head b{font-size:14px}
-.chat-head span{font-size:11px;color:#c5d9cb}
-.messages{height:290px;overflow:auto;padding:16px;background:#fbfcfa;display:flex;flex-direction:column;gap:10px}
-.bubble{max-width:86%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.45}
-.bubble.pipmsg{align-self:flex-start;background:#eaf1e7;border:1px solid #dce8d7;color:#1e3832}
-.bubble.usermsg{align-self:flex-end;background:#28534e;color:#fff}
-.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
-.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
-.chat-form button{background:var(--navy2);color:white;border:0;border-radius:10px;padding:0 18px;font-size:13px;font-weight:700}
-.suggestions{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 13px;background:#fff}
-.suggestions button{border:1px solid var(--line);background:#f7faf6;border-radius:99px;padding:6px 11px;font-size:11px;font-weight:600;color:#416653}
-.suggestions button:hover{background:#e4f0e5}
-
-.footer{padding:22px 0 6px;text-align:center;color:#27423c;font-size:11px;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.6)}
-.mobile-nav{display:none}
-
-/* Pip is summoned only when requested; dashboard stays unobstructed. */
-#pipGuide{
-  position:fixed;left:18px;bottom:14px;z-index:45;display:none;
-  align-items:flex-end;gap:8px;max-width:min(560px,calc(100vw - 28px));
-  pointer-events:none;transition:left .55s ease,bottom .55s ease;
+.ov-kpi-emblem{
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
+  display:grid;
+  place-items:center;
+  color:#6c7d5e;
 }
-#pipGuide .guide-avatar{
-  width:148px;height:182px;flex:0 0 148px;background:transparent;
-  pointer-events:auto;cursor:pointer;filter:drop-shadow(0 7px 9px rgba(24,35,28,.2));
+.ov-kpi-emblem svg{
+  width:46px;
+  height:46px;
+  display:block;
 }
-#pipGuide .guide-avatar canvas{width:100%;height:100%;display:block}
-#pipGuide .pip-character{width:100%;height:100%;overflow:visible;transform-origin:50% 90%;animation:pipIdle 2.8s ease-in-out infinite}
-#pipGuide .pip-tail{transform-origin:120px 168px;animation:pipTail 1.8s ease-in-out infinite}
-@keyframes pipIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
-@keyframes pipTail{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}}
-#pipGuide .guide-copy{
-  pointer-events:auto;position:relative;max-width:310px;margin-bottom:76px;
-  padding:15px 18px 14px;color:#29443a;
-  background:rgba(255,253,247,.97);border:1px solid rgba(255,255,255,.95);
-  border-radius:34px 34px 30px 30px;
-  box-shadow:0 8px 26px rgba(28,43,35,.17);
+.ov-kpi-body{
+  flex:1 1 auto;
+  min-width:0;
 }
-#pipGuide .guide-copy:before{
-  content:"";position:absolute;left:18px;top:-8px;width:28px;height:18px;
-  background:rgba(255,253,247,.97);border-radius:50%;
-  box-shadow:32px -5px 0 -3px rgba(255,253,247,.97),66px 0 0 -5px rgba(255,253,247,.97);
+.ov-kpi-value{
+  font:800 29px/1.08 Manrope,sans-serif;
+  letter-spacing:-.8px;
+  color:#2d342e;
+  margin:0 0 3px;
 }
-#pipGuide .guide-copy:after{
-  content:"";position:absolute;left:30px;bottom:-15px;width:22px;height:22px;
-  background:rgba(255,253,247,.97);clip-path:polygon(0 0,100% 0,0 100%);
+.ov-kpi-label{
+  font-size:13px;
+  font-weight:700;
+  color:#4f584e;
+  margin-bottom:6px;
 }
-#pipGuide.flip-bubble{flex-direction:row-reverse}
-#pipGuide.flip-bubble .guide-copy:after{left:auto;right:30px;transform:scaleX(-1)}
-#pipGuide strong{display:block;font:800 15px Manrope,sans-serif;margin-bottom:5px;color:#173b3d}
-#pipGuide p{margin:0;font-size:13px;line-height:1.45;color:#39524c}
-#pipGuide .guide-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
-#pipGuide button{border:1px solid #c5d6c8;border-radius:99px;padding:7px 12px;background:#fff;color:#2c5947;font-size:12px;font-weight:700;pointer-events:auto}
-#pipGuide button.primary{background:#356b50;color:#fff;border-color:#356b50}
-#tourSpotlight{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
-#tourSpotlight.active{display:block}
-#tourSpotlight .tour-label{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:rgba(23,59,61,.94);color:#fff;padding:9px 16px;border-radius:99px;font-size:12px;font-weight:700}
-#pipToggle{
-  position:fixed;right:18px;bottom:18px;z-index:44;display:inline-flex;align-items:center;gap:7px;
-  border:1px solid rgba(255,255,255,.9);border-radius:99px;padding:10px 15px;
-  background:rgba(43,91,67,.94);color:#fff;font-size:13px;font-weight:750;
-  box-shadow:0 5px 18px rgba(24,46,38,.22);
+.ov-kpi-bottom{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:8px;
 }
-@media(max-width:760px){
-  #pipGuide{left:6px;bottom:72px;gap:2px;max-width:calc(100vw - 12px)}
-  #pipGuide .guide-avatar{width:105px;height:132px;flex-basis:105px}
-  #pipGuide .guide-copy{max-width:min(225px,calc(100vw - 116px));padding:11px 12px;margin-bottom:48px}
-  #pipGuide p{font-size:12px}
-  #pipToggle{right:12px;bottom:76px}
+.ov-kpi-note{
+  font-size:11px;
+  font-weight:700;
+  color:#4b7844;
+  line-height:1.25;
 }
-@media(max-width:1100px){
-  .hero{flex-wrap:wrap}
-  .hero-copy{flex-basis:100%}
-  .hero-controls{flex-wrap:wrap}
-  .sidebar{width:210px}
-  main{margin-left:210px}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .grid3{grid-template-columns:1fr 1fr}
+.ov-sparkline{
+  width:64px;
+  height:22px;
+  flex:0 0 64px;
 }
-@media(max-width:760px){
-  .sidebar{display:none}
-  main{margin:0;padding-bottom:72px}
-  .topbar{height:56px;padding:0 14px}
-  .content{padding:14px 12px 110px}
-  .kpis{gap:10px}
-  .kpi{padding:14px}.kpi-value{font-size:24px}
-  .grid2,.grid3{grid-template-columns:1fr}
-  .assistant{grid-template-columns:1fr}
-  #pipGuide{left:6px;bottom:68px;gap:2px;max-width:calc(100vw - 12px)}
-  #pipGuide .guide-avatar{width:155px;height:195px;flex-basis:155px}
-  #pipGuide .guide-copy{max-width:min(235px,calc(100vw - 165px));padding:11px 12px;margin-bottom:55px}
-  #pipToggle{right:14px;bottom:74px}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;height:62px;
-    background:rgba(255,253,247,.96);backdrop-filter:blur(12px);
-    border-top:1px solid var(--line);z-index:30;justify-content:space-around;
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-  .mobile-nav button{
-    border:0;background:none;color:#67797b;font-size:10px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;
-  }
-  .mobile-nav button.active{color:var(--green);font-weight:800}
-  .mobile-nav span{font-size:16px}
-}
-</style>
-</head>
-<body>
-<!-- 3D Pixar-Style Ratatouille NYC Street Scene -->
-<div id="bg" aria-hidden="true"></div>
-
-<!-- Guided Tour Overlay Banner -->
-<div id="tourSpotlight"><div class="tour-label" id="tourLabel">Welcome to Rodent Watch</div></div>
-
-<!-- Prominent 3D Walking Guide Mascot: Pip -->
-<div id="pipGuide" aria-live="polite">
-  <div class="guide-avatar" id="pipAvatar" title="Click Pip for a quick tip" aria-label="Pip the mouse assistant">
-    <svg class="pip-character" viewBox="0 0 180 220" role="img" aria-label="Pip, a friendly little grey mouse">
-      <ellipse cx="91" cy="205" rx="43" ry="7" fill="#263d31" opacity=".14"/>
-      <path class="pip-tail" d="M119 168 C157 180 164 148 145 142 C132 138 129 151 139 154" fill="none" stroke="#a9a19a" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="91" cy="151" rx="39" ry="47" fill="#b9b6ae"/><ellipse cx="91" cy="158" rx="25" ry="34" fill="#e9dfd2"/>
-      <path d="M67 184 L62 202 M111 184 L117 202" stroke="#9e9992" stroke-width="11" stroke-linecap="round"/>
-      <ellipse cx="58" cy="204" rx="17" ry="7" fill="#d58e8c"/><ellipse cx="121" cy="204" rx="17" ry="7" fill="#d58e8c"/>
-      <circle cx="57" cy="72" r="24" fill="#aaa59e"/><circle cx="57" cy="72" r="15" fill="#e6a8a0"/>
-      <circle cx="123" cy="72" r="24" fill="#aaa59e"/><circle cx="123" cy="72" r="15" fill="#e6a8a0"/>
-      <ellipse cx="90" cy="105" rx="42" ry="43" fill="#c7c2b9"/><ellipse cx="90" cy="119" rx="26" ry="20" fill="#eee4d8"/>
-      <ellipse cx="76" cy="101" rx="4.5" ry="6" fill="#29332f"/><ellipse cx="104" cy="101" rx="4.5" ry="6" fill="#29332f"/>
-      <circle cx="77" cy="99" r="1.5" fill="#fff"/><circle cx="105" cy="99" r="1.5" fill="#fff"/>
-      <ellipse cx="90" cy="115" rx="6" ry="4.5" fill="#d9878b"/><path d="M84 124 Q90 130 96 124" fill="none" stroke="#765c58" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M67 117 L39 112 M67 123 L39 126 M113 117 L141 112 M113 123 L141 126" stroke="#827c75" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M58 148 Q40 143 37 128 M123 148 Q142 142 145 128" fill="none" stroke="#aaa59e" stroke-width="10" stroke-linecap="round"/>
-    </svg>
-  </div>
-  <div class="guide-copy">
-    <strong id="pipGuideTitle">Hi, I’m Pip! 🐾</strong>
-    <p id="pipGuideText">Welcome to Rodent Watch! Let me walk you around the city dashboard or click any chart to cross-filter like Power BI.</p>
-    <div class="guide-actions">
-      <button class="primary" id="tourStart">Take the Tour ▶</button>
-      <button id="tourLater">Maybe Later</button>
-    </div>
-  </div>
-</div>
-<button id="pipToggle" aria-label="Talk to Pip">✦ Ask Pip</button>
-
-<div class="layout">
+/* ... existing code ... -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/>
-          <path d="M5 13c0-3.5 3.1-6 7-6s7 2.5 7 6c0 3.8-3.1 6.5-7 6.5S5 16.8 5 13z"/>
-          <circle cx="9.8" cy="12.5" r="1" fill="currentColor"/><circle cx="14.2" cy="12.5" r="1" fill="currentColor"/>
-          <circle cx="12" cy="15" r="1.2" fill="#c96b6b" stroke="none"/>
+      <svg class="brand-skyline" viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120V78h22V55h18V32h14V18h10v14h14v28h18V42h20V22h8V10h6v12h8v24h22v22h18V48h24v30h16v42H0z" fill="#1e2618"/>
+      </svg>
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="50" height="36" viewBox="0 0 56 40" fill="currentColor">
+          <circle cx="15" cy="13" r="9.5"/>
+          <circle cx="41" cy="13" r="9.5"/>
+          <path d="M16 20c0-6.5 5.2-11 12-11s12 4.5 12 11c0 6.2-4.8 11.5-12 13.5C20.8 31.5 16 26.2 16 20z"/>
         </svg>
       </div>
-      <div><b>RODENT WATCH</b><small>Operations Intelligence</small></div>
+      <div class="brand-title">Rodent<br>Watch</div>
     </div>
     <div class="nav-label">Workspace</div>
     <nav class="nav" id="sideNav">
-      <button class="active" data-page="overview"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>Overview</button>
-      <button data-page="analytics"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Complaint Analytics</button>
-      <button data-page="boards"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3.5 20h17"/><path d="M5.5 20V9l6.5-5 6.5 5v11"/><path d="M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></span>Board Monitoring</button>
-      <button data-page="response"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>Response Planning</button>
-      <button data-page="field"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 11h7M8.5 15h5"/></svg></span>Field Operations</button>
-      <button data-page="pip"><span class="ico pip-icon"><svg viewBox="0 0 24 24"><path d="M5 9 3.5 5.5A3 3 0 0 1 8 3l3 3h2l3-3a3 3 0 0 1 4.5 2.5L19 9a7.5 7.5 0 0 1 1 3.8c0 4.2-3.6 7.2-8 7.2s-8-3-8-7.2A7.5 7.5 0 0 1 5 9Z"/><circle cx="9" cy="12" r="1" class="fill"/><circle cx="15" cy="12" r="1" class="fill"/><path d="M10 15c1.2 1 2.8 1 4 0"/></svg></span>Ask Pip</button>
-      <button data-page="method"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg></span>Data & Method</button>
+      <button class="active" data-page="overview"><span class="ico"><svg viewBox="0 0 24 24"><path class="fill" d="M12 3.2 2.8 11h2.7v9.2h4.7v-5.6h3.6v5.6h4.7V11h2.7L12 3.2Z"/></svg></span>Overview</button>
+      <button data-page="analytics"><span class="ico"><svg viewBox="0 0 24 24"><rect class="fill" x="4" y="10.5" width="4" height="9.5" rx="1.2"/><rect class="fill" x="10" y="4.5" width="4" height="15.5" rx="1.2"/><rect class="fill" x="16" y="7.5" width="4" height="12.5" rx="1.2"/></svg></span>Complaint Analytics</button>
+      <button data-page="boards"><span class="ico"><svg viewBox="0 0 24 24"><path class="fill" fill-rule="evenodd" d="M12 2.5C7.8 2.5 4.5 5.8 4.5 9.9c0 5.4 7.5 11.8 7.5 11.8s7.5-6.4 7.5-11.8c0-4.1-3.3-7.4-7.5-7.4Zm0 10.1a2.7 2.7 0 1 1 0-5.4 2.7 2.7 0 0 1 0 5.4Z"/></svg></span>Board Monitoring</button>
+      <button data-page="response"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17"/><circle cx="8" cy="13.2" r="1" class="fill"/><circle cx="12" cy="13.2" r="1" class="fill"/><circle cx="16" cy="13.2" r="1" class="fill"/><circle cx="8" cy="16.8" r="1" class="fill"/><circle cx="12" cy="16.8" r="1" class="fill"/><circle cx="16" cy="16.8" r="1" class="fill"/></svg></span>Response Planning</button>
+      <button data-page="field"><span class="ico"><svg viewBox="0 0 24 24"><path class="fill" d="M12 4.5c-4.4 0-8 3.3-8.4 7.6h16.8c-.4-4.3-4-7.6-8.4-7.6Zm-1.2-1.3h2.4v4.6h-2.4V3.2Z"/><rect class="fill" x="2.5" y="13" width="19" height="2.4" rx="1.2"/><path d="M6.5 15.6 5.2 19h13.6l-1.3-3.4"/></svg></span>Field Operations</button>
+      <button data-page="pip"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5h11a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5H9l-3.8 2.8V16.5H4.5A2.5 2.5 0 0 1 2 14V9a2.5 2.5 0 0 1 2.5-2.5Z"/><path d="M18 10.5h1.5A2.5 2.5 0 0 1 22 13v3.5a2.5 2.5 0 0 1-2.5 2.5h-.7v2.2L15.8 19H12"/><circle cx="7.5" cy="11.5" r="1" class="fill"/><circle cx="10.2" cy="11.5" r="1" class="fill"/><circle cx="12.9" cy="11.5" r="1" class="fill"/></svg></span>Ask Pip</button>
+      <button data-page="method"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5.5C9.8 4.2 6.8 4 4 4.8v14.2c2.8-.8 5.8-.6 8 .7 2.2-1.3 5.2-1.5 8-.7V4.8c-2.8-.8-5.8-.6-8 .7Z"/><path d="M12 5.5v14.2M6.8 8.5h2.6M6.8 11.5h2.6M14.6 8.5h2.6M14.6 11.5h2.6"/></svg></span>Data & Method</button>
     </nav>
     <div class="sidebar-bottom">
       <strong>“What you do makes a difference, and you have to decide what kind of difference you want to make.”</strong>
@@ -458,54 +378,129 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
     </header>
 
     <div class="content">
-      <div class="pbi-bar" id="pbiBar">
+      <!-- Compact Active Filter Strip (Only visible when filters are active, never an empty bar) -->
+      <div class="active-filter-strip" id="activeFilterStrip">
         <div class="filter-chips" id="filterChips"></div>
-        <button class="pbi-reset" id="resetFiltersBtn" disabled>Reset Data ↺</button>
+        <button class="leaf-reset-btn" id="resetFiltersSecondaryBtn" type="button">Reset Data ↺</button>
       </div>
 
       <!-- PAGE 1: OVERVIEW -->
       <section class="page active" id="page-overview">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow">NYC · Urban Pest & Café District Intelligence</div>
-            <h1>A Cleaner, Healthier New York</h1>
-            <p>Explore historical 311 rodent patterns, monitor Community Boards, and identify where targeted action can make the greatest difference.</p>
+            <h1>
+              <svg class="hero-leaf" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M23.5 4.5C14 4.5 6.5 9.5 5 19.5c5.5 1.5 13.5-.5 17-7.5 1.2-2.4 1.6-5.1 1.5-7.5Z" fill="#78a65a"/>
+                <path d="M5 23.5c3.5-5 8.5-9.5 15-13" stroke="#d9ecc8" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              A Cleaner, Healthier New York
+            </h1>
+            <p>
+              Together, we can keep our city rodent-free!
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 4C12 4 6 8.5 4.5 17c4.8 1.2 11.5-.4 14.5-6.5 1-2 1.3-4.3 1-6.5Z" fill="#88b868"/>
+                <path d="M4.5 20c3-4.2 7.2-8 12.5-11" stroke="#e4f3d6" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </p>
           </div>
           <div class="hero-controls">
             <select id="globalMonthSelect" aria-label="Filter by Month">
-              <option value="All">All Months (Jan–Dec)</option>
+              <option value="All">All Months</option>
             </select>
             <select id="globalBoroughSelect" aria-label="Filter by Borough">
-              <option value="All">All Boroughs (5)</option>
+              <option value="All">All Boroughs</option>
               <option value="MANHATTAN">Manhattan</option>
               <option value="BROOKLYN">Brooklyn</option>
               <option value="QUEENS">Queens</option>
               <option value="BRONX">Bronx</option>
               <option value="STATEN ISLAND">Staten Island</option>
             </select>
+            <button class="leaf-reset-btn" id="resetFiltersBtn" type="button" disabled>Reset Data ↺</button>
           </div>
         </div>
 
         <div class="kpis" id="overviewKpis">
           <article class="kpi" data-kpi="records" title="Click to toggle filter">
-            <div class="kpi-top">311 Complaint Records <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M5 4.5h14v15H5z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/><path d="M8 2.5v4M16 2.5v4"/></svg></span></div>
-            <div class="kpi-value" id="kpiRecords">246,192</div>
-            <div class="kpi-note" id="kpiRecordsNote">Historical dataset · 2020–2026 (100%)</div>
+            <div class="ov-kpi-emblem">
+              <svg viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                <path d="M12 31C6 31 3 36 8 39c6 3.5 18 3 25 2" stroke="#6f7a72" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M14 28c0-7 6.5-12 15-12 5.5 0 9.5 2.5 13 5.5 2.8-2.2 6.5-1.5 8 1 1.4 2.3.5 5-1.8 6.2 1.5 1.2 3.8 2 5.8 2.3-2 2-5.5 2.6-9 2.2-3.5 1.8-8.5 2.3-14.5 2.3H17c-2.2 0-3-2.5-3-7.5Z" fill="#68736b"/>
+                <circle cx="40.5" cy="19.5" r="4.2" fill="#828d85"/>
+                <circle cx="46.5" cy="24" r="1.4" fill="#262c28"/>
+                <ellipse cx="22" cy="36" rx="3.2" ry="1.6" fill="#5b655e"/>
+                <ellipse cx="36" cy="36" rx="3.2" ry="1.6" fill="#5b655e"/>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <div class="ov-kpi-value" id="kpiRecords">246,192</div>
+              <div class="ov-kpi-label">311 Complaint Records</div>
+              <div class="ov-kpi-bottom">
+                <div class="ov-kpi-note" id="kpiRecordsNote">2020–2026 (100%)</div>
+                <svg class="ov-sparkline" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 19 14 12 25 16 37 11 49 6 62 4v16H2Z" fill="rgba(117,154,96,0.22)"/>
+                  <path d="M2 19 14 12 25 16 37 11 49 6 62 4" stroke="#6b9654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
           </article>
+
           <article class="kpi" data-kpi="boards">
-            <div class="kpi-top">Residential Boards <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg></span></div>
-            <div class="kpi-value" id="kpiResBoards">59</div>
-            <div class="kpi-note" id="kpiResBoardsNote">Boards identified after data preparation</div>
+            <div class="ov-kpi-emblem">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M24 5C15.7 5 9 11.6 9 19.8c0 10.6 15 23.2 15 23.2s15-12.6 15-23.2C39 11.6 32.3 5 24 5Zm0 20a5.2 5.2 0 1 1 0-10.4 5.2 5.2 0 0 1 0 10.4Z" fill="#7c9a63"/>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <div class="ov-kpi-value" id="kpiResBoards">59</div>
+              <div class="ov-kpi-label">Residential Boards</div>
+              <div class="ov-kpi-bottom">
+                <div class="ov-kpi-note" id="kpiResBoardsNote">Prepared dataset</div>
+                <svg class="ov-sparkline" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 18 15 11 27 15 39 12 51 5 62 5v15H2Z" fill="rgba(117,154,96,0.22)"/>
+                  <path d="M2 18 15 11 27 15 39 12 51 5 62 5" stroke="#6b9654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
           </article>
+
           <article class="kpi" data-kpi="opboards">
-            <div class="kpi-top">Operational Boards <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><circle cx="4" cy="7" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="16" cy="10" r="2"/></svg></span></div>
-            <div class="kpi-value" id="kpiOpBoards">8</div>
-            <div class="kpi-note" id="kpiOpBoardsNote">Boards listed in operations sheet</div>
+            <div class="ov-kpi-emblem">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" fill="#7c9a63"/>
+                <path d="m15.5 24.5 5.6 5.6 11.4-12" stroke="#f7f4ea" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <div class="ov-kpi-value" id="kpiOpBoards">8</div>
+              <div class="ov-kpi-label">Operational Boards</div>
+              <div class="ov-kpi-bottom">
+                <div class="ov-kpi-note" id="kpiOpBoardsNote">Operations sheet</div>
+                <svg class="ov-sparkline" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 19 15 11 28 16 40 13 52 7 62 4v16H2Z" fill="rgba(117,154,96,0.22)"/>
+                  <path d="M2 19 15 11 28 16 40 13 52 7 62 4" stroke="#6b9654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
           </article>
+
           <article class="kpi" data-kpi="types">
-            <div class="kpi-top">Complaint Categories <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 10h16M9.3 5v14M14.7 5v14"/></svg></span></div>
-            <div class="kpi-value" id="kpiCategories">5</div>
-            <div class="kpi-note" id="kpiCategoriesNote">Types included in prepared dataset</div>
+            <div class="ov-kpi-emblem">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <circle cx="24" cy="24" r="18.5" stroke="#7c9a63" stroke-width="3.5" fill="rgba(124,154,99,0.12)"/>
+                <path d="M24 13v11.5l7.5 4.5" stroke="#7c9a63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="ov-kpi-body">
+              <div class="ov-kpi-value" id="kpiCategories">5</div>
+              <div class="ov-kpi-label">Complaint Categories</div>
+              <div class="ov-kpi-bottom">
+                <div class="ov-kpi-note" id="kpiCategoriesNote">Prepared types</div>
+                <svg class="ov-sparkline" viewBox="0 0 64 22" fill="none" aria-hidden="true">
+                  <path d="M2 18 14 12 26 16 38 11 50 6 62 5v15H2Z" fill="rgba(117,154,96,0.22)"/>
+                  <path d="M2 18 14 12 26 16 38 11 50 6 62 5" stroke="#6b9654" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
           </article>
         </div>
 
@@ -544,10 +539,11 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
             <div id="dynamicAlerts"></div>
           </article>
           <article class="panel">
-            <div class="panel-head"><h2>Priority signals</h2><span>Evidence for action</span></div>
-            <div class="metric-line"><span>Seasonality</span><b>Identify recurring periods of elevated complaints</b></div>
-            <div class="metric-line"><span>Geography</span><b>Locate boroughs and boards requiring attention</b></div>
-            <div class="metric-line"><span>Deployment</span><b>Compare operational capacity with local demand</b></div>
+            <div class="panel-head"><h2>How to use this workspace</h2><span>Quick guide</span></div>
+            <div class="metric-line"><span>Cross-Filtering</span><b>Click any chart bar or slice to slice KPIs</b></div>
+            <div class="metric-line"><span>Management</span><b>Review seasonal trends & borough priorities</b></div>
+            <div class="metric-line"><span>Operations staff</span><b>Check board-level inputs & crew capacity</b></div>
+            <div class="metric-line"><span>AI assistant</span><b>Ask Pip to walk you through the insights</b></div>
           </article>
         </div>
       </section>
@@ -569,22 +565,22 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
         </div>
         <div class="kpis" id="categoryKpis">
           <article class="kpi" data-type="Rat sighting">
-            <div class="kpi-top">Rat sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M4 19c.5-3 2-4.5 4-4.5S11.5 16 12 19M12 19c.5-3 2-4.5 4-4.5s3.5 1.5 4 4.5"/></svg></span></div>
+            <div class="kpi-top">Rat sighting <span class="kpi-icon">●</span></div>
             <div class="kpi-value" id="catVal0">155,577</div>
             <div class="kpi-note">63.2% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Condition attracting rodents">
-            <div class="kpi-top">Condition attracting rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6M8 10h.01M16 10h.01"/></svg></span></div>
+            <div class="kpi-top">Condition attracting rodents <span class="kpi-icon">⌂</span></div>
             <div class="kpi-value" id="catVal1">46,094</div>
             <div class="kpi-note">18.7% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Signs of rodents">
-            <div class="kpi-top">Signs of rodents <span class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M4 18c2-4 4-6 8-6s6 2 8 6"/><path d="M7 8l2 2M12 5v3M17 8l-2 2"/><circle cx="12" cy="12" r="1.3"/></svg></span></div>
+            <div class="kpi-top">Signs of rodents <span class="kpi-icon">⌕</span></div>
             <div class="kpi-value" id="catVal2">26,984</div>
             <div class="kpi-note">11.0% · Click to filter</div>
           </article>
           <article class="kpi" data-type="Mouse sighting">
-            <div class="kpi-top">Mouse sighting <span class="kpi-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="6.5" cy="6.5" r="3"/><circle cx="17.5" cy="6.5" r="3"/><circle cx="10" cy="11" r="1" class="fill"/><circle cx="14" cy="11" r="1" class="fill"/><path d="M10 15q2 2 4 0"/></svg></span></div>
+            <div class="kpi-top">Mouse sighting <span class="kpi-icon">◉</span></div>
             <div class="kpi-value" id="catVal3">17,481</div>
             <div class="kpi-note">7.1% · Click to filter</div>
           </article>
@@ -875,10 +871,10 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
 
   // Cute illustrated street mice scurrying on the bottom cobblestones
   const streetMice = [
-    {x: 0.28, y: 0.915, dir: 1, speed: 0.036, scale: 0.34, fur: "#b79779", ph: 0.3, pause: 0},
-    {x: 0.52, y: 0.905, dir: 1, speed: 0.044, scale: 0.30, fur: "#9e8470", ph: 1.9, pause: 0},
-    {x: 0.65, y: 0.922, dir: -1, speed: 0.032, scale: 0.32, fur: "#c4a384", ph: 3.1, pause: 0},
-    {x: 0.81, y: 0.935, dir: -1, speed: 0.048, scale: 0.36, fur: "#cfa987", ph: 4.5, pause: 0}
+    {x: 0.28, y: 0.915, dir: 1, speed: 0.036, scale: 0.78, fur: "#b79779", ph: 0.3, pause: 0},
+    {x: 0.52, y: 0.905, dir: 1, speed: 0.044, scale: 0.72, fur: "#9e8470", ph: 1.9, pause: 0},
+    {x: 0.65, y: 0.922, dir: -1, speed: 0.032, scale: 0.75, fur: "#c4a384", ph: 3.1, pause: 0},
+    {x: 0.81, y: 0.935, dir: -1, speed: 0.048, scale: 0.86, fur: "#cfa987", ph: 4.5, pause: 0}
   ];
 
   function roundRectPath(ctx, x, y, w, h, r){
@@ -1031,19 +1027,34 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
       drawCloud(bctx, (c.x - 0.08) * bw + parX * 0.3, c.y * bh, c.s);
     });
 
-    // Quiet neighborhood horizon: low-rise residential roofs and a soft distant tree line.
+    // 2. Distant Manhattan Skyline & Elevated Bridge Arch
     bctx.save();
-    bctx.translate(parX * 0.22, 0);
-    for(let i=0;i<11;i++){
-      const x=(i/10)*bw-bw*.04, w=bw*.105, h=bh*(.10+(i%4)*.018);
-      bctx.fillStyle=i%2?"#8e9a87":"#a5a18c";
-      bctx.fillRect(x,horizonY-h,w,h);
-      bctx.fillStyle="#776b5e";
-      bctx.fillRect(x-3,horizonY-h-5,w+6,6);
-      for(let j=0;j<3;j++){
-        bctx.fillStyle="rgba(255,225,171,.55)";
-        bctx.fillRect(x+12+j*22,horizonY-h+18,10,15);
-      }
+    bctx.translate(parX * 0.35, 0);
+    // Distant misty skyscrapers
+    const skyline = [
+      {x:0.30, w:0.055, h:0.44}, {x:0.35, w:0.065, h:0.54}, {x:0.41, w:0.05, h:0.49},
+      {x:0.46, w:0.075, h:0.62}, {x:0.53, w:0.06, h:0.51}, {x:0.59, w:0.07, h:0.57},
+      {x:0.66, w:0.055, h:0.45}
+    ];
+    skyline.forEach((b, idx) => {
+      const bx = b.x * bw, by = horizonY - b.h * bh, bwid = b.w * bw, bhgt = b.h * bh;
+      const g = bctx.createLinearGradient(0, by, 0, horizonY);
+      g.addColorStop(0, idx % 2 ? "rgba(155, 174, 198, 0.65)" : "rgba(176, 184, 202, 0.58)");
+      g.addColorStop(1, "rgba(242, 205, 166, 0.72)");
+      bctx.fillStyle = g;
+      bctx.fillRect(bx, by, bwid, bhgt);
+    });
+
+    // Elevated NYC Viaduct / Manhattan Bridge Arch across mid-background
+    const bridgeY = bh * 0.54;
+    bctx.fillStyle = "rgba(138, 128, 138, 0.62)";
+    bctx.fillRect(bw * 0.26, bridgeY, bw * 0.48, 14);
+    bctx.strokeStyle = "rgba(122, 114, 126, 0.55)";
+    bctx.lineWidth = 4;
+    for(let ax = bw * 0.30; ax < bw * 0.70; ax += 68){
+      bctx.beginPath();
+      bctx.arc(ax + 34, bridgeY + 42, 30, Math.PI, 0);
+      bctx.stroke();
     }
     bctx.restore();
 
@@ -1113,7 +1124,40 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
     bctx.closePath();
     bctx.fill();
 
-    // Keep the street foreground open and human-scaled; no oversized cartoon vehicle.
+    // 4. Classic Yellow NYC Taxi in Mid-Ground
+    bctx.save();
+    const taxiX = bw * 0.65 + parX * 0.55;
+    const taxiY = horizonY + 18;
+    bctx.translate(taxiX, taxiY);
+    // Shadow
+    bctx.fillStyle = "rgba(35,28,22,0.35)";
+    bctx.beginPath();
+    bctx.ellipse(0, 22, 46, 8, 0, 0, Math.PI*2);
+    bctx.fill();
+    // Car body
+    const taxiGrad = bctx.createLinearGradient(0, -24, 0, 20);
+    taxiGrad.addColorStop(0, "#ffd54f");
+    taxiGrad.addColorStop(1, "#e59a18");
+    bctx.fillStyle = taxiGrad;
+    roundRectPath(bctx, -40, -6, 80, 24, 8);
+    bctx.fill();
+    roundRectPath(bctx, -26, -22, 52, 20, 8);
+    bctx.fill();
+    // Windshield
+    bctx.fillStyle = "#3c5468";
+    roundRectPath(bctx, -21, -18, 42, 12, 4);
+    bctx.fill();
+    // Taxi roof sign
+    bctx.fillStyle = "#fff4b8";
+    roundRectPath(bctx, -9, -27, 18, 6, 2);
+    bctx.fill();
+    // Headlights
+    bctx.fillStyle = "#fff9d2";
+    bctx.beginPath();
+    bctx.arc(-28, 7, 4.5, 0, Math.PI*2);
+    bctx.arc(28, 7, 4.5, 0, Math.PI*2);
+    bctx.fill();
+    bctx.restore();
 
     // 5. Left-Side NYC Café Brownstone & Striped Awning (Pixar Ratatouille Charm)
     bctx.save();
@@ -1201,36 +1245,115 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
     bctx.fill();
     bctx.restore();
 
-    // Right-side residential frontage and a modest street-level shop window.
+    // 6. Right-Side Brownstone, Vintage Streetlamp & NYC Subway A/C/E Entrance
     bctx.save();
-    bctx.translate(parX*.35,0);
-    const rx=bw*.77, rw=bw*.24;
-    bctx.fillStyle="#8e6652";bctx.fillRect(rx,bh*.18,rw,bh*.64);
-    bctx.fillStyle="#51453c";bctx.fillRect(rx+18,bh*.48,rw-36,bh*.25);
-    bctx.fillStyle="#d9b77d";bctx.fillRect(rx+23,bh*.49,rw-46,bh*.22);
-    bctx.strokeStyle="#76533d";bctx.lineWidth=5;
-    bctx.strokeRect(rx+23,bh*.49,rw-46,bh*.22);
-    bctx.restore();
+    bctx.translate(parX * 0.85, 0);
+    const rightW = Math.max(200, bw * 0.22);
+    const rx = bw - rightW;
+    const rGrad = bctx.createLinearGradient(rx, 0, bw, 0);
+    rGrad.addColorStop(0, "#8f513d");
+    rGrad.addColorStop(0.4, "#b86b4f");
+    rGrad.addColorStop(1, "#7c4232");
+    bctx.fillStyle = rGrad;
+    bctx.fillRect(rx, bh * 0.06, rightW + 24, bh * 0.76);
 
-    // Soft daylight only: no floating glitter or artificial light beams.
+    // Warm windows on right building
+    for(let wy = 0; wy < 2; wy++){
+      const winY = bh * (0.14 + wy * 0.18);
+      const winX = rx + 36;
+      bctx.fillStyle = "#ffe59e";
+      roundRectPath(bctx, winX, winY, 48, 68, 4);
+      bctx.fill();
+      bctx.strokeStyle = "#6e3b2c";
+      bctx.lineWidth = 2;
+      bctx.strokeRect(winX, winY, 48, 68);
+    }
 
-    // 8. Scurrying Street Mice along the Cobblestone Foreground
-    // Human residents give the scene a believable scale; rodents remain ankle-sized.
-    const walkers=[{x:.16,y:.865,s:.88,phase:.2,coat:"#526d63"},{x:.39,y:.89,s:.72,phase:1.8,coat:"#8a5e4d"},{x:.74,y:.86,s:.92,phase:3.1,coat:"#59677a"},{x:.91,y:.90,s:.70,phase:4.2,coat:"#9a8055"}];
-    walkers.forEach(p=>{
-      const x=p.x*bw, y=p.y*bh, k=t*3.1+p.phase, stride=reduced?0:Math.sin(k)*3*p.s, H=64*p.s;
-      bctx.save();bctx.translate(x,y);
-      bctx.fillStyle="rgba(35,28,22,.20)";bctx.beginPath();bctx.ellipse(0,3,13*p.s,3,0,0,Math.PI*2);bctx.fill();
-      bctx.strokeStyle="#3f3934";bctx.lineWidth=5*p.s;bctx.lineCap="round";
-      bctx.beginPath();bctx.moveTo(-4*p.s,-H*.36);bctx.lineTo(-5*p.s+stride,-5);bctx.moveTo(4*p.s,-H*.36);bctx.lineTo(5*p.s-stride,-5);bctx.stroke();
-      bctx.fillStyle=p.coat;roundRectPath(bctx,-10*p.s,-H*.72,20*p.s,H*.39,6*p.s);bctx.fill();
-      bctx.strokeStyle=p.coat;bctx.lineWidth=5*p.s;
-      bctx.beginPath();bctx.moveTo(-8*p.s,-H*.67);bctx.lineTo(-13*p.s+stride*.3,-H*.36);bctx.moveTo(8*p.s,-H*.67);bctx.lineTo(13*p.s-stride*.3,-H*.36);bctx.stroke();
-      bctx.fillStyle="#d7ad8a";bctx.beginPath();bctx.arc(0,-H*.83,8*p.s,0,Math.PI*2);bctx.fill();
-      bctx.fillStyle="#514239";bctx.beginPath();bctx.arc(0,-H*.87,8*p.s,Math.PI,Math.PI*2);bctx.fill();
-      bctx.restore();
+    // NYC Subway Entrance Railing & Sign (matching reference artwork!)
+    const subX = bw - Math.max(250, bw * 0.24);
+    const subY = bh * 0.67;
+    bctx.fillStyle = "#245446";
+    roundRectPath(bctx, subX, subY, 154, 62, 6);
+    bctx.fill();
+    bctx.strokeStyle = "#17382e";
+    bctx.lineWidth = 3;
+    bctx.strokeRect(subX + 4, subY + 4, 146, 54);
+
+    // Subway sign header
+    bctx.fillStyle = "#19262c";
+    roundRectPath(bctx, subX + 12, subY - 22, 130, 34, 5);
+    bctx.fill();
+    bctx.fillStyle = "#ffffff";
+    bctx.font = "700 12px Manrope, sans-serif";
+    bctx.fillText("Subway", subX + 54, subY - 8);
+    // Blue A C E bullets
+    ["A","C","E"].forEach((ltr, idx) => {
+      bctx.fillStyle = "#2b6cb0";
+      bctx.beginPath();
+      bctx.arc(subX + 46 + idx * 30, subY + 3, 8.5, 0, Math.PI*2);
+      bctx.fill();
+      bctx.fillStyle = "#fff";
+      bctx.font = "800 10px sans-serif";
+      bctx.fillText(ltr, subX + 42.5 + idx * 30, subY + 6.5);
     });
 
+    // Classic NYC Ornate Streetlamp on right curb
+    const lampX = bw - 68;
+    const lampTop = bh * 0.28;
+    bctx.fillStyle = "#253338";
+    bctx.fillRect(lampX - 4, lampTop + 26, 8, bh * 0.56);
+    // Glowing warm lantern
+    const lampHalo = bctx.createRadialGradient(lampX, lampTop + 10, 4, lampX, lampTop + 10, 68);
+    lampHalo.addColorStop(0, "rgba(255, 246, 196, 0.95)");
+    lampHalo.addColorStop(0.4, "rgba(255, 218, 130, 0.42)");
+    lampHalo.addColorStop(1, "rgba(255, 210, 120, 0)");
+    bctx.fillStyle = lampHalo;
+    bctx.beginPath();
+    bctx.arc(lampX, lampTop + 10, 68, 0, Math.PI*2);
+    bctx.fill();
+
+    bctx.fillStyle = "#fff4bd";
+    roundRectPath(bctx, lampX - 11, lampTop - 4, 22, 28, 6);
+    bctx.fill();
+    bctx.fillStyle = "#253338";
+    bctx.beginPath();
+    bctx.moveTo(lampX - 15, lampTop - 4);
+    bctx.lineTo(lampX + 15, lampTop - 4);
+    bctx.lineTo(lampX, lampTop - 16);
+    bctx.closePath();
+    bctx.fill();
+    bctx.restore();
+
+    // 7. Volumetric Golden Sunbeams & Floating Dust Motes
+    bctx.save();
+    const beamGrad = bctx.createLinearGradient(bw * 0.45, 0, bw * 0.72, bh * 0.85);
+    beamGrad.addColorStop(0, "rgba(255, 244, 204, 0.24)");
+    beamGrad.addColorStop(1, "rgba(255, 232, 175, 0)");
+    bctx.fillStyle = beamGrad;
+    bctx.beginPath();
+    bctx.moveTo(bw * 0.36, 0);
+    bctx.lineTo(bw * 0.64, 0);
+    bctx.lineTo(bw * 0.88, bh);
+    bctx.lineTo(bw * 0.22, bh);
+    bctx.closePath();
+    bctx.fill();
+
+    motes.forEach(m => {
+      if(!reduced){
+        m.y -= m.sp * dt;
+        if(m.y < 0) m.y = 1;
+      }
+      const mx = (m.x + Math.sin(t * 0.8 + m.ph) * 0.015) * bw;
+      const my = m.y * bh * 0.85;
+      const alpha = 0.28 + Math.sin(t * 2.2 + m.ph) * 0.18;
+      bctx.fillStyle = `rgba(255, 248, 214, ${Math.max(0.05, alpha)})`;
+      bctx.beginPath();
+      bctx.arc(mx, my, m.r, 0, Math.PI*2);
+      bctx.fill();
+    });
+    bctx.restore();
+
+    // 8. Scurrying Street Mice along the Cobblestone Foreground
     streetMice.forEach(m => {
       if(!reduced){
         if(m.pause > 0){
@@ -1606,7 +1729,7 @@ tbody tr.row-selected{background:#dfeee1;font-weight:600}
     return {resize, draw};
   }
 
-  const guidePip = createIllustratedPip("pipAvatar", 0.96);
+  const guidePip = createIllustratedPip("pipAvatar", 1.06);
   const portraitPip = createIllustratedPip("pipPortrait", 0.96);
 
   /* --------------------------------------------------------------------------
@@ -1726,6 +1849,7 @@ function resetAllFilters(){
 }
 
 document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+document.getElementById("resetFiltersSecondaryBtn").addEventListener("click", resetAllFilters);
 
 // Populate top Month dropdown
 const globalMonthSel = document.getElementById("globalMonthSelect");
@@ -2010,14 +2134,14 @@ function applyCrossFilters(){
   // Update Overview KPIs
   document.getElementById("kpiRecords").textContent = filteredTotal.toLocaleString();
   document.getElementById("kpiRecordsNote").textContent = totalFactor === 1
-    ? "Historical dataset · 2020–2026 (100%)"
-    : `Filtered slice · ${pct}% of 246,192 total records`;
+    ? "2020–2026 (100%)"
+    : `${pct}% of 246,192`;
 
   const resBoardsCount = filterState.board ? 1 : (filterState.borough ? Math.round(59 * boroughFactor) : 59);
   document.getElementById("kpiResBoards").textContent = resBoardsCount;
   document.getElementById("kpiResBoardsNote").textContent = filterState.borough
-    ? `Boards in ${filterState.borough}`
-    : "Boards identified after data preparation";
+    ? `${filterState.borough}`
+    : "Prepared dataset";
 
   // Filter Operational Boards
   const search = (document.getElementById("boardSearch").value || "").toLowerCase();
@@ -2032,13 +2156,13 @@ function applyCrossFilters(){
 
   document.getElementById("kpiOpBoards").textContent = activeBoardRows.length;
   document.getElementById("kpiOpBoardsNote").textContent = activeBoardRows.length === 8
-    ? "Boards currently listed in operations sheet"
-    : `Filtered operational boards (${activeBoardRows.length} of 8)`;
+    ? "Operations sheet"
+    : `${activeBoardRows.length} of 8 boards`;
 
   document.getElementById("kpiCategories").textContent = filterState.type ? "1" : "5";
   document.getElementById("kpiCategoriesNote").textContent = filterState.type
-    ? `Selected: ${filterState.type}`
-    : "Types included in prepared dataset";
+    ? `${filterState.type}`
+    : "Prepared types";
 
   // Update Category KPIs on Analytics page
   const otherFactorsNoType = monthFactor * boroughFactor * weekdayFactor * boardFactor;
@@ -2155,11 +2279,11 @@ function applyCrossFilters(){
     alertHtml.push(`<div class="alert"><div>◷</div><div><b>Staten Island 01 · Inspection age</b>40 days since last inspection in the sample input.</div></div>`);
   }
   alertHtml.push(`<div class="alert green"><div>✓</div><div><b>Capacity snapshot</b>${sumCrews} crews available across ${activeBoardRows.length} selected board(s).</div></div>`);
-  alertsEl.innerHTML = alertHtml.join("");
-
-  // Render Filter Chips in Power BI Top Bar
+  // Render Compact Filter Chips & Toggle Reset Buttons
+  const stripEl = document.getElementById("activeFilterStrip");
   const chipsEl = document.getElementById("filterChips");
   const activeEntries = Object.entries(filterState).filter(([,v]) => v !== null);
+  stripEl.classList.toggle("has-filters", activeEntries.length > 0);
   chipsEl.innerHTML = activeEntries.map(([k,v]) => `
     <span class="chip">${k.toUpperCase()}: ${v} <button type="button" data-clear="${k}" title="Remove filter">×</button></span>
   `).join("");
@@ -2313,7 +2437,15 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
     window.pipIsTouring = false;
     clearFocus();
     spotlight.classList.remove("active");
-    hide();
+    positionPip("18px", "12px", false, 1);
+    say(
+      "Need a hand? 🐾",
+      "Click any chart to cross-filter the dashboard, or ask me to replay the guided walk-through!",
+      [
+        {label: "Walk me through ▶", primary: true, run: next},
+        {label: "Minimize Pip", run: hide}
+      ]
+    );
   }
 
   function next(){
@@ -2365,15 +2497,14 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
   }
 
   start.addEventListener("click", next);
-  later.addEventListener("click", hide);
+  later.addEventListener("click", finish);
   toggle.addEventListener("click", show);
   avatar.addEventListener("click", () => {
     if(step === -1) next();
     else next();
   });
 
-  guide.style.display = "none";
-  toggle.style.display = "inline-flex";
+  show();
 })();
 </script>
 </body>
