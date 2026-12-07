@@ -443,11 +443,37 @@ function computeDecision(){
     if(hasRaise&&hasLower)missing.push("manual review: conflicting notes");
     return {board,borough:u.borough||board.split(" ").slice(0,-1).join(" "),n7,n28,p75:base?.p75??null,p90:base?.p90??null,baseLevel,finalLevel,temp,weatherReason,weatherOverride,site,age,need,note,ratio:base&&base.p90? n7/base.p90:0,missing,manualReview:missing.length>0,assigned:0};
   });
-  const crewValues=STATE.sheet.map(u=>num(u.crews_available)).filter(v=>v!==null);
+  const crewValues=STATE.sheet.map(u=>u.crews_available).filter(v=>v!==null);
   const uniqueCrewValues=Array.from(new Set(crewValues));
-  const rehearsalCrew=STATE.sheet.map(u=>num(u.rehearsal_crews)).find(v=>v!==null);
-  const crewsAvailable=rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null);
-  const crewError=uniqueCrewValues.length>1;
+  const rehearsalValues=STATE.sheet.map(u=>num(u.rehearsal_crews_raw)).filter(v=>v!==null);
+  const uniqueRehearsalValues=Array.from(new Set(rehearsalValues));
+  const rehearsalCrew=rehearsalValues.length?rehearsalValues[0]:undefined;
+  const rehearsalConflict=uniqueRehearsalValues.length>1;
+  const invalidCrewCapacity=STATE.sheet.some(u=>{
+    const raw=String(u.crews_available_raw==null?"":u.crews_available_raw).trim();
+    if(raw==="")return false;
+    const value=Number(raw);
+    return !Number.isFinite(value)||!Number.isInteger(value)||value<0;
+  });
+  const invalidRehearsalCapacity=STATE.sheet.some(u=>{
+    const raw=String(u.rehearsal_crews_raw==null?"":u.rehearsal_crews_raw).trim();
+    if(raw==="")return false;
+    const value=Number(raw);
+    return !Number.isFinite(value)||!Number.isInteger(value)||value<0;
+  });
+  const crewInvalid=invalidCrewCapacity||invalidRehearsalCapacity;
+  const crewsAvailable=(rehearsalConflict||crewInvalid)?null:
+    (rehearsalCrew!==undefined?rehearsalCrew:(uniqueCrewValues[0]??null));
+  const crewError=uniqueCrewValues.length>1||rehearsalConflict||crewInvalid;
+  const crewErrorReason=invalidCrewCapacity
+    ?"crews_available contains an invalid value; use a non-negative whole number"
+    :invalidRehearsalCapacity
+      ?"rehearsal_crews contains an invalid value; use a non-negative whole number"
+      :rehearsalConflict
+        ?"rows have different rehearsal_crews values"
+        :uniqueCrewValues.length>1
+          ?"rows disagree on city-wide crews_available"
+          :"";
   rows.sort((a,b)=>LEVELS.indexOf(b.finalLevel)-LEVELS.indexOf(a.finalLevel)||b.ratio-a.ratio||(b.site||0)-(a.site||0)||(b.age||0)-(a.age||0)||a.board.localeCompare(b.board));
   let left=crewsAvailable===null?0:crewsAvailable,selected=0;
   if(!crewError&&crewsAvailable!==null){
@@ -456,7 +482,7 @@ function computeDecision(){
       if(r.need<=left){r.assigned=r.need;left-=r.need;selected++;}
     });
   }
-  return {rows,crewsAvailable,crewsLeft:left,crewError,rehearsalCrew:rehearsalCrew!==undefined,rehearsalWeather:STATE.sheet.some(u=>num(u.rehearsal_weather)!==null),selected,unmet:rows.filter(r=>r.finalLevel!=="Watch"&&!r.manualReview&&!r.assigned).length};
+  return {rows,crewsAvailable,crewsLeft:left,crewError,crewErrorReason,rehearsalCrew:rehearsalCrew!==undefined,rehearsalWeather:STATE.sheet.some(u=>num(u.rehearsal_weather)!==null),selected,unmet:rows.filter(r=>r.finalLevel!=="Watch"&&!r.manualReview&&!r.assigned).length};
 }
 function renderDecision(){
   const d=STATE.decision;if(!d)return;
@@ -469,7 +495,7 @@ function renderDecision(){
   status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
   status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather?.date||"today")+'.</div>');
   status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
-  if(d.crewError)status.push('<div class="err">Crew data error: rows disagree on city-wide crews_available. Automatic allocation is stopped.</div>');
+  if(d.crewError)status.push('<div class="err">Crew data error: '+esc(d.crewErrorReason||"invalid or conflicting crew capacity data")+'. Automatic allocation is stopped.</div>');
   if(d.crewsAvailable===null)status.push('<div class="err">Crew availability is missing from the Sheet. Automatic allocation is withheld.</div>');
   if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>REHEARSAL MODE</b> '+(d.rehearsalCrew?"rehearsal_crews replaced the city crew count. ":"")+(d.rehearsalWeather?"rehearsal_weather replaced forecast temperature for one or more boards.":"")+'</div>');
   if(!STATE.weather)status.push('<div class="evidence-warn">Weather API unavailable. The weather step was skipped; levels are based on baseline and notes only.</div>');
@@ -506,6 +532,7 @@ async function loadOperationalAndLive(){
     STATE.sheet=parseCSV(sheetText).map(u=>{
       const board=normBoard(u.board_id||u.board_clean);
       return Object.assign({},u,{board:board,borough:String(u.borough||board.split(" ").slice(0,-1).join(" ")).toUpperCase(),
+        crews_available_raw:u.crews_available,rehearsal_crews_raw:u.rehearsal_crews,
         crews_available:num(u.crews_available),crews_needed:num(u.crews_needed),sensitive_sites:num(u.sensitive_sites),last_inspection_days:num(u.last_inspection_days)});
     }).filter(u=>u.board);
     if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
