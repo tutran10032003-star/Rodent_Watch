@@ -29,5 +29,5 @@ assert sum(sum(v) for v in evidence["board_month"].values()) == valid_rows, "Boa
 assert sum(sum(v) for v in evidence["board_year"]["rows"].values()) == valid_rows, "Board-year totals do not reconcile"
 assert all(sum(evidence["board_descriptor"][b].values()) == evidence["board_total"][b] for b in boards), "Board descriptor totals do not reconcile"
 assert sum(r["count"] for r in evidence["by_borough"]) == evidence["meta"]["rows"], "Borough totals do not reconcile to all records"
-assert all("count" in r for r in evidence["by_weekday"]), "Weekday count field is missing"
+assert all("days" in r and "avg_per_day" in r for r in evidence["by_weekday"]), "Weekday summary fields are missing"
 print("PASS: evidence JSON, 59 boards, both baseline files, percentile order, and board/borough aggregate reconciliation")
