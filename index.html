@@ -318,6 +318,10 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
 .chat-head{padding:14px 18px;background:#445436;color:#fff;display:flex;justify-content:space-between;align-items:center}
 .chat-head b{font-size:14px}
 .chat-head span{font-size:11px;color:#d6e3cc}
+.chat-board-picker{display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(247,241,229,.72);border-bottom:1px solid var(--line,#d9d0bf);flex-wrap:wrap}
+.chat-board-picker label{font-size:12px;font-weight:700;color:var(--ink,#5c4738)}
+.chat-board-picker label span{font-weight:400;color:var(--muted,#857b6d);margin-left:5px}
+.chat-board-picker select{min-width:220px;max-width:100%;padding:8px 11px;border:1px solid var(--line,#cfc5b3);border-radius:10px;background:#fffdfa;color:var(--ink,#5c4738);font:inherit;font-size:13px}
 .messages{height:280px;overflow:auto;padding:16px;background:rgba(255,253,248,.92);display:flex;flex-direction:column;gap:10px}
 .bubble{max-width:86%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.45}
 .bubble.pipmsg{align-self:stretch;max-width:100%;background:#fffdf8;border:1px solid #d8dfce;color:#263526;padding:15px 16px;box-shadow:0 3px 12px rgba(47,65,39,.06)}
@@ -861,6 +865,12 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           </aside>
           <article class="panel chat">
             <div class="chat-head"><b>Rodent Watch Assistant</b><span>● Live workspace context</span></div>
+            <div class="chat-board-picker">
+              <label for="pipBoardSelect">Community Board <span>Optional · leave as Citywide</span></label>
+              <select id="pipBoardSelect" aria-label="Choose a Community Board for Pip">
+                <option value="">Citywide — all 59 Boards</option>
+              </select>
+            </div>
             <div class="messages" id="messages">
               <div class="bubble pipmsg">Good day! I’m Pip, your NYC café-district guide. Ask me about the current filtered numbers, P75/P90 baselines, or click a suggestion below!</div>
             </div>
