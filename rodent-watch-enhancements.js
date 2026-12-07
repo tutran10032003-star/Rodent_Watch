@@ -408,7 +408,7 @@ function renderDecisionPanelShell(){
     '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Priority and crew allocation</h2><span>Policy v1 · 5 steps</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day / P90</th><th>Baseline</th><th>Weather</th><th>Sites / inspection</th><th>Notes</th><th>Final priority</th><th>Crew allocation</th></tr></thead><tbody id="decisionRows"><tr><td colspan="9">Waiting for live sources…</td></tr></tbody></table></div><p class="muted-note">Ranking: final priority → 7-day count ÷ P90 → sensitive sites → days since inspection → board A–Z. High/Medium only; no Watch board receives a crew.</p></article>'+
     '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Decision sequence</h2><span>Applied in order</span></div>'+
     '<div class="metric-line"><span>01 · Baseline</span><b>7-day live count vs 105-week P75/P90</b></div>'+
-    '<div class="metric-line"><span>02 · Weather</span><b>Tomorrow max below 10°C: lower one level</b></div>'+
+    '<div class="metric-line"><span>02 · Weather</span><b>Today's forecast maximum below 10°C: lower one level</b></div>'+
     '<div class="metric-line"><span>03 · Operational notes</span><b>RAISE / LOWER one level; conflicts require review</b></div>'+
     '<div class="metric-line"><span>04 · Final priority</span><b>Watch / Medium / High after adjustments</b></div>'+
     '<div class="metric-line"><span>05 · Ranking & crews</span><b>Sort by approved tie-breaks; allocate from 3 shared crews</b></div></article>');
