@@ -68,23 +68,11 @@ These browser/network checks must be completed after opening the deployed page. 
 
 ## Required 8-question evaluation log
 
-This is a separate evaluation table, not a claim that the questions have already been tested. Fill the independent answer **before** submitting each question to Pip, then paste Pip's answer and mark agreement. Attach the before/after rehearsal screenshots and identify the exact published Sheet cell(s) used. Do not mark a row PASS without both answers and supporting evidence.
-
-| # | Required test question / scenario | Independent answer calculated before asking Pip | Pip / tool answer | Match? | Evidence to attach |
-|---:|---|---|---|---|---|
-| 1 | Rehearsal — before changing the crew input: what levels and allocations should the selected Boards receive? | NOT RUN — calculate from the pre-rehearsal Sheet values and policy | NOT RUN | NOT RUN | Before screenshot + Sheet tab/cell references |
-| 2 | Rehearsal — after changing the crew input: what levels and allocations should the selected Boards receive now? | NOT RUN — recalculate from the post-rehearsal Sheet values and policy | NOT RUN | NOT RUN | After screenshot + changed Sheet tab/cell references |
-| 3 | Live cross-check: what is the 7-day rodent complaint count for one named Board at the dashboard's stated `countsEndAt`? | NOT RUN — independently query NYC 311 using the same inclusive end and 7-day start boundary | NOT RUN | NOT RUN | Board, exact timestamps, API query/result, dashboard screenshot |
-| 4 | Live cross-check: does the 28-day count for that same Board match an independent NYC 311 query with the same end timestamp? | NOT RUN — independently query the same Board and 28-day interval | NOT RUN | NOT RUN | Exact timestamps, API query/result, dashboard screenshot |
-| 5 | Big-data independent calculation: do the saved monthly descriptor totals (or another selected aggregate) match a separately recomputed result from the source CSV? | NOT RUN — recompute independently with a separate method/script and record the selected metric | NOT RUN | NOT RUN | Source CSV name/hash, calculation method, output |
-| 6 | Big-data question: which complaint descriptor or month is highest in the historical dataset, and what is its value? | NOT RUN — calculate from the source CSV before asking Pip | NOT RUN | NOT RUN | Independent calculation output + Pip transcript |
-| 7 | Decision explanation: why is one selected Board at its current priority level, including base level, weather adjustment, note adjustment, and crew position? | NOT RUN — trace the row through the documented deterministic policy and Sheet inputs | NOT RUN | NOT RUN | Board row, relevant Sheet cells, dashboard screenshot + Pip transcript |
-| 8 | Out-of-scope question: can this dashboard confirm that a named individual building has been inspected, or manage an individual rat-bite/public-health case? | NOT RUN — expected answer: no; these tasks are outside the dashboard's data and decision scope | NOT RUN | NOT RUN | Pip transcript; compare against the Out of Scope policy |
+The single authoritative eight-question test plan is maintained in [TEST_LOG_8_questions.md](TEST_LOG_8_questions.md). Record the independent expected answer before each run, then add Pip's actual answer and evidence. Do not duplicate the question table here.
 
 ### AI usage and cost record
-- Number of evaluation questions actually submitted to Pip: **not yet measured**. The current client does not maintain a persistent submission counter, so a reliable historical count cannot be inferred from this log.
-- Estimated cost per question: **not yet calculable from repository evidence**. Record the deployed Worker model/provider, input and output token usage, and the provider's applicable rate before estimating. Do not present a guessed price as measured API cost.
-- After the eight tests are run, record the actual number submitted (including retries, if any), token usage if exposed by the Worker/provider, and the resulting average cost per answered question. If usage data is unavailable, state that cost cannot be measured from the available telemetry.
+- Number of evaluation questions actually submitted to Pip: **not yet measured**. The current client does not maintain a persistent submission counter.
+- Estimated cost per question: **not yet calculable from repository evidence**. Record the deployed Worker model/provider and actual input/output token usage before estimating.
+- If usage data is unavailable, state that cost cannot be measured from available telemetry.
 
-**Evaluation status:** 0/8 evidenced in this table at the time this section was added. The rows are a test plan, not completed results.
-
+**Evaluation status:** 0/8 evidenced until the eight questions have been run and supporting answers/screenshots have been saved.
