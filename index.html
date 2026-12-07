@@ -24,29 +24,83 @@ main{margin-left:238px;min-height:100vh}.topbar{height:66px;background:#fff;bord
 @media(max-width:720px){.sidebar{display:none}main{margin:0;padding-bottom:65px}.topbar{height:55px;padding:0 14px}.content{padding:15px 13px 30px}.crumb{font-size:10px}.date{display:none}.hero{padding:19px;min-height:155px}.hero p{max-width:75%;font-size:10px}.city-art{position:absolute;right:-5px;bottom:0;transform:scale(.75);transform-origin:bottom right;opacity:.8}.hero-copy{z-index:4}.kpis{gap:8px}.kpi{padding:12px}.kpi-value{font-size:23px}.grid2,.grid3{grid-template-columns:1fr}.page-head{align-items:flex-start}.page-head h1{font-size:20px}.page-head .filters{max-width:150px}.chart-wrap{height:210px}.assistant{grid-template-columns:1fr}.pip-card{display:flex;align-items:center;text-align:left;gap:15px;padding:10px 15px}.pip-large{width:65px;height:70px;flex:0 0 65px;transform:scale(1);margin:0}.pip-card p{font-size:9px}.messages{height:245px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:61px;background:#fff;border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}.mobile-nav button{border:0;background:none;color:#718184;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;flex:1}.mobile-nav button.active{color:var(--green);font-weight:800}.mobile-nav span{font-size:16px}.top-actions .status{display:none}.table-tools{align-items:stretch;flex-direction:column}.table-tools input,.table-tools select{width:100%}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-/* FULL-SCREEN STORYBOOK STREET BACKGROUND */
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* CINEMATIC CITY + ENTERPRISE DASHBOARD */
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(#a8c9dc,#f1d8b7)}
 #bg canvas{display:block;width:100%;height:100%}
-body{position:relative;background:linear-gradient(180deg,#86bdea 0%,#f7d6a8 60%,#f3c9a0 100%) fixed}
+html{scroll-behavior:smooth}
+body{position:relative;background:transparent;color:#203638;font-size:15px}
+.layout{position:relative;z-index:1}
 main{background:transparent}
-.sidebar{background:rgba(23,59,61,.91);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.topbar{background:rgba(255,255,255,.70);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.layout{position:relative;z-index:1}.content{position:relative;z-index:1}
-.hero{min-height:54vh;background:transparent;box-shadow:none;border-radius:0;padding:24px 0 30px}
-.hero:after{display:none}
-.hero-copy{background:rgba(255,253,247,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:22px 25px;max-width:570px;box-shadow:0 12px 30px rgba(60,40,20,.17);color:#203638}
-.hero .eyebrow{color:#2f6f5e}
-.hero h1{color:#1e4d41}
-.hero p{color:#4f5d6d}
-.city-art{display:none!important}
-.kpi,.panel{background:rgba(255,253,247,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-color:rgba(255,255,255,.72);box-shadow:0 7px 22px rgba(60,40,20,.13)}
-.kpi{background:rgba(255,255,255,.78)}
-@media(max-width:720px){.hero{min-height:43vh;padding:20px 0}.hero-copy{padding:18px}.content{background:transparent}}
-
+.sidebar{background:rgba(22,52,49,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.topbar{background:rgba(255,253,247,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.content{max-width:1600px;padding:26px 32px 70px}
+.page{min-height:calc(100vh - 100px)}
+.hero{min-height:0;padding:0 0 20px;background:transparent;border-radius:0;box-shadow:none;overflow:visible}
+.hero:after,.city-art{display:none!important}
+.hero-copy{max-width:760px;padding:22px 26px;background:rgba(255,253,247,.87);border:1px solid rgba(255,255,255,.82);border-radius:20px;box-shadow:0 12px 34px rgba(37,49,42,.16);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.hero .eyebrow{color:#38735d}
+.hero h1{font-size:clamp(28px,3vw,40px);color:#183f37}
+.hero p{font-size:15px;color:#425853;max-width:650px}
+.kpi,.panel{background:rgba(255,253,248,.91);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 28px rgba(40,52,44,.15);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+.kpi{padding:19px 21px}
+.kpi-top{font-size:12px}
+.kpi-value{font-size:32px}
+.kpi-note{font-size:12px}
+.panel{padding:21px}
+.panel-head h2{font-size:16px}
+.panel-head span,.legend-note{font-size:12px}
+.chart-wrap{height:270px}
+.chart-wrap.short{height:225px}
+.page-head h1{font-size:30px}
+.page-head p{font-size:14px}
+.eyebrow{font-size:11px}
+.filters select,.filters input,.btn{font-size:13px;padding:10px 13px}
+th{font-size:11px}td{font-size:13px;padding:13px 11px}
+.pill{font-size:10px}
+.alert{font-size:13px;padding:13px 14px}
+.metric-line{font-size:13px}
+.sidebar .nav button{font-size:14px;padding:12px}
+.nav-label{font-size:10px}
+.sidebar-bottom{font-size:11px}
+.topbar .crumb{font-size:14px}
+.date,.status{font-size:12px}
+#pipGuide{position:fixed;right:26px;bottom:24px;z-index:40;display:flex;align-items:flex-end;gap:12px;max-width:min(440px,calc(100vw - 28px));pointer-events:none}
+#pipGuide .guide-copy{pointer-events:auto;background:rgba(255,253,247,.96);border:1px solid #fff;border-radius:18px 18px 5px 18px;padding:14px 16px;box-shadow:0 12px 32px #263e3530;max-width:300px;color:#29443b}
+#pipGuide strong{display:block;font:800 15px Manrope,sans-serif;margin-bottom:4px}
+#pipGuide p{margin:0;font-size:13px;line-height:1.45}
+#pipGuide .guide-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+#pipGuide button{border:1px solid #cbd9ce;border-radius:20px;padding:7px 11px;background:#fff;color:#315d4a;font-size:12px;font-weight:700;pointer-events:auto}
+#pipGuide button.primary{background:#28564a;color:#fff;border-color:#28564a}
+#pipGuide .guide-avatar{width:116px;height:142px;flex:0 0 116px;background:transparent;pointer-events:none}
+#pipGuide .guide-avatar canvas{width:100%;height:100%;display:block}
+#tourSpotlight{position:fixed;inset:0;z-index:35;pointer-events:none;display:none}
+#tourSpotlight.active{display:block}
+#tourSpotlight .tour-label{position:absolute;top:78px;left:50%;transform:translateX(-50%);background:rgba(255,253,247,.96);padding:11px 17px;border-radius:14px;box-shadow:0 8px 26px #1e352c30;font-size:14px;font-weight:700;color:#244b3e}
+#pipToggle{position:fixed;right:22px;bottom:22px;z-index:39;border:0;border-radius:50%;width:48px;height:48px;background:#28564a;color:white;font-size:22px;box-shadow:0 6px 20px #1e352c40;display:none}
+@media(max-width:720px){
+ .content{padding:15px 12px 90px}
+ .hero-copy{padding:18px}
+ .hero h1{font-size:27px}
+ .hero p{font-size:13px}
+ .kpi{padding:14px}.kpi-top{font-size:10px}.kpi-value{font-size:25px}.kpi-note{font-size:11px}
+ .panel{padding:15px}.panel-head h2{font-size:14px}.panel-head span{font-size:10px}
+ .chart-wrap{height:235px}.chart-wrap.short{height:210px}
+ .page-head h1{font-size:24px}.page-head p{font-size:12px}
+ th{font-size:10px}td{font-size:12px}
+ #pipGuide{right:10px;bottom:72px;gap:5px;max-width:calc(100vw - 20px)}
+ #pipGuide .guide-copy{max-width:min(245px,calc(100vw - 120px));padding:11px 12px}
+ #pipGuide strong{font-size:13px}#pipGuide p{font-size:12px}
+ #pipGuide .guide-avatar{width:90px;height:112px;flex-basis:90px}
+ #pipToggle{right:12px;bottom:73px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div>
+<div id="tourSpotlight"><div class="tour-label" id="tourLabel">Welcome to Rodent Watch</div></div>
+<div id="pipGuide" aria-live="polite"><div class="guide-copy"><strong id="pipGuideTitle">Hi, I’m Pip!</strong><p id="pipGuideText">Welcome to Rodent Watch. Would you like a quick tour of the dashboard?</p><div class="guide-actions"><button class="primary" id="tourStart">Take the tour</button><button id="tourLater">Maybe later</button></div></div><div class="guide-avatar" id="pipAvatar" aria-label="Pip the mouse assistant"></div></div>
+<button id="pipToggle" aria-label="Talk to Pip">✦</button>
 <div class="layout">
 <aside class="sidebar">
  <div class="brand"><div class="brand-icon">◉</div><div><b>RODENT WATCH</b><small>Operations intelligence</small></div></div>
@@ -223,7 +277,7 @@ main{background:transparent}
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0xf3c9a0, 16, 50);
     const cam = new THREE.PerspectiveCamera(50, 1.7, 0.1, 100);
-    const look = new THREE.Vector3(0, 1.7, -8);
+    const look = new THREE.Vector3(0, 1.55, -7);
     scene.add(new THREE.HemisphereLight(0xfff1dc, 0x7d6a8c, 0.95));
     const sun = new THREE.DirectionalLight(0xffe2b8, 0.85); sun.position.set(-6, 10, 8); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
@@ -323,8 +377,25 @@ main{background:transparent}
     street.size();
   }
 
-  const pipR = null;
-  function updatePip(){}
+  const pipHost = document.getElementById("pipAvatar");
+  let pipR = null, pipScene = null, pipCam = null, pipActor = null;
+  if(pipHost){
+    try{
+      pipR = new THREE.WebGLRenderer({alpha:true,antialias:true});
+      pipR.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+      pipR.setClearColor(0x000000,0); pipHost.appendChild(pipR.domElement);
+      pipScene = new THREE.Scene();
+      pipScene.add(new THREE.HemisphereLight(0xfff4e8,0x6d7869,1.6));
+      const key = new THREE.DirectionalLight(0xffe6c6,1.5); key.position.set(-3,5,5); pipScene.add(key);
+      pipCam = new THREE.PerspectiveCamera(32,1,0.1,30); pipCam.position.set(0,1.25,5.7); pipCam.lookAt(0,0.45,0);
+      pipActor = makeCuteRat({fur:0xc9a98e,clip:false,cap:true});
+      pipActor.root.scale.setScalar(1.02); pipActor.root.position.y=-0.05; pipActor.root.rotation.y=0.08;
+      pipScene.add(pipActor.root);
+      window.PipActor = pipActor;
+    }catch(e){pipR=null;}
+  }
+  function pipSize(){if(!pipR||!pipCam||!pipHost)return;const w=Math.max(1,pipHost.clientWidth),h=Math.max(1,pipHost.clientHeight);pipR.setSize(w,h,false);pipCam.aspect=w/h;pipCam.updateProjectionMatrix();}
+  function updatePip(t,dt){if(!pipActor)return;pipActor.root.position.y=-0.05+Math.sin(t*2.2)*0.035;pipActor.head.rotation.y=Math.sin(t*1.1)*0.12;pipActor.arms[1].rotation.z=-0.25+Math.sin(t*2.4)*0.12;}
 
   /* ---------------- one loop for everything ---------------- */
   let last = performance.now(), t = 0, running = true, prog = 0, camZ = 11, camY = 2.2, camX = 0, tx = 0;
@@ -354,6 +425,7 @@ main{background:transparent}
   function resizeAll(){ if(street) street.size(); pipSize(); if(reduced) drawAll(0); }
   resizeAll();
   window.addEventListener("resize", resizeAll);
+  setTimeout(pipSize,120);
   if(reduced){ drawAll(0); window.addEventListener("scroll", ()=>drawAll(0), {passive:true}); }
   else{
     requestAnimationFrame(frame);
@@ -388,5 +460,28 @@ const tc=document.getElementById("typeChart");new Chart(tc,{type:"doughnut",data
 const messages=document.getElementById("messages");function addMessage(t,who){const d=document.createElement("div");d.className="bubble "+(who==="user"?"usermsg":"pipmsg");d.textContent=t;messages.appendChild(d);messages.scrollTop=messages.scrollHeight}
 function askPip(q){if(!q.trim())return;addMessage(q,"user");const s=q.toLowerCase();let a="I’m currently a demonstration assistant, not connected to live data or an AI service. I can still guide you around this prototype. For operational decisions, please refer to the approved decision policy and your supervisor.";if(s.includes("overview"))a="The workspace brings together NYC 311 complaint analysis, Community Board monitoring, response planning and field information. The prepared complaint dataset contains 246,192 records across 59 residential boards; the current operations sheet lists 8 boards.";else if(s.includes("p75")||s.includes("p90"))a="P75 and P90 are historical percentiles used as reference points: they help compare a board’s complaint level with its own historical distribution. The exact way they affect priority must follow the project’s approved decision policy.";else if(s.includes("response")||s.includes("crew"))a="Response Planning is designed to combine complaint evidence, operational context and available crew capacity. This prototype does not yet calculate rankings or assign crews because the final decision rules have not been connected.";else if(s.includes("data"))a="The project materials include NYC 311 complaint records, historical weather observations, two Community Board baseline summaries, and an operational sheet with sensitive sites, inspection age, crew demand, availability and notes.";addMessage(a,"pip")}
 document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const i=document.getElementById("chatInput");askPip(i.value);i.value=""});document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>askPip(b.dataset.q)));
+</script>
+<script>
+// Pip's in-context guided tour: no blocking modal; the character and speech bubble guide each step.
+(function(){
+ const guide=document.getElementById("pipGuide"),title=document.getElementById("pipGuideTitle"),copy=document.getElementById("pipGuideText");
+ const start=document.getElementById("tourStart"),later=document.getElementById("tourLater"),toggle=document.getElementById("pipToggle");
+ const spotlight=document.getElementById("tourSpotlight"),label=document.getElementById("tourLabel");
+ const steps=[
+  {page:"overview",title:"1 · City overview",text:"This is your city operations snapshot. Start with the key figures, then review the complaint patterns and operational alerts.",label:"Overview · Key indicators"},
+  {page:"analytics",title:"2 · Complaint analytics",text:"Explore historical complaint patterns by month, weekday and complaint category. Select a chart element to inspect its details.",label:"Analytics · Historical patterns"},
+  {page:"boards",title:"3 · Board monitoring",text:"Search the operational boards, filter by borough and review sensitive sites, inspection age and crew capacity.",label:"Boards · Local monitoring"},
+  {page:"response",title:"4 · Response planning",text:"This area brings operational inputs together for review. Recommendations should follow the approved decision policy.",label:"Response planning · Human review"},
+  {page:"field",title:"5 · Field operations",text:"Field teams can use this view to quickly check board-level information on desktop or mobile.",label:"Field operations · At-a-glance"}
+ ];
+ let step=-1;
+ function say(t,txt,actions){title.textContent=t;copy.textContent=txt;const box=guide.querySelector(".guide-actions");box.innerHTML="";(actions||[]).forEach(a=>{const b=document.createElement("button");b.textContent=a.label;b.className=a.primary?"primary":"";b.addEventListener("click",a.run);box.appendChild(b)});}
+ function finish(){step=-1;spotlight.classList.remove("active");say("Need a hand?","I’m here if you want help finding a chart, understanding a board or navigating the workspace.",[{label:"Show me the tour",primary:true,run:next},{label:"Hide Pip",run:hide}]);}
+ function next(){step++;if(step>=steps.length){finish();return}const v=steps[step];showPage(v.page);spotlight.classList.add("active");label.textContent=v.label;say(v.title,v.text,[{label:step===steps.length-1?"Finish tour":"Next",primary:true,run:next},{label:"Exit tour",run:finish}]);}
+ function hide(){guide.style.display="none";toggle.style.display="block";spotlight.classList.remove("active");}
+ function show(){guide.style.display="flex";toggle.style.display="none";say("Hi, I’m Pip!","Welcome to Rodent Watch. Would you like a quick tour of the dashboard?",[{label:"Take the tour",primary:true,run:next},{label:"Maybe later",run:finish}]);}
+ start.addEventListener("click",next);later.addEventListener("click",finish);toggle.addEventListener("click",show);
+ show();
+})();
 </script>
 </body></html>
