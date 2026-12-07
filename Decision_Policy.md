@@ -4,7 +4,7 @@
 The Head of Operations makes the final decision at 08:00 New York local time on working days (Monday–Friday). The recommendation is decision support only and is valid for the review date. A person approves any deployment.
 
 ## Scope and resources
-- The city has 3 crews shared across all 59 Community Boards.
+- The current coursework scenario assumes 3 crews shared across all 59 Community Boards. The operational Sheet supplies the working crew capacity, while `rehearsal_crews` may override it for testing.
 - The operational Google Sheet defines the 8 boards considered for daily allocation.
 - The page reads historical thresholds, live NYC 311 counts, an Open-Meteo forecast, and the published Sheet assumptions.
 - Sensitive-site, inspection-age, notes and crew fields in the coursework Sheet are fictional scenario inputs and must be labelled as such.
@@ -38,7 +38,7 @@ The Head of Operations makes the final decision at 08:00 New York local time on 
 
 ## Rehearsal controls
 - A non-blank `rehearsal_weather` replaces the live forecast for that row.
-- The first non-blank `rehearsal_crews` value replaces the city-wide crew count.
+- A single consistent non-blank `rehearsal_crews` value replaces the city-wide crew count. If non-blank values conflict across rows, stop automatic allocation and show a data error.
 - When either override is used, show a prominent REHEARSAL label and identify the replaced input.
 
 ## Data quality and fail-safe behaviour
@@ -46,6 +46,8 @@ The Head of Operations makes the final decision at 08:00 New York local time on 
 - If a board has no matching threshold or required operational field, flag it for manual review and exclude it from automatic allocation.
 - If the weather API fails, continue without the weather adjustment and show the limitation.
 - If rows disagree on the city-wide `crews_available` value, stop automatic allocation and show a data error.
+- `crews_available` and `rehearsal_crews` must be non-negative whole numbers. Any non-blank invalid value (including text or decimals) stops automatic allocation. Conflicting non-blank `rehearsal_crews` values also stop allocation.
+- `crews_needed` must be a positive whole number; invalid values send that board to manual review.
 - Missing board counts from the grouped 311 response mean zero only when the API request succeeded.
 - Historical complaint counts are not today's live counts. Calendar-week thresholds compared with rolling 7-day counts are an approximation. Live 7-day and 28-day windows are anchored to the latest published NYC 311 rodent record because the API may lag the current date; display the ending timestamp and do not describe the counts as covering today.
 - AI may explain the policy and evidence but must never alter priority levels, crew counts, or assignments.
