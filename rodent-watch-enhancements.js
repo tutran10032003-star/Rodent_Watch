@@ -184,6 +184,10 @@ function addNavigationAndEvidencePage(){
   style.textContent=
     ".pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
   document.head.appendChild(style);
+  const fieldGrid=document.querySelector("#page-field > .grid2");
+  if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Operational Sheet</span></div><div class="alert">Board assignments and crew requirements are scenario inputs from the coursework Sheet. Confirm them with the supervisor before field use.</div><div class="metric-line"><span>Board coverage</span><b>8 selected boards</b></div><div class="metric-line"><span>City-wide capacity</span><b>3 shared crews</b></div></article><article class="panel"><div class="panel-head"><h2>Data quality reminder</h2><span>Before dispatch</span></div><div class="alert"><div>i</div><div><b>Check the latest field record</b>Inspection ages, sensitive sites and notes are fictional assumptions, not verified operational records.</div></div><div class="alert green"><div>✓</div><div><b>Human sign-off required</b>Use the recommendation as decision support only. Record completion in the approved operational system.</div></div></article>';
+  const policyNote=document.querySelector("#page-method .grid2 .panel .legend-note");
+  if(policyNote)policyNote.textContent="Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. 3 crews are shared city-wide; allocation follows crews_needed in the Sheet.";
   const pipPage=$("page-pip");
   const sug=pipPage?.querySelector(".suggestions");
   if(sug && !pipPage.querySelector(".pip-tabs")){
@@ -460,19 +464,21 @@ async function loadOperationalAndLive(){
     }).filter(u=>u.board);
     if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
   }catch(e){STATE.errors.push("Sheet: "+e.message);if(status)status.innerHTML='<div class="err">Could not load the published operational Sheet. No automatic allocation will be produced. '+esc(e.message)+'</div>';return;}
-  try{
-    const results=await Promise.all([complaintCounts(7),complaintCounts(28),getJSON(OPEN_METEO)]);
-    STATE.live7=results[0];STATE.live28=results[1];
-    const wx=results[2];
+  const liveResults=await Promise.allSettled([complaintCounts(7),complaintCounts(28),getJSON(OPEN_METEO)]);
+  if(liveResults[0].status==="fulfilled")STATE.live7=liveResults[0].value;
+  else STATE.errors.push("NYC 311 7-day: "+liveResults[0].reason.message);
+  if(liveResults[1].status==="fulfilled")STATE.live28=liveResults[1].value;
+  else STATE.errors.push("NYC 311 28-day: "+liveResults[1].reason.message);
+  if(liveResults[2].status==="fulfilled"){
+    const wx=liveResults[2].value;
     STATE.weather=wx.daily&&wx.daily.temperature_2m_max&&wx.daily.temperature_2m_max.length>1?{max:Number(wx.daily.temperature_2m_max[1]),date:wx.daily.time[1]}:null;
-    if(!STATE.weather)throw new Error("Forecast response did not contain tomorrow's maximum temperature.");
-  }catch(e){
-    STATE.errors.push("Live source: "+e.message);
-    if(!STATE.live7||!STATE.live28){
-      if(status)status.innerHTML='<div class="err">Live NYC 311 counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(e.message)+'</div>';
-      renderBoardAndFieldTables();return;
-    }
-    STATE.weather=null;
+    if(!STATE.weather)STATE.errors.push("Open-Meteo forecast response did not contain tomorrow's maximum temperature.");
+  }else{
+    STATE.weather=null;STATE.errors.push("Open-Meteo: "+liveResults[2].reason.message);
+  }
+  if(!STATE.live7||!STATE.live28){
+    if(status)status.innerHTML='<div class="err">Live NYC 311 counts could not be loaded. Current rankings and crew allocation are withheld. '+esc(STATE.errors.join(" · "))+'</div>';
+    renderBoardAndFieldTables();return;
   }
   if(!STATE.live7||!STATE.live28){
     if(status)status.innerHTML='<div class="err">NYC 311 live counts are unavailable. No allocation will be produced.</div>';
@@ -486,7 +492,9 @@ async function loadOperationalAndLive(){
   if($("decisionSummary"))$("decisionSummary").insertAdjacentHTML("beforeend",'<div class="metric-line"><span>City-wide 7-day rodent complaints</span><b>'+fmt(total7)+'</b></div>');
   if($("respCrews"))$("respCrews").textContent=String(STATE.decision.crewsAvailable??"—")+" shared city-wide";
 }
+let started=false;
 async function loadEverything(){
+  if(started)return;started=true;
   addNavigationAndEvidencePage();
   renderDecisionPanelShell();
   try{
