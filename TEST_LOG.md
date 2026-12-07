@@ -53,8 +53,8 @@ These browser/network checks must be completed after opening the deployed page. 
 - [x] Reconciled saved snapshot totals: 59 Boards; board_total = board_month = board_year = board_descriptor = 244,744 valid-board rows; borough totals = 246,192 records after restoring the Unspecified count to 13.
 - [x] Updated `build_evidence.py` to trim/normalise blank borough values to `Unspecified`, include exact weekday counts on a fresh rebuild, and check board totals, board-year totals, descriptor totals, borough totals and weekday count fields.
 - [x] Updated `scripts/validate_data.py` to check the saved board and borough aggregate reconciliations.
-- [ ] Rebuild `data/evidence.json` and `data/evidence_log.txt` from the original `rodent_311_full.csv`. The source CSV is not present in the repository; the restored snapshot is reconciled to the previously supplied complete aggregate output but has not been freshly regenerated from raw CSV in this commit.
-- [ ] Verify the fresh rebuild output and replace the saved aggregate/log only after the CSV-based run succeeds.
+- [x] Rebuilt `data/evidence.json` and `data/evidence_log.txt` from `rodent_311_full.csv` on 7 Dec 2026 (downloaded 3 Dec 2026); the rebuild reports 15/15 checks passed.
+- [x] Verified the rebuilt JSON/log structure and reconciliations; GitHub Actions run #63 (run ID `47936088352`) passed after the evidence log update.
 
 **Status:** Source changes and documentation are committed; runtime/API and source-data rebuild checks remain outstanding. Do not use this log as evidence of live operational readiness.
 
