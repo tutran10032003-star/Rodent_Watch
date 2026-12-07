@@ -4,11 +4,14 @@ build_evidence.py  -  builds evidence.json (real counts) for the Evidence page.
 Run in the same folder as the three input files:
     python build_evidence.py
 
-Inputs : rodent_311_full.csv      (246,192 rows, from the download notebook)
-         board_summary.csv        (105-week P75/P90, from Step 1)
-         weather_history.csv      (optional, 2,527 days, from Step 2)
-Outputs: evidence.json            (the page reads this; commit it next to index.html)
-         evidence_log.txt         (printed output + PASS/FAIL checks: keep for the appendix)
+Inputs : rodent_311_full.csv      (prepared NYC 311 rodent complaint records)
+         weather_history.csv      (optional historical weather observations)
+Outputs: evidence.json            (aggregate historical evidence snapshot)
+         evidence_log.txt         (printed output + PASS/FAIL checks)
+
+The 105-week P75/P90 thresholds are stored separately in
+data/board_summary_105w.csv. This script does not read or regenerate that file.
+The 7-year comparison baseline is data/board_summary_7yr.csv.
 
 Nothing is estimated. Every number is a count or an average of counts.
 """
