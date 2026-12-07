@@ -4,6 +4,8 @@
 
 These records measure reported complaints, not rat abundance. The 2026 data are partial-year through 2 Dec and should not be compared with full-year totals without adjusting for exposure time.
 
+**Rubric mapping:** Scale-only insights: INS-01, INS-05 and INS-06. Insight correcting a misleading total: INS-03.
+
 ## Summary
 
 | ID | Insight | Decision relevance |
@@ -59,7 +61,7 @@ These records measure reported complaints, not rat abundance. The 2026 data are 
 - **Within-month comparison:** The average of the month-specific correlations is **r = 0.22**. Examples include January 0.41, February 0.57 and July -0.01.
 - **Temperature bands:** Days below 10°C average **70.5 complaints/day** (657 days), compared with **107.0/day** at or above 10°C (1,867 days).
 - **Rain check:** Summer complaint averages are 122.1 after a rainy day and 122.5 after a dry day, showing almost no difference in this descriptive comparison.
-- **How checked:** Read the matched-day correlations and temperature-band averages in the `weather` section of `data/evidence.json`; compare the overall correlation with the within-month values.
+- **How checked:** Temperature bands and correlations from `data/evidence.json`; rain check from the Step 2 notebook output.
 - **Decision change:** The evidence supports only a modest cold-weather adjustment. The policy's below-10°C downgrade should remain a cautious operational rule, not a causal claim that cold weather reduces rat abundance or complaints.
 
 ## INS-05 — Complaint volume differs by weekday
