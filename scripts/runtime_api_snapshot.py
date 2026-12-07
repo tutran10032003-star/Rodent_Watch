@@ -15,14 +15,14 @@ WEATHER = "https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74
 def get_json(url, params=None):
     target = url + (("?" + urlencode(params)) if params else "")
     request = Request(target, headers={"Accept": "application/json", "User-Agent": "Rodent-Watch-runtime-check/1.0"})
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             with urlopen(request, timeout=90) as response:
                 return json.loads(response.read().decode("utf-8")), target
         except (HTTPError, URLError, TimeoutError) as error:
-            if attempt == 2:
-                raise
-            time.sleep(3 * (attempt + 1))
+            if attempt == 4:
+                raise RuntimeError(f"NYC/Open-Meteo request failed after 5 attempts: {error}") from error
+            time.sleep(2 ** (attempt + 1))
 
 
 def norm_board(value):
@@ -48,11 +48,12 @@ def main():
     print("2023 query:", annual_url)
 
     latest, latest_url = get_json(NYC, {
-        "$select": "max(created_date) as latest",
+        "$select": "created_date",
         "$where": "complaint_type='Rodent'",
+        "$order": "created_date DESC",
         "$limit": "1",
     })
-    end_iso = str(latest[0]["latest"])[:19]
+    end_iso = str(latest[0]["created_date"])[:19]
     end_dt = datetime.fromisoformat(end_iso).replace(tzinfo=timezone.utc)
     start_iso = (end_dt - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S")
     grouped, board_url = get_json(NYC, {
