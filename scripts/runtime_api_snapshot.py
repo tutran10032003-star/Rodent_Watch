@@ -49,7 +49,11 @@ def main():
 
     latest, latest_url = get_json(NYC, {
         "$select": "created_date",
-        "$where": "complaint_type='Rodent'",
+        "$where": (
+            "complaint_type='Rodent' AND created_date >= '" +
+            datetime.now(ZoneInfo("America/New_York")).strftime("%Y") +
+            "-01-01T00:00:00'"
+        ),
         "$order": "created_date DESC",
         "$limit": "1",
     })
