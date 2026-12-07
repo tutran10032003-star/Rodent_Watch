@@ -25,13 +25,13 @@ main{margin-left:238px;min-height:100vh}.topbar{height:66px;background:#fff;bord
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* FULL-SCREEN STORYBOOK STREET BACKGROUND */
-#bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #bg canvas{display:block;width:100%;height:100%}
-body{background:linear-gradient(180deg,#86bdea 0%,#f7d6a8 60%,#f3c9a0 100%) fixed}
+body{position:relative;background:linear-gradient(180deg,#86bdea 0%,#f7d6a8 60%,#f3c9a0 100%) fixed}
 main{background:transparent}
 .sidebar{background:rgba(23,59,61,.91);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .topbar{background:rgba(255,255,255,.70);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.content{position:relative;z-index:1}
+.layout{position:relative;z-index:1}.content{position:relative;z-index:1}
 .hero{min-height:54vh;background:transparent;box-shadow:none;border-radius:0;padding:24px 0 30px}
 .hero:after{display:none}
 .hero-copy{background:rgba(255,253,247,.76);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border:1px solid rgba(255,255,255,.72);border-radius:20px;padding:22px 25px;max-width:570px;box-shadow:0 12px 30px rgba(60,40,20,.17);color:#203638}
@@ -323,57 +323,8 @@ main{background:transparent}
     street.size();
   }
 
-  /* ---------------- Pip: 3D guide ---------------- */
-  const pipBtn = document.getElementById("pipBtn");
-  let pipR = null, pipScene, pipCam, pip = null;
-  const ps = {talk:false, waveT:0, hop:-1, blinkT:2.5, blinking:0};
-  try{ pipR = new THREE.WebGLRenderer({antialias:true, alpha:true}); }catch(e){ pipR = null; }
-  if(pipR){
-    pipR.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
-    pipScene = new THREE.Scene();
-    pipCam = new THREE.PerspectiveCamera(32, 0.9, 0.1, 50); pipCam.position.set(0, 0.15, 6.4); pipCam.lookAt(0, 0.1, 0);
-    pipScene.add(new THREE.HemisphereLight(0xffffff, 0xb89c88, 0.95));
-    const d = new THREE.DirectionalLight(0xfff0dc, 0.8); d.position.set(3, 4, 5); pipScene.add(d);
-    const rim = new THREE.DirectionalLight(0x9ecbff, 0.5); rim.position.set(-3, 2, -3); pipScene.add(rim);
-    pip = makeCuteRat({cap:true, clip:true});
-    pipScene.add(pip.root);
-    pip.root.position.x = reduced ? 0 : 3;       // starts off-screen, hops in
-    const svg = document.getElementById("pipSvg"); if(svg) svg.style.display = "none";
-    pipBtn.appendChild(pipR.domElement);
-    window.PipActor = {
-      talk(on){ ps.talk = !!on; },
-      wave(s){ ps.waveT = s || 2; },
-      hopIn(){ if(reduced){ pip.root.position.x = 0; ps.waveT = 0; return; } ps.hop = 0; }
-    };
-  }
-  function pipSize(){
-    if(!pipR) return;
-    const w = pipBtn.clientWidth || 160, h = pipBtn.clientHeight || 176;
-    pipR.setSize(w, h, false); pipCam.aspect = w/h; pipCam.updateProjectionMatrix();
-  }
-  function updatePip(t, dt){
-    const p = pip; if(!p) return;
-    let x = 0, y = 0;
-    if(ps.hop >= 0){
-      ps.hop += dt/1.3;
-      const q = Math.min(ps.hop, 1), e = 1 - Math.pow(1 - q, 3);
-      x = (1 - e)*3; y = Math.abs(Math.sin(q*PI*3))*(1 - q)*0.9;
-      if(ps.hop >= 1){ ps.hop = -1; ps.waveT = 2.2; x = 0; y = 0; }
-      p.root.position.x = x;
-    }
-    p.root.position.y = y;
-    p.rig.position.y = Math.sin(t*2)*0.03;
-    p.rig.rotation.z = Math.sin(t*1.3)*0.03;
-    p.head.rotation.y = Math.sin(t*0.9)*0.14 + (ps.talk ? Math.sin(t*6)*0.06 : 0);
-    p.head.rotation.z = Math.sin(t*1.1)*0.04;
-    p.mouth.scale.y = ps.talk ? 0.3 + Math.abs(Math.sin(t*14))*1.0 : 0.15;
-    if(ps.waveT > 0){ ps.waveT -= dt; p.arms[1].rotation.z = 2.4 + Math.sin(t*10)*0.35; }
-    else{ p.arms[1].rotation.z = 0.35 + Math.sin(t*1.7)*0.05; }
-    ps.blinkT -= dt;
-    if(ps.blinkT <= 0){ ps.blinking = 0.12; ps.blinkT = 2.4 + Math.random()*2.5; }
-    if(ps.blinking > 0) ps.blinking -= dt;
-    p.eyes.forEach(e => e.scale.y = ps.blinking > 0 ? 0.1 : 1);
-  }
+  const pipR = null;
+  function updatePip(){}
 
   /* ---------------- one loop for everything ---------------- */
   let last = performance.now(), t = 0, running = true, prog = 0, camZ = 11, camY = 2.2, camX = 0, tx = 0;
