@@ -24,6 +24,21 @@
 - **February:** pooled total = 14,762, with 7 complete years; average = **2,108.9 per complete year** (14,762 ÷ 7).
 - **Interpretation:** December’s pooled total looks 17.4% below February, but the per-complete-year average is only about 4.3% lower. Always show the number of complete years alongside pooled totals and averages.
 
+
+## INS-04 — Rat sightings dominate the descriptor mix
+
+- **Question:** What type of rodent complaint makes up the largest share of the historical dataset?
+- **Observed values:** Rat Sighting = 155,577 of 246,192 records (**63.2%**); Condition Attracting Rodents = 46,094 (**18.7%**).
+- **How to check:** Recalculate descriptor counts from the source CSV grouped by `descriptor`; compare with `by_descriptor` in `data/evidence.json`. The descriptor counts should sum to 246,192.
+- **Decision relevance:** Treat the dashboard as a tool for prioritising reported rodent concerns, not as a direct estimate of rat abundance. The dominant descriptor is a sighting report, while other categories describe conditions or signs.
+
+## INS-05 — July is the peak month after normalising for complete-year coverage
+
+- **Question:** Which month has the highest average number of complaints per complete year?
+- **Observed values:** July = **3,804.0 complaints/year** (26,628 pooled records across 7 complete years); August = 3,801.7. July is highest, narrowly.
+- **How to check:** From `by_month`, divide each month's count from complete years by its `complete_years`; compare the resulting `avg_per_year` values. July: 26,628 ÷ 7 = 3,804.0.
+- **Decision relevance:** Use month-normalised historical context when explaining seasonal demand. Do not treat a historical monthly peak as a live trigger or change the current P75/P90 thresholds without an approved policy review.
+
 ## Evidence integrity note
 
-The saved aggregate snapshot now reconciles to 59 Boards and 244,744 valid-board rows, including BRONX 08. Its board totals, board-month totals, board-year totals and board-descriptor totals each sum to 244,744; borough totals sum to all 246,192 records after assigning blank borough values to “Unspecified”. This is a restoration from the previously supplied complete aggregate output, not a fresh raw-CSV rebuild in this commit. The source CSV rebuild and matching original log remain a separate verification task.
+The snapshot was rebuilt from the source CSV on 7 Dec 2026 (15/15 checks). An earlier hand-restored snapshot had “Signs of Rodents” and “Mouse Sighting” swapped for 13 boards; the rebuild corrected this.
