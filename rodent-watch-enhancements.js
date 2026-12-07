@@ -293,10 +293,10 @@ function renderBoardAndFieldTables(){
   if($("kpiOpBoards"))$("kpiOpBoards").textContent=opCount?String(opCount):"—";
   if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=opCount?"8 Sheet rows · fictional assumptions":"Sheet not loaded";
   if($("bKpiCount"))$("bKpiCount").textContent=String(visibleOps.length);
-  if($("bKpiSites"))$("bKpiSites").textContent=fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
+  if($("bKpiSites"))$("bKpiSites").textContent=visibleOps.some(b=>b.sensitive_sites===null)?"—":fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
   if($("bKpiCrews"))$("bKpiCrews").textContent=STATE.decision?String(STATE.decision.crewsAvailable):"3";
   const oldest=visibleOps.slice().sort((a,b)=>(b.last_inspection_days||0)-(a.last_inspection_days||0))[0];
-  if($("bKpiAge"))$("bKpiAge").textContent=oldest?oldest.last_inspection_days+" days":"—";
+  if($("bKpiAge"))$("bKpiAge").textContent=oldest&&oldest.last_inspection_days!==null?oldest.last_inspection_days+" days":"—";
   if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=oldest?oldest.board:"Inspection data unavailable";
   if($("respSites"))$("respSites").textContent=fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)";
   if($("respBoards"))$("respBoards").textContent=visibleOps.length+" fictional operational rows";
@@ -450,7 +450,7 @@ function renderDecision(){
     '<div class="muted-note">Review date: '+esc(date)+' · Decision time: 08:00 New York local time, Monday–Friday.</div>';
   if($("decisionRows"))$("decisionRows").innerHTML=d.rows.map((r,i)=>{
     const priority='<span class="pill '+esc(r.finalLevel)+'">'+esc(r.finalLevel)+'</span>';
-    const allocation=r.assigned?'<b>'+r.assigned+' crew(s) allocated</b>':r.finalLevel==="Watch"?"Not eligible":r.manualReview?"Manual review":d.crewError?"Stopped — crew data conflict":r.finalLevel==="High"||r.finalLevel==="Medium"?"Not allocated":"—";
+    const allocation=r.assigned?'<b>'+r.assigned+' crew(s) allocated</b>':r.finalLevel==="Watch"?"Not eligible":r.manualReview?"Manual review":d.crewError?"Stopped — crew data conflict":r.finalLevel==="High"||r.finalLevel==="Medium"?"Needs "+(r.need??"—")+" crew(s) · not allocated":"—";
     const note=r.manualReview?'<span class="pill amber">Review</span> '+esc(r.missing.join("; ")):esc(r.note||"—");
     return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.board)+'</b><div class="muted-note">'+esc(r.borough)+'</div></td>'+
       '<td>'+fmt(r.n7)+' / '+(r.p90===null?"—":r.p90)+'<div class="muted-note">ratio '+r.ratio.toFixed(2)+' · 28-day context: '+fmt(r.n28)+'</div></td>'+
