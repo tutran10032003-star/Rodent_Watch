@@ -62,13 +62,9 @@ These browser/network checks must be completed after opening the deployed page. 
 ### CI follow-up
 - GitHub Actions run #26 (run ID `47925784187`) caught a syntax error introduced while changing the Pip weather-rule wording: an apostrophe terminated a single-quoted JavaScript string. The wording has been corrected to "Same-day forecast maximum..." in the latest commit. The correction passed in GitHub Actions run #28 (run ID `47925854511`); both validation steps completed successfully.
 
-## Separate eight-question evaluation record
-- The brief-aligned question list and precomputed expected answers are in [TEST_LOG_8_questions.md](TEST_LOG_8_questions.md).
-- Its rows remain NOT RUN until the user submits each question to the deployed Pip and records the actual answer/evidence.
+## Eight-question evaluation
 
-## Required 8-question evaluation log
-
-The single authoritative eight-question test plan is maintained in [TEST_LOG_8_questions.md](TEST_LOG_8_questions.md). Record the independent expected answer before each run, then add Pip's actual answer and evidence. Do not duplicate the question table here.
+The single authoritative eight-question test plan, expected answers, combined weather/crew rehearsal inputs, and evidence-capture protocol are maintained in [TEST_LOG_8_questions.md](TEST_LOG_8_questions.md). Record the independent expected answer before each run, then add Pip's actual answer and evidence there. Do not duplicate the question table in this log.
 
 ### AI usage and cost record
 - Number of evaluation questions actually submitted to Pip: **not yet measured**. The current client does not maintain a persistent submission counter.
