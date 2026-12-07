@@ -49,14 +49,14 @@ These browser/network checks must be completed after opening the deployed page. 
 - [ ] Open the deployed site in a browser and check end-to-end rendering, charts, mobile layout, and Pip Worker replies.
 
 ### Evidence rebuild status
-- [x] Restored the missing BRONX 08 row in the saved aggregate snapshot using the complete 59-board evidence values supplied earlier: board total 2,788; board-month, board-year and descriptor subtotals restored.
-- [x] Reconciled saved snapshot totals: 59 Boards; board_total = board_month = board_year = board_descriptor = 244,744 valid-board rows; borough totals = 246,192 records after restoring the Unspecified count to 13.
+- [x] Source-CSV rebuild includes all 59 Community Boards, including BRONX 08 (2,788 records).
+- [x] Reconciled totals: board_total = board_month = board_year = board_descriptor = 244,744 valid-board rows; borough totals = 246,192 records, including 13 Unspecified records.
 - [x] Updated `build_evidence.py` to trim/normalise blank borough values to `Unspecified`, include exact weekday counts on a fresh rebuild, and check board totals, board-year totals, descriptor totals, borough totals and weekday count fields.
 - [x] Updated `scripts/validate_data.py` to check the saved board and borough aggregate reconciliations.
 - [x] Rebuilt `data/evidence.json` and `data/evidence_log.txt` from `rodent_311_full.csv` on 7 Dec 2026 (downloaded 3 Dec 2026); the rebuild reports 15/15 checks passed.
 - [x] Verified the rebuilt JSON/log structure and reconciliations; GitHub Actions run #63 (run ID `47936088352`) passed after the evidence log update.
 
-**Status:** Source changes and documentation are committed; runtime/API and source-data rebuild checks remain outstanding. Do not use this log as evidence of live operational readiness.
+**Status:** Source-CSV evidence rebuild and automated checks are complete. Runtime/API and browser checks remain outstanding. Do not use this log as evidence of live operational readiness.
 
 
 ### CI follow-up
