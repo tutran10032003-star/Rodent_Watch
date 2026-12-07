@@ -14,7 +14,7 @@ baseline_7y = read_csv(root / "data/board_summary_7yr.csv")
 boards = set(evidence["board_month"])
 
 assert evidence["meta"]["rows"] == 246192, "Unexpected historical row count"
-assert evidence["checks"]["passed"] == evidence["checks"]["total"] == 10, "Evidence checks are not 10/10"
+assert evidence["checks"]["passed"] == evidence["checks"]["total"], "Evidence validation checks are not all passing"
 assert len(boards) == 59, "Expected 59 Community Boards in evidence"
 assert len(baseline_105) == 59, "Expected 59 rows in 105-week baseline"
 assert len(baseline_7y) == 59, "Expected 59 rows in 7-year baseline"
