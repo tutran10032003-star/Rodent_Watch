@@ -537,6 +537,8 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <span>Reset Data</span>
               <span class="reset-badge" id="resetBadge" style="display:none">0</span>
             </button>
+            <button type="button" class="leaf-reset-btn" id="refreshLiveBtn" style="background:#315f76" title="Fetch current Rodent complaints from NYC Open Data">↻ Refresh live data</button>
+            <span id="liveDataStatus" style="font-size:11px;font-weight:800;color:#89621d;white-space:nowrap">Checking NYC 311…</span>
             <button type="button" class="leaf-reset-btn" id="takeActionBtn" style="background:#a66a2d;" title="Open today’s operational action plan"><span>✓ Take Action</span></button>
             <button type="button" class="leaf-reset-btn" id="actionBriefBtn" style="background:#3f6136;" title="Quick summary of today's required actions">
               <span>&#9889; Today&rsquo;s Action Brief</span>
@@ -545,6 +547,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         </div>
 
         <div class="active-chips-row" id="filterChips"></div>
+        <p id="liveDataNote" class="legend-note" style="margin:0 0 12px;color:#fff;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.4)">Connecting to NYC Open Data live API…</p>
 
         <!-- 4 KPI Cards -->
         <div class="kpis" id="overviewKpis">
