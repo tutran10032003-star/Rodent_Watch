@@ -584,7 +584,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <div class="kpi-value" id="kpiOpBoards">8</div>
               <div class="kpi-label">Operational Boards</div>
               <div class="kpi-trend-row">
-                <span class="kpi-delta" id="kpiOpBoardsNote">✓ 3 crews shared city-wide</span>
+                <span class="kpi-delta" id="kpiOpBoardsNote">Crew capacity is read from the Sheet</span>
                 <svg class="kpi-spark" viewBox="0 0 64 22"><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4" fill="none" stroke="#669150" stroke-width="2" stroke-linecap="round"/><path d="M2 18 L16 12 L29 16 L42 12 L52 13 L62 4 L62 21 L2 21 Z" fill="rgba(102,145,80,.18)"/></svg>
               </div>
             </div>
@@ -747,7 +747,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
         <div class="kpis">
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCount">8</div><div class="kpi-label">Boards in view</div></div></article>
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiSites">53</div><div class="kpi-label">Sensitive sites</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">3</div><div class="kpi-label">Crews available</div></div></article>
+          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">—</div><div class="kpi-label">Crews available</div></div></article>
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiAge">40 days</div><div class="kpi-label" id="bKpiAgeNote">Staten Island 01</div></div></article>
         </div>
         <article class="panel">
@@ -795,7 +795,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">53 across 8 boards</b></div>
             <div class="metric-line"><span>Inspection history*</span><b id="respBoards">8 illustrative values</b></div>
             <div class="metric-line"><span>Crew demand</span><b>Set by crews_needed in the Sheet</b></div>
-            <div class="metric-line"><span>Crew availability</span><b id="respCrews">3 shared city-wide</b></div>
+            <div class="metric-line"><span>Crew availability</span><b id="respCrews">—</b></div>
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
           </article>
         </div>
@@ -929,7 +929,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
             <div class="metric-line"><span>Watch</span><b>7-day total &lt; board P75</b></div>
             <div class="metric-line"><span>Cold weather</span><b>Forecast maximum &lt; 10°C: lower one level</b></div>
             <div class="metric-line"><span>Notes</span><b>RAISE / LOWER adjusts one level</b></div>
-            <div class="metric-line"><span>Capacity</span><b>3 crews shared city-wide</b></div>
+            <div class="metric-line"><span>Capacity</span><b>Read from the operational Sheet</b></div>
             <p class="legend-note">Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. The 28-day count is context only.</p>
           </article>
           <article class="panel">
@@ -2053,7 +2053,9 @@ function addMessage(t, who){
   messages.scrollTop = messages.scrollHeight;
 }
 
-// Pip's current data-backed implementation is provided by rodent-watch-enhancements.js.
+// Cloudflare Worker that forwards Pip questions to Gemini (the API key stays in the Worker secret).
+const PIP_WORKER_URL = "https://misty-dream-be18.tutran10032003.workers.dev/";
+// Pip's current data-backed implementation (askPip) is provided by rodent-watch-enhancements.js.
 document.getElementById("chatForm").addEventListener("submit", e => {
   e.preventDefault();
   const i = document.getElementById("chatInput");
@@ -2198,7 +2200,7 @@ document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", (
     toggle.style.display = "none";
     say(
       "Hi, I’m Pip.",
-      "What would you like to understand? I can explain board thresholds, the three shared crews, or the evidence behind a priority.",
+      "What would you like to understand? I can explain board thresholds, the shared crews, or the evidence behind a priority.",
       [
         {label: "Take the Tour ▶", primary: true, run: next},
         {label: "Maybe Later", run: finish}
