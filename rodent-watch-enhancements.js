@@ -342,7 +342,7 @@ function initBoardMonitorChart(){
   const metric=b=>filterState.month?Number(b.monthly[RAW_DATA.months.indexOf(filterState.month)]||0):b.total;
   const rows=RAW_DATA.boards.slice().sort((a,b)=>metric(b)-metric(a));
   window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(metric),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" historical complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
-  function rowsForChart(){return RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board)).sort((a,b)=>metric(b)-metric(a));}
+  function rowsForChart(){return RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).sort((a,b)=>metric(b)-metric(a));}
 }
 function renderBoardAndFieldTables(){
   const borough=filterState.borough;
@@ -388,7 +388,7 @@ function renderBoardAndFieldTables(){
   if($("bmGroupTitle"))$("bmGroupTitle").textContent=borough?borough+" · Community Boards":"Community Boards by Borough";
   if($("boardViewCount"))$("boardViewCount").textContent=visible.length+" of "+RAW_DATA.boards.length+" boards";
   const chartPanel=$("boardMonitorPanel");
-  if(chartPanel)chartPanel.style.display=borough?"block":"none";
+  if(chartPanel){chartPanel.style.display=borough?"block":"none";if(borough&&window.boardMonitorChart)window.boardMonitorChart.resize();}
   if(window.boardMonitorChart){
     const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
     const metric=b=>monthIndex>=0?Number(b.monthly?.[monthIndex]||0):b.total;
