@@ -320,18 +320,19 @@ function renderBoardAndFieldTables(){
   ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
   document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
   const opCount=ops.length;
-  if($("kpiOpBoards"))$("kpiOpBoards").textContent=opCount?String(opCount):"—";
-  if($("fieldCoverage"))$("fieldCoverage").textContent=opCount?opCount+" operational Sheet rows":"Sheet not loaded";
+  const hasSheet=opCount>0;
+  if($("kpiOpBoards"))$("kpiOpBoards").textContent=hasSheet?String(opCount):"—";
+  if($("fieldCoverage"))$("fieldCoverage").textContent=hasSheet?opCount+" operational Sheet rows":"Sheet not loaded";
   if($("fieldCapacity"))$("fieldCapacity").textContent=STATE.decision&&STATE.decision.crewsAvailable!=null?STATE.decision.crewsAvailable+" shared crews city-wide (from Sheet)":"Read from operational Sheet";
-  if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=opCount?opCount+" Sheet rows · fictional assumptions":"Sheet not loaded";
-  if($("bKpiCount"))$("bKpiCount").textContent=String(visibleOps.length);
-  if($("bKpiSites"))$("bKpiSites").textContent=visibleOps.some(b=>b.sensitive_sites===null)?"—":fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
-  if($("bKpiCrews"))$("bKpiCrews").textContent=STATE.decision?String(STATE.decision.crewsAvailable??"—"):"—";
+  if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=hasSheet?opCount+" Sheet rows · fictional assumptions":"Sheet not loaded";
+  if($("bKpiCount"))$("bKpiCount").textContent=hasSheet?String(visibleOps.length):"—";
+  if($("bKpiSites"))$("bKpiSites").textContent=!hasSheet?"—":visibleOps.some(b=>b.sensitive_sites===null)?"—":fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
+  if($("bKpiCrews"))$("bKpiCrews").textContent=hasSheet&&STATE.decision?String(STATE.decision.crewsAvailable??"—"):"—";
   const oldest=visibleOps.slice().sort((a,b)=>(b.last_inspection_days||0)-(a.last_inspection_days||0))[0];
-  if($("bKpiAge"))$("bKpiAge").textContent=oldest&&oldest.last_inspection_days!==null?oldest.last_inspection_days+" days":"—";
-  if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=oldest?oldest.board:"Inspection data unavailable";
-  if($("respSites"))$("respSites").textContent=fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)";
-  if($("respBoards"))$("respBoards").textContent=visibleOps.length+" fictional operational rows";
+  if($("bKpiAge"))$("bKpiAge").textContent=hasSheet&&oldest&&oldest.last_inspection_days!==null?oldest.last_inspection_days+" days":"—";
+  if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=hasSheet&&oldest?oldest.board:"Inspection data unavailable";
+  if($("respSites"))$("respSites").textContent=hasSheet?fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)":"Unavailable — Sheet not loaded";
+  if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Sheet not loaded";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable===null?"Unavailable — review Sheet":STATE.decision.crewsAvailable+" shared city-wide":"Unavailable — Sheet not loaded";
 }
 function initPipBoardPicker(){
@@ -563,8 +564,20 @@ async function loadOperationalAndLive(){
         crews_available_raw:u.crews_available,rehearsal_crews_raw:u.rehearsal_crews,rehearsal_weather_raw:u.rehearsal_weather,
         crews_available:num(u.crews_available),crews_needed:num(u.crews_needed),sensitive_sites:num(u.sensitive_sites),last_inspection_days:num(u.last_inspection_days)});
     }).filter(u=>u.board);
-    if(!STATE.sheet.length)throw new Error("The published Sheet returned no board rows.");
-  }catch(e){STATE.errors.push("Sheet: "+e.message);if(status)status.innerHTML='<div class="err">Could not load the published operational Sheet. No automatic allocation will be produced. '+esc(e.message)+'</div>';return;}
+    if(!STATE.evidence)throw new Error("Historical Board evidence is unavailable; operational rows cannot be validated safely.");
+    if(STATE.sheet.length!==8)throw new Error("Expected 8 operational Board rows; received "+STATE.sheet.length+".");
+    const sheetBoards=STATE.sheet.map(u=>u.board);
+    const duplicates=sheetBoards.filter((board,index)=>sheetBoards.indexOf(board)!==index);
+    if(duplicates.length)throw new Error("Duplicate operational Board rows: "+[...new Set(duplicates)].join(", ")+".");
+    const knownBoards=new Set(Object.keys(STATE.evidence.board_month||{}).map(normBoard));
+    const unknown=sheetBoards.filter(board=>!knownBoards.has(board));
+    if(unknown.length)throw new Error("Operational Sheet contains unknown Community Boards: "+unknown.join(", ")+".");
+  }catch(e){
+    STATE.sheet=[];STATE.decision=null;STATE.errors.push("Sheet: "+e.message);
+    if(status)status.innerHTML='<div class="err">Could not validate the published operational Sheet. No automatic allocation will be produced. '+esc(e.message)+'</div>';
+    renderBoardAndFieldTables();
+    return;
+  }
   let endIso=null;
   try{endIso=await latestRodentTime();STATE.dataThrough=endIso;}
   catch(e){STATE.errors.push("NYC 311 latest timestamp: "+e.message);}
