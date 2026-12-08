@@ -1859,7 +1859,7 @@ function applyCrossFilters(){
     : visibleBoards;
 
   document.getElementById("kpiOpBoards").textContent = activeBoardRows.length;
-  document.getElementById("kpiOpBoardsNote").textContent = `✓ ${RAW_DATA.crewsAvailableCitywide} crews shared city-wide`;
+  document.getElementById("kpiOpBoardsNote").textContent = "Crew capacity is read from the Sheet";
 
   document.getElementById("kpiCategories").textContent = filterState.type ? "1" : "5";
   document.getElementById("kpiCategoriesNote").textContent = filterState.type
@@ -1922,7 +1922,7 @@ function applyCrossFilters(){
   charts.crew.update();
 
   const sumSites = activeBoardRows.reduce((s,b) => s + b.sites, 0);
-  const sumCrews = RAW_DATA.crewsAvailableCitywide;
+  const sumCrews = "—"; // real value comes from the Sheet (rodent-watch-enhancements.js)
   const maxAgeObj = activeBoardRows.reduce((best, b) => (!best || b.days > best.days) ? b : best, null);
 
   document.getElementById("bKpiCount").textContent = activeBoardRows.length;
@@ -1933,7 +1933,7 @@ function applyCrossFilters(){
 
   document.getElementById("respSites").textContent = `${sumSites} across ${activeBoardRows.length} board(s)`;
   document.getElementById("respBoards").textContent = `${activeBoardRows.length} board-level value(s)`;
-  document.getElementById("respCrews").textContent = `${RAW_DATA.crewsAvailableCitywide} shared city-wide`;
+  document.getElementById("respCrews").textContent = "—";
 
   document.getElementById("boardRows").innerHTML = visibleBoards.map(b => `
     <tr class="${filterState.board === b.board ? 'row-selected' : ''}" data-board="${b.board}">
@@ -2053,6 +2053,8 @@ function addMessage(t, who){
   messages.scrollTop = messages.scrollHeight;
 }
 
+// Fallback so a failed load of rodent-watch-enhancements.js shows a clear message instead of "askPip is not defined".
+window.askPip = function(){ addMessage("Pip is unavailable because rodent-watch-enhancements.js did not load. Reload the page.", "pip"); };
 // Cloudflare Worker that forwards Pip questions to Gemini (the API key stays in the Worker secret).
 const PIP_WORKER_URL = "https://misty-dream-be18.tutran10032003.workers.dev/";
 // Pip's current data-backed implementation (askPip) is provided by rodent-watch-enhancements.js.
