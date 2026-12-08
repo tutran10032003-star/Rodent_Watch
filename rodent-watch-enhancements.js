@@ -122,6 +122,7 @@ function loadHistoricalIntoDashboard(evidence, baseline){
   const boards=Object.keys(evidence.board_month||{}).sort().map(board=>({
     board:board,borough:(evidence.board_borough||{})[board]||board.split(" ").slice(0,-1).join(" "),
     total:Number(totals[board]||0),
+    monthly:(evidence.board_month||{})[board]||[],
     mean:baselineMap[board] ? baselineMap[board].mean : null,
     p75:baselineMap[board] ? baselineMap[board].p75 : null,
     p90:baselineMap[board] ? baselineMap[board].p90 : null,
@@ -328,9 +329,10 @@ function renderEvidencePage(){
 function initBoardMonitorChart(){
   const canvas=$("boardMonitorChart");if(!canvas||!window.Chart)return;
   if(window.boardMonitorChart)window.boardMonitorChart.destroy();
-  const rows=RAW_DATA.boards.slice().sort((a,b)=>b.total-a.total);
-  window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(b=>b.total),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" historical complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
-  function rowsForChart(){return RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board)).sort((a,b)=>b.total-a.total);}
+  const metric=b=>filterState.month?Number(b.monthly[RAW_DATA.months.indexOf(filterState.month)]||0):b.total;
+  const rows=RAW_DATA.boards.slice().sort((a,b)=>metric(b)-metric(a));
+  window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(metric),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" historical complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  function rowsForChart(){return RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board)).sort((a,b)=>metric(b)-metric(a));}
 }
 function renderBoardAndFieldTables(){
   const borough=filterState.borough;
@@ -384,11 +386,17 @@ function renderBoardAndFieldTables(){
   if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Sheet not loaded";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable===null?"Unavailable — review Sheet":STATE.decision.crewsAvailable+" shared city-wide":"Unavailable — Sheet not loaded";
   if(window.boardMonitorChart){
-    const chartRows=visible.slice().sort((a,b)=>b.total-a.total);
+    const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
+    const metric=b=>monthIndex>=0?Number(b.monthly[monthIndex]||0):b.total;
+    const chartRows=visible.slice().sort((a,b)=>metric(b)-metric(a));
     window.boardMonitorChart.data.labels=chartRows.map(b=>b.board);
-    window.boardMonitorChart.data.datasets[0].data=chartRows.map(b=>b.total);
+    window.boardMonitorChart.data.datasets[0].data=chartRows.map(metric);
     window.boardMonitorChart.data.datasets[0].backgroundColor=chartRows.map(b=>board===b.board?"#3f6e2d":"#7f9d6c");
     window.boardMonitorChart.update();
+    const chartTitle=document.querySelector("#boardMonitorPanel .panel-head h2");
+    if(chartTitle)chartTitle.textContent=filterState.month?"Complaints by Board · "+filterState.month:"Historical complaints by Community Board";
+    const chartNote=document.querySelector("#boardMonitorPanel .legend-note");
+    if(chartNote)chartNote.textContent=filterState.month?"Monthly totals for "+filterState.month+" are linked to the Complaint Analytics month filter. Borough and Board selections also update this chart.":"Click a Board to select it. Borough and month selections from Complaint Analytics update this chart; descriptor and weekday intersections are not stored in the saved aggregate data.";
   }
 }
 function initPipBoardPicker(){
