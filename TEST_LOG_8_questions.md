@@ -79,3 +79,46 @@ For the combined rehearsal:
 ## Result status
 
 **0/8 completed** until all eight questions have been submitted and evidence is attached. Question 4's inputs and hand-calculation rules are recorded above; its final eligible-board list and allocation count must be filled from the live 7-day counts captured at test time.
+
+## Pre-test source checks — 7 Dec 2026
+
+These checks validate source values and API access. They do **not** count as completed Pip/browser questions.
+
+### Q4 rehearsal thresholds — checked against the dashboard's committed 105-week CSV
+
+The eight P75/P90 pairs in the Q4 rehearsal table match `data/board_summary_105w.csv`:
+
+| Board | Q4 P75/P90 | 105-week CSV P75/P90 | Match |
+|---|---:|---:|---|
+| MANHATTAN 11 | 41 / 49 | 41 / 49 | PASS |
+| MANHATTAN 10 | 31 / 35.2 | 31 / 35.2 | PASS |
+| BROOKLYN 03 | 34 / 44.2 | 34 / 44.2 | PASS |
+| BROOKLYN 01 | 20 / 27 | 20 / 27 | PASS |
+| QUEENS 01 | 26 / 38 | 26 / 38 | PASS |
+| QUEENS 05 | 19 / 27 | 19 / 27 | PASS |
+| BRONX 04 | 22 / 24.6 | 22 / 24.6 | PASS |
+| STATEN ISLAND 01 | 13 / 17.6 | 13 / 17.6 | PASS |
+
+**Scope:** this confirms the Q4 values against the CSV actually loaded by the dashboard. The original `board_summary.xls` workbook was not present in the repository files available for this check, so no direct workbook-to-CSV comparison is claimed.
+
+### Live API source checks — GitHub Actions
+
+- **2023 NYC 311 rodent count:** 41,748; matches the saved evidence count of 41,748. Independently queried in successful runtime snapshot run [#47941560540](https://github.com/tutran10032003-star/Rodent_Watch/actions/runs/47941560540).
+- **Latest rodent record in that snapshot:** 5 Dec 2026, 01:30:52 (NYC local API timestamp).
+- **BROOKLYN 03 rolling 7-day count:** 18 for the interval (exclusive start) 28 Nov 2026, 01:30:52 to (inclusive end) 5 Dec 2026, 01:30:52.
+- **Open-Meteo:** date 7 Dec 2026; daily maximum 18.8°C; date matched New York's date at capture.
+- These are API-level snapshots captured on 7 Dec 2026. They are not current values for a later date and do not verify that the browser page displayed the same values.
+
+### INS-01 sensitivity — successful workflow result
+
+Successful run [#47941095893](https://github.com/tutran10032003-star/Rodent_Watch/actions/runs/47941095893) queried NYC 311 and reconstructed 105 Sunday-ending weekly observations (1 Dec 2024–29 Nov 2026) using inclusive linear percentile interpolation:
+
+- Full window: mean 22.9048, P75 41.0, P90 49.0. P75/P90 reproduce the committed baseline; the mean differs from the saved 23.2 and is retained as a source-snapshot discrepancy.
+- Excluding the 52 observations ending in 2025 leaves 53 observations: mean **12.0**, P75 **14.0**, P90 **17.8**.
+- Relative to the full-window P75/P90, the changes are **−27.0 (−65.9%)** and **−31.2 (−63.7%)** respectively.
+- The script passed its P75/P90 reproduction checks and reported the sensitivity result as reproducible. Do not interpret the lower thresholds as proof of a change in rat abundance; this is a complaint-count sensitivity analysis.
+
+### Browser/Pip questions remain NOT RUN
+
+The source checks above do not submit questions to Pip. All eight question rows remain **NOT RUN** until the deployed page is interacted with and the exact Pip answers, screenshots and live Sheet state are captured. The combined rehearsal still needs the two Sheet overrides to propagate, then a before/after page run. Mobile rendering and chart interactions also remain untested.
+
