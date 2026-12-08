@@ -212,8 +212,18 @@ async function refreshLiveAnalytics(manual){
       borough:"Live NYC 311 complaint totals by Borough. Click a bar to filter.",
       board:"Live NYC 311 complaint totals by Community Board. Historical P75/P90 thresholds remain a separate baseline."
     };
-    const noteMap=[["#panel-types .legend-note",noteTexts.type],["#panel-monthly .legend-note",noteTexts.month],["#page-analytics .grid2 .panel .legend-note",noteTexts.weekday],["#panel-borough .legend-note",noteTexts.borough]];
+    const noteMap=[["#panel-types .legend-note",noteTexts.type],["#panel-monthly .legend-note",noteTexts.month],["#panel-borough .legend-note",noteTexts.borough]];
     noteMap.forEach(([sel,txt])=>{const el=document.querySelector(sel);if(el)el.textContent=txt;});
+    const weekdayNote=$("weekdayChart")?.closest(".panel")?.querySelector(".legend-note");
+    if(weekdayNote)weekdayNote.textContent=noteTexts.weekday;
+    const boardNote=$("boardMonitorNote");
+    if(boardNote)boardNote.textContent="Live NYC 311 Board totals. Select a Borough or Board to narrow the results; historical P75/P90 thresholds are separate.";
+    const monthlyHead=$("panel-monthly")?.querySelector("h2");
+    if(monthlyHead)monthlyHead.textContent="Live complaints trend";
+    const seasonHead=$("seasonChart")?.closest(".panel")?.querySelector("h2");
+    if(seasonHead)seasonHead.textContent="Live monthly complaint pattern";
+    const weekdayHead=$("weekdayChart")?.closest(".panel")?.querySelector("h2");
+    if(weekdayHead)weekdayHead.textContent="Live complaints by weekday";
     const header=$("page-analytics")?.querySelector(".page-head p");
     if(header)header.textContent="Live NYC 311 data. Every chart cross-filters through the API; historical threshold baselines are labelled separately.";
     const evidenceAlert=$("dynamicAlerts");
