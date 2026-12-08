@@ -197,8 +197,8 @@ async function refreshLiveAnalytics(manual){
     }
     const boardTitle=$("boardMonitorTitle");
     if(boardTitle)boardTitle.textContent=filterState.month?"Live NYC 311 complaints by Board · "+filterState.month:"Live NYC 311 complaints by Community Board";
-    const boardNote=$("boardMonitorNote");
-    if(boardNote)boardNote.textContent="Live NYC 311 complaint counts from the API. Mean/week, P75 and P90 remain historical baseline metrics.";
+    const boardMonitorCaption=$("boardMonitorNote");
+    if(boardMonitorCaption)boardMonitorCaption.textContent="Live NYC 311 complaint counts from the API. Mean/week, P75 and P90 remain historical baseline metrics.";
     const label="LIVE · updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     setLiveStatus("live",label,STATE.liveAnalytics.loadedAt);
     const latestNote=$("liveDataNote");
