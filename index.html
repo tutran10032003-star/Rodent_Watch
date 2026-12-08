@@ -581,7 +581,7 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.6 3.6 7.4-7.6" stroke="#fff" stroke-width="2.6"/></svg>
             </div>
             <div class="kpi-body">
-              <div class="kpi-value" id="kpiOpBoards">8</div>
+              <div class="kpi-value" id="kpiOpBoards">—</div>
               <div class="kpi-label">Operational Boards</div>
               <div class="kpi-trend-row">
                 <span class="kpi-delta" id="kpiOpBoardsNote">Crew capacity is read from the Sheet</span>
@@ -745,10 +745,10 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           </div>
         </div>
         <div class="kpis">
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCount">8</div><div class="kpi-label">Boards in view</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiSites">53</div><div class="kpi-label">Sensitive sites</div></div></article>
+          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCount">—</div><div class="kpi-label">Boards in view</div></div></article>
+          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiSites">—</div><div class="kpi-label">Sensitive sites</div></div></article>
           <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">—</div><div class="kpi-label">Crews available</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiAge">40 days</div><div class="kpi-label" id="bKpiAgeNote">Staten Island 01</div></div></article>
+          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiAge">—</div><div class="kpi-label" id="bKpiAgeNote">Inspection data loads from Sheet</div></div></article>
         </div>
         <article class="panel">
           <div class="panel-head"><h2>Operational board register</h2><span>Click row to cross-filter</span></div>
@@ -792,8 +792,8 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
           </article>
           <article class="panel">
             <div class="panel-head"><h2>Decision inputs</h2><span>Current operational fields</span></div>
-            <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">53 across 8 boards</b></div>
-            <div class="metric-line"><span>Inspection history*</span><b id="respBoards">8 illustrative values</b></div>
+            <div class="metric-line"><span>Sensitive sites*</span><b id="respSites">Loading from Sheet…</b></div>
+            <div class="metric-line"><span>Inspection history*</span><b id="respBoards">Loading from Sheet…</b></div>
             <div class="metric-line"><span>Crew demand</span><b>Set by crews_needed in the Sheet</b></div>
             <div class="metric-line"><span>Crew availability</span><b id="respCrews">—</b></div>
             <div class="metric-line"><span>Rehearsal overrides</span><b>Weather & crew fields</b></div>
@@ -1570,18 +1570,10 @@ const RAW_DATA = {
     "BRONX": 0.162,
     "STATEN ISLAND": 0.035
   },
-  crewsAvailableCitywide: 3,
   baselineWindow: "2024-12-01 to 2026-11-29 (105 weeks)",
-  boards: [
-    {board:"MANHATTAN 11",borough:"MANHATTAN",sites:9,days:12,needed:1,available:0,p75:41,p90:49,note:"",assumptions:true},
-    {board:"MANHATTAN 10",borough:"MANHATTAN",sites:6,days:21,needed:1,available:0,p75:31,p90:35.2,note:"",assumptions:true},
-    {board:"BROOKLYN 03",borough:"BROOKLYN",sites:11,days:8,needed:1,available:0,p75:34,p90:44.2,note:"",assumptions:true},
-    {board:"BROOKLYN 01",borough:"BROOKLYN",sites:7,days:30,needed:1,available:0,p75:20,p90:27,note:"",assumptions:true},
-    {board:"QUEENS 01",borough:"QUEENS",sites:5,days:15,needed:1,available:0,p75:26,p90:38,note:"",assumptions:true},
-    {board:"QUEENS 05",borough:"QUEENS",sites:4,days:26,needed:1,available:0,p75:19,p90:27,note:"",assumptions:true},
-    {board:"BRONX 04",borough:"BRONX",sites:8,days:18,needed:1,available:0,p75:22,p90:24.6,note:"",assumptions:true},
-    {board:"STATEN ISLAND 01",borough:"STATEN ISLAND",sites:3,days:40,needed:1,available:0,p75:13,p90:17.6,note:"",assumptions:true}
-  ]
+  // Historical baseline rows are loaded from the validated CSV by rodent-watch-enhancements.js.
+  // Operational assumptions and crew capacity must come only from the published Sheet.
+  boards: []
 };
 
 const filterState = {month: null, type: null, borough: null, weekday: null, board: null};
@@ -1815,182 +1807,21 @@ function initCharts(){
 }
 
 function applyCrossFilters(){
-  globalMonthSel.value = filterState.month || "All";
-  globalBoroughSel.value = filterState.borough || "All";
-  boardBoroughSel.value = filterState.borough || "All";
-
-  const monthFactor = filterState.month
-    ? RAW_DATA.monthValues[RAW_DATA.months.indexOf(filterState.month)] / RAW_DATA.totalRecords
-    : 1;
-  const typeFactor = filterState.type
-    ? RAW_DATA.typeValues[RAW_DATA.types.indexOf(filterState.type)] / RAW_DATA.totalRecords
-    : 1;
-  const boroughFactor = filterState.borough
-    ? RAW_DATA.boroughShares[filterState.borough]
-    : 1;
-  const weekdayFactor = filterState.weekday
-    ? RAW_DATA.weekdayAvg[RAW_DATA.weekdays.indexOf(filterState.weekday)] / RAW_DATA.weekdayAvg.reduce((a,b)=>a+b,0)
-    : 1;
-  const boardFactor = 1; /* legacy preview only: runtime replaces this function; no estimate is made for a single board */
-
-  const totalFactor = monthFactor * typeFactor * boroughFactor * weekdayFactor * boardFactor;
-  const filteredTotal = Math.max(1, Math.round(RAW_DATA.totalRecords * totalFactor));
-  const pct = ((filteredTotal / RAW_DATA.totalRecords) * 100).toFixed(1);
-
-  document.getElementById("kpiRecords").textContent = filteredTotal.toLocaleString();
-  document.getElementById("kpiRecordsNote").textContent = totalFactor === 1
-    ? "↑ 100% dataset"
-    : `● ${pct}% of total`;
-
-  const resBoardsCount = filterState.board ? 1 : (filterState.borough ? Math.round(59 * boroughFactor) : 59);
-  document.getElementById("kpiResBoards").textContent = resBoardsCount;
-  document.getElementById("kpiResBoardsNote").textContent = filterState.borough
-    ? `↑ ${filterState.borough}`
-    : "↑ 5 NYC boroughs";
-
-  const search = (document.getElementById("boardSearch").value || "").toLowerCase();
-  const visibleBoards = RAW_DATA.boards.filter(b => {
-    if(filterState.borough && b.borough !== filterState.borough) return false;
-    if(search && ![b.board, b.borough, b.note].join(" ").toLowerCase().includes(search)) return false;
-    return true;
+  // Do not display legacy estimated intersections or illustrative operational rows.
+  // rodent-watch-enhancements.js replaces this with evidence-backed filtering after load.
+  const loadingIds=["kpiRecords","kpiOpBoards","bKpiCount","bKpiSites","bKpiCrews","bKpiAge"];
+  loadingIds.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
+  ["respSites","respBoards","respCrews"].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent="Loading validated Sheet data…";
   });
-  const activeBoardRows = filterState.board
-    ? visibleBoards.filter(b => b.board === filterState.board)
-    : visibleBoards;
-
-  document.getElementById("kpiOpBoards").textContent = activeBoardRows.length;
-  document.getElementById("kpiOpBoardsNote").textContent = "Crew capacity is read from the Sheet";
-
-  document.getElementById("kpiCategories").textContent = filterState.type ? "1" : "5";
-  document.getElementById("kpiCategoriesNote").textContent = filterState.type
-    ? `● ${filterState.type}`
-    : "● 2020–2026";
-
-  const otherFactorsNoType = monthFactor * boroughFactor * weekdayFactor * boardFactor;
-  RAW_DATA.typeValues.slice(0,4).forEach((val, idx) => {
-    const el = document.getElementById("catVal" + idx);
-    if(el) el.textContent = Math.max(1, Math.round(val * otherFactorsNoType)).toLocaleString();
-  });
-  document.querySelectorAll("#categoryKpis .kpi").forEach(card => {
-    card.classList.toggle("selected", filterState.type === card.dataset.type);
-  });
-
-  const factorNoMonth = typeFactor * boroughFactor * weekdayFactor * boardFactor;
-  const scaledMonths = RAW_DATA.monthValues.map(v => Math.max(1, Math.round(v * factorNoMonth)));
-  charts.monthly.data.datasets[0].data = scaledMonths;
-  charts.monthly.data.datasets[0].pointRadius = RAW_DATA.months.map(m => filterState.month === m ? 7 : 4);
-  charts.monthly.update();
-
-  charts.season.data.datasets[0].data = scaledMonths;
-  charts.season.data.datasets[0].backgroundColor = RAW_DATA.months.map(m =>
-    !filterState.month ? "#5c8549" : (m === filterState.month ? "#3b612b" : "#cad6c3")
-  );
-  charts.season.update();
-
-  const factorNoType = monthFactor * boroughFactor * weekdayFactor * boardFactor;
-  charts.type.data.datasets[0].data = RAW_DATA.typeValues.map(v => Math.max(1, Math.round(v * factorNoType)));
-  charts.type.data.datasets[0].backgroundColor = RAW_DATA.types.map((tp, idx) => {
-    const base = ["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"][idx];
-    if(!filterState.type) return base;
-    return tp === filterState.type ? base : "#dde5d8";
-  });
-  charts.type.update();
-
-  const factorNoBorough = monthFactor * typeFactor * weekdayFactor * boardFactor;
-  charts.borough.data.datasets[0].data = RAW_DATA.boroughs.map(b =>
-    Math.max(1, Math.round(RAW_DATA.totalRecords * RAW_DATA.boroughShares[b] * factorNoBorough))
-  );
-  charts.borough.data.datasets[0].backgroundColor = RAW_DATA.boroughs.map(b => {
-    if(!filterState.borough) return "#699156";
-    return b === filterState.borough ? "#3d612d" : "#cad6c3";
-  });
-  charts.borough.update();
-
-  const factorNoWeekday = monthFactor * typeFactor * boroughFactor * boardFactor;
-  charts.weekday.data.datasets[0].data = RAW_DATA.weekdayAvg.map(v => +(v * factorNoWeekday).toFixed(1));
-  charts.weekday.data.datasets[0].backgroundColor = RAW_DATA.weekdays.map(w => {
-    if(!filterState.weekday) return "#7ea56d";
-    return w === filterState.weekday ? "#3d612d" : "#cad6c3";
-  });
-  charts.weekday.update();
-
-  charts.crew.data.datasets[0].backgroundColor = RAW_DATA.boards.map(b => {
-    if(filterState.board) return b.board === filterState.board ? "#3d612d" : "#cad6c3";
-    if(filterState.borough) return b.borough === filterState.borough ? "#5c8549" : "#cad6c3";
-    return "#5c8549";
-  });
-  charts.crew.update();
-
-  const sumSites = activeBoardRows.reduce((s,b) => s + b.sites, 0);
-  const sumCrews = "—"; // real value comes from the Sheet (rodent-watch-enhancements.js)
-  const maxAgeObj = activeBoardRows.reduce((best, b) => (!best || b.days > best.days) ? b : best, null);
-
-  document.getElementById("bKpiCount").textContent = activeBoardRows.length;
-  document.getElementById("bKpiSites").textContent = sumSites;
-  document.getElementById("bKpiCrews").textContent = sumCrews;
-  document.getElementById("bKpiAge").textContent = maxAgeObj ? maxAgeObj.days + " days" : "—";
-  document.getElementById("bKpiAgeNote").textContent = maxAgeObj ? maxAgeObj.board : "No matching boards";
-
-  document.getElementById("respSites").textContent = `${sumSites} across ${activeBoardRows.length} board(s)`;
-  document.getElementById("respBoards").textContent = `${activeBoardRows.length} board-level value(s)`;
-  document.getElementById("respCrews").textContent = "—";
-
-  document.getElementById("boardRows").innerHTML = visibleBoards.map(b => `
-    <tr class="${filterState.board === b.board ? 'row-selected' : ''}" data-board="${b.board}">
-      <td><b>${b.board}</b></td>
-      <td>${b.borough}</td>
-      <td>${b.sites}*</td>
-      <td>${b.days}*</td>
-      <td>${b.p75}</td>
-      <td>${b.p90}</td>
-      <td>${b.note ? '<span class="pill amber">Has note</span>' : '<span class="pill gray">—</span>'}</td>
-    </tr>
-  `).join("") || '<tr><td colspan="7" style="text-align:center;padding:20px;color:#82908d">No matching boards</td></tr>';
-
-  document.getElementById("fieldRows").innerHTML = visibleBoards.map(b => `
-    <tr class="${filterState.board === b.board ? 'row-selected' : ''}" data-board="${b.board}">
-      <td><b>${b.board}</b></td>
-      <td>${b.borough}</td>
-      <td>${b.days} days</td>
-      <td>${b.available}</td>
-      <td>${b.note || "—"}</td>
-    </tr>
-  `).join("");
-
-  document.querySelectorAll("#boardRows tr[data-board], #fieldRows tr[data-board]").forEach(tr => {
-    tr.addEventListener("click", () => toggleFilter("board", tr.dataset.board));
-  });
-
-  const alertsEl = document.getElementById("dynamicAlerts");
-  const alertHtml = [];
-  if(!filterState.borough || filterState.borough === "BROOKLYN"){
-    alertHtml.push(`<div class="alert red"><div>!</div><div><b>Brooklyn 03 · Sensitive-site note</b>School kitchen complaint reported (fictional note in the sample input).</div></div>`);
-  }
-  if(!filterState.borough || filterState.borough === "STATEN ISLAND"){
-    alertHtml.push(`<div class="alert"><div>◷</div><div><b>Staten Island 01 · Inspection age</b>40 days since last inspection in the sample input.</div></div>`);
-  }
-  alertHtml.push(`<div class="alert green"><div>✓</div><div><b>Capacity snapshot</b>${sumCrews} crews available across ${activeBoardRows.length} selected board(s).</div></div>`);
-  alertsEl.innerHTML = alertHtml.join("");
-
-  const chipsEl = document.getElementById("filterChips");
-  const activeEntries = Object.entries(filterState).filter(([,v]) => v !== null);
-  chipsEl.classList.toggle("has-chips", activeEntries.length > 0);
-  chipsEl.innerHTML = activeEntries.map(([k,v]) => `
-    <span class="chip">${k.toUpperCase()}: ${v} <button type="button" data-clear="${k}" title="Remove filter">×</button></span>
-  `).join("");
-  chipsEl.querySelectorAll("button[data-clear]").forEach(btn => {
-    btn.addEventListener("click", () => toggleFilter(btn.dataset.clear, filterState[btn.dataset.clear]));
-  });
-
-  const resetBtn = document.getElementById("resetFiltersBtn");
-  const resetBadge = document.getElementById("resetBadge");
-  resetBtn.classList.toggle("has-active", activeEntries.length > 0);
-  if(activeEntries.length > 0){
-    resetBadge.style.display = "inline-block";
-    resetBadge.textContent = activeEntries.length;
-  }else{
-    resetBadge.style.display = "none";
-  }
+  const note=document.getElementById("kpiRecordsNote");
+  if(note)note.textContent="Loading validated historical evidence…";
+  const boardRows=document.getElementById("boardRows");
+  if(boardRows)boardRows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px">Loading validated historical evidence…</td></tr>';
+  const fieldRows=document.getElementById("fieldRows");
+  if(fieldRows)fieldRows.innerHTML='<tr><td colspan="5" style="text-align:center;padding:20px">Loading operational Sheet…</td></tr>';
+  const alerts=document.getElementById("dynamicAlerts");
+  if(alerts)alerts.innerHTML='<div class="alert"><div>i</div><div><b>Loading data sources</b>Historical evidence and operational Sheet values are being validated.</div></div>';
 }
 
 document.querySelectorAll("#categoryKpis .kpi").forEach(card => {
