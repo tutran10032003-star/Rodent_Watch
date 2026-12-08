@@ -249,7 +249,7 @@ function addNavigationAndEvidencePage(){
   const style=document.createElement("style");
   style.textContent=
     ".err{background:#f8e9e6;border:1px solid #e8c7c1;border-radius:12px;padding:11px 13px;color:#8a3f36;font-size:12px;margin:8px 0}.pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}"+
-    ".board-filter-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.board-filter-controls label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#53634f}.board-filter-controls .pill-select{border:1px solid #d5ddc8;background:#fffdf8;box-shadow:none;border-radius:10px;min-width:170px}.board-groups{display:grid;gap:10px}.borough-group{background:rgba(255,253,248,.72);border:1px solid #dce3d3;border-radius:14px;overflow:hidden}.borough-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#edf2e7}.borough-group summary::-webkit-details-marker{display:none}.borough-name{font:800 13px Manrope,sans-serif;color:#31472d}.borough-meta{font-size:11px;color:#64735e}.board-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;padding:12px}.board-mini-card{display:grid;gap:3px;text-align:left;border:1px solid #dce3d4;border-radius:12px;background:#fffdf8;padding:12px;color:#29392b;transition:.15s}.board-mini-card:hover,.board-mini-card.selected{border-color:#729568;background:#f0f5e9;transform:translateY(-1px)}.board-mini-name{font:800 12px Manrope,sans-serif;color:#405b36}.board-mini-total{font:800 22px Manrope,sans-serif;line-height:1.15}.board-mini-caption{font-size:10px;color:#73806e}.board-mini-stats{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #e8ecdf;margin-top:7px;padding-top:7px;font-size:10px;color:#6b7865}.board-mini-stats b{display:block;color:#334a30;font-size:11px}.empty-state{padding:24px;text-align:center;color:#71806e}.field-check{display:grid;gap:3px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.field-check:last-child{border:0}.field-check b{color:#405b36}.field-check span{color:var(--muted);line-height:1.45}.decision-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.decision-kpi{background:#f5f7ef;border:1px solid #e0e7d8;border-radius:12px;padding:13px}.decision-kpi b{display:block;font:800 23px Manrope;color:#31472d}.decision-kpi span{font-size:11px;color:#667461}.decision-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}.decision-status .evidence-good,.decision-status .evidence-warn,.decision-status .err{margin:0}.decision-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.decision-summary-item{padding:11px 12px;border-radius:11px;background:#f5f7ef;border:1px solid #e1e8d9}.decision-summary-item span{display:block;font-size:10px;color:#6b7865}.decision-summary-item b{display:block;font:800 18px Manrope;color:#31472d;margin-top:3px}.priority-pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;background:#e6efe1;color:#426937}.priority-pill.High{background:#f8e9e6;color:#994b40}.priority-pill.Medium{background:#fbf1df;color:#906523}.decision-table td{font-size:12px}.decision-table th{font-size:10px}.decision-footnote{font-size:11px;color:var(--muted);margin:10px 0 0}.board-filter-controls{min-width:0}@media(max-width:760px){.board-filter-controls{width:100%}.board-filter-controls label{flex:1;min-width:0}.board-filter-controls .pill-select{min-width:0;width:100%}.decision-kpi-grid{grid-template-columns:1fr 1fr}.borough-group summary{align-items:flex-start;flex-direction:column;gap:3px}}";
+    ".bm-chart-wrap{height:460px;min-height:320px;position:relative}.action-brief-list{display:grid;gap:8px}.action-brief-row{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;padding:12px;border:1px solid #e0e7d8;border-radius:12px;background:#fffdf8}.action-brief-row>div{display:grid;align-content:start;gap:4px}.action-brief-row span,.action-brief-row small{font-size:11px;color:var(--muted)}.action-brief-row>div:last-child{justify-items:start}.action-brief-row .priority-pill{color:#426937}.action-brief-row .priority-pill.High{color:#994b40}.action-brief-row .priority-pill.Medium{color:#906523}@media(max-width:600px){.bm-chart-wrap{height:380px}.action-brief-row{grid-template-columns:1fr}.decision-table{min-width:780px}}.board-filter-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.board-filter-controls label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#53634f}.board-filter-controls .pill-select{border:1px solid #d5ddc8;background:#fffdf8;box-shadow:none;border-radius:10px;min-width:170px}.board-groups{display:grid;gap:10px}.borough-group{background:rgba(255,253,248,.72);border:1px solid #dce3d3;border-radius:14px;overflow:hidden}.borough-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#edf2e7}.borough-group summary::-webkit-details-marker{display:none}.borough-name{font:800 13px Manrope,sans-serif;color:#31472d}.borough-meta{font-size:11px;color:#64735e}.board-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;padding:12px}.board-mini-card{display:grid;gap:3px;text-align:left;border:1px solid #dce3d4;border-radius:12px;background:#fffdf8;padding:12px;color:#29392b;transition:.15s}.board-mini-card:hover,.board-mini-card.selected{border-color:#729568;background:#f0f5e9;transform:translateY(-1px)}.board-mini-name{font:800 12px Manrope,sans-serif;color:#405b36}.board-mini-total{font:800 22px Manrope,sans-serif;line-height:1.15}.board-mini-caption{font-size:10px;color:#73806e}.board-mini-stats{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #e8ecdf;margin-top:7px;padding-top:7px;font-size:10px;color:#6b7865}.board-mini-stats b{display:block;color:#334a30;font-size:11px}.empty-state{padding:24px;text-align:center;color:#71806e}.field-check{display:grid;gap:3px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.field-check:last-child{border:0}.field-check b{color:#405b36}.field-check span{color:var(--muted);line-height:1.45}.decision-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.decision-kpi{background:#f5f7ef;border:1px solid #e0e7d8;border-radius:12px;padding:13px}.decision-kpi b{display:block;font:800 23px Manrope;color:#31472d}.decision-kpi span{font-size:11px;color:#667461}.decision-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}.decision-status .evidence-good,.decision-status .evidence-warn,.decision-status .err{margin:0}.decision-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.decision-summary-item{padding:11px 12px;border-radius:11px;background:#f5f7ef;border:1px solid #e1e8d9}.decision-summary-item span{display:block;font-size:10px;color:#6b7865}.decision-summary-item b{display:block;font:800 18px Manrope;color:#31472d;margin-top:3px}.priority-pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;background:#e6efe1;color:#426937}.priority-pill.High{background:#f8e9e6;color:#994b40}.priority-pill.Medium{background:#fbf1df;color:#906523}.decision-table td{font-size:12px}.decision-table th{font-size:10px}.decision-footnote{font-size:11px;color:var(--muted);margin:10px 0 0}.board-filter-controls{min-width:0}@media(max-width:760px){.board-filter-controls{width:100%}.board-filter-controls label{flex:1;min-width:0}.board-filter-controls .pill-select{min-width:0;width:100%}.decision-kpi-grid{grid-template-columns:1fr 1fr}.borough-group summary{align-items:flex-start;flex-direction:column;gap:3px}}";
 
   document.head.appendChild(style);
   const fieldGrid=document.querySelector("#page-field > .grid2");
@@ -347,7 +347,7 @@ function initBoardMonitorChart(){
 function renderBoardAndFieldTables(){
   const borough=filterState.borough;
   const board=filterState.board;
-  const visible=RAW_DATA.boards.filter(b=>(!borough||b.borough===borough)&&(!board||b.board===board));
+  const visible=RAW_DATA.boards.filter(b=>!borough||b.borough===borough);
   const groups={};
   visible.forEach(b=>(groups[b.borough]||(groups[b.borough]=[])).push(b));
   const groupHost=$("boardGroups");
@@ -356,26 +356,54 @@ function renderBoardAndFieldTables(){
     groupHost.innerHTML=order.filter(name=>groups[name]?.length).map(name=>{
       const rows=groups[name].slice().sort((a,b)=>a.board.localeCompare(b.board));
       const total=rows.reduce((sum,r)=>sum+r.total,0);
-      return '<details class="borough-group" '+(borough===name||board&&rows.some(r=>r.board===board)?"open":"")+'>'+
-        '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(total)+' historical complaints</span></summary>'+
-        '<div class="board-card-grid">'+rows.map(b=>
-          '<button type="button" class="board-mini-card '+(board===b.board?"selected":"")+'" data-board="'+esc(b.board)+'">'+
-          '<span class="board-mini-name">'+esc(b.board)+'</span><span class="board-mini-total">'+fmt(b.total)+'</span>'+
-          '<span class="board-mini-caption">historical complaints</span>'+
-          '<span class="board-mini-stats"><span>Mean / wk <b>'+(b.mean??"—")+'</b></span><span>P75 <b>'+(b.p75??"—")+'</b></span><span>P90 <b>'+(b.p90??"—")+'</b></span></span></button>'
-        ).join("")+'</div></details>';
+      const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
+      const monthTotal=monthIndex>=0?rows.reduce((sum,r)=>sum+Number(r.monthly?.[monthIndex]||0),0):null;
+      return '<details class="borough-group" '+(borough===name?"open":"")+'>'+
+        '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(monthIndex>=0?monthTotal:total)+' '+(monthIndex>=0?"complaints in "+esc(filterState.month):"historical complaints")+'</span></summary>'+
+        '<div class="board-card-grid">'+rows.map(b=>{
+          const value=monthIndex>=0?Number(b.monthly?.[monthIndex]||0):b.total;
+          const label=monthIndex>=0?filterState.month+" complaints":"historical complaints";
+          return '<button type="button" class="board-mini-card '+(board===b.board?"selected":"")+'" data-board="'+esc(b.board)+'" aria-pressed="'+(board===b.board?'true':'false')+'">'+
+            '<span class="board-mini-name">'+esc(b.board)+'</span><span class="board-mini-total">'+fmt(value)+'</span>'+
+            '<span class="board-mini-caption">'+esc(label)+'</span>'+
+            '<span class="board-mini-stats"><span>Mean / wk <b>'+(b.mean??"—")+'</b></span><span>P75 <b>'+(b.p75??"—")+'</b></span><span>P90 <b>'+(b.p90??"—")+'</b></span></span></button>';
+        }).join("")+'</div></details>';
     }).join("")||'<div class="empty-state">No matching Community Boards.</div>';
     groupHost.querySelectorAll("[data-board]").forEach(el=>el.addEventListener("click",()=>toggleFilter("board",el.dataset.board)));
   }
-  const boardSelect=$("boardFilter");
+  const boroSelect=$("bmBoroughSelect"),boardSelect=$("bmBoardSelect");
+  if(boroSelect)boroSelect.value=borough||"";
   if(boardSelect){
-    const options=RAW_DATA.boards.filter(b=>!borough||b.borough===borough).sort((a,b)=>a.board.localeCompare(b.board));
-    boardSelect.innerHTML='<option value="">All boards in '+(borough?esc(borough):"NYC")+'</option>'+options.map(b=>'<option value="'+esc(b.board)+'">'+esc(b.board)+'</option>').join("");
+    const options=borough?RAW_DATA.boards.filter(b=>b.borough===borough).sort((a,b)=>a.board.localeCompare(b.board)):[];
+    boardSelect.disabled=!borough;
+    boardSelect.innerHTML=borough
+      ?'<option value="">All boards in '+esc(borough)+'</option>'+options.map(b=>'<option value="'+esc(b.board)+'">'+esc(b.board)+'</option>').join("")
+      :'<option value="">Choose a borough first…</option>';
     boardSelect.value=board||"";
   }
+  if($("bmScopeBadge")){
+    const count=visible.length;
+    $("bmScopeBadge").textContent=board?board+" · "+borough:borough?count+" boards in "+borough:"59 boards across 5 boroughs";
+  }
+  if($("bmGroupTitle"))$("bmGroupTitle").textContent=borough?borough+" · Community Boards":"Community Boards by Borough";
   if($("boardViewCount"))$("boardViewCount").textContent=visible.length+" of "+RAW_DATA.boards.length+" boards";
+  const chartPanel=$("boardMonitorPanel");
+  if(chartPanel)chartPanel.style.display=borough?"block":"none";
+  if(window.boardMonitorChart){
+    const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
+    const metric=b=>monthIndex>=0?Number(b.monthly?.[monthIndex]||0):b.total;
+    const chartRows=visible.slice().sort((a,b)=>metric(b)-metric(a));
+    window.boardMonitorChart.data.labels=chartRows.map(b=>b.board);
+    window.boardMonitorChart.data.datasets[0].data=chartRows.map(metric);
+    window.boardMonitorChart.data.datasets[0].backgroundColor=chartRows.map(b=>board===b.board?"#3f6e2d":"#7f9d6c");
+    window.boardMonitorChart.update();
+    if($("boardMonitorTitle"))$("boardMonitorTitle").textContent=monthIndex>=0?"Complaints by Board · "+filterState.month:"Historical complaints by Community Board";
+    if($("boardMonitorNote"))$("boardMonitorNote").textContent=monthIndex>=0
+      ?"Monthly Board totals for "+filterState.month+" follow the Complaint Analytics month filter. Click a bar to select that Board."
+      :"Historical totals by Community Board. This chart shares Borough and Board selection with Complaint Analytics.";
+  }
   const ops=STATE.sheet||[];
-  const visibleOps=ops.filter(b=>!borough||b.borough===borough);
+  const visibleOps=ops.filter(b=>(!borough||b.borough===borough)&&(!board||b.board===board));
   if($("fieldRows"))$("fieldRows").innerHTML=visibleOps.map(b=>
     '<tr data-board="'+esc(b.board)+'"><td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td>'+
     '<td>'+(b.last_inspection_days===null?"—":fmt(b.last_inspection_days)+" days")+'</td><td>'+(b.crews_needed===null?"—":fmt(b.crews_needed)+" needed")+'</td><td>'+esc(b.notes||"—")+'</td></tr>'
@@ -395,20 +423,8 @@ function renderBoardAndFieldTables(){
   if($("respSites"))$("respSites").textContent=hasSheet?fmt(visibleOps.reduce((sum,b)=>sum+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)":"Unavailable — Sheet not loaded";
   if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Sheet not loaded";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable===null?"Unavailable — review Sheet":STATE.decision.crewsAvailable+" shared city-wide":"Unavailable — Sheet not loaded";
-  if(window.boardMonitorChart){
-    const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
-    const metric=b=>monthIndex>=0?Number(b.monthly[monthIndex]||0):b.total;
-    const chartRows=visible.slice().sort((a,b)=>metric(b)-metric(a));
-    window.boardMonitorChart.data.labels=chartRows.map(b=>b.board);
-    window.boardMonitorChart.data.datasets[0].data=chartRows.map(metric);
-    window.boardMonitorChart.data.datasets[0].backgroundColor=chartRows.map(b=>board===b.board?"#3f6e2d":"#7f9d6c");
-    window.boardMonitorChart.update();
-    const chartTitle=document.querySelector("#boardMonitorPanel .panel-head h2");
-    if(chartTitle)chartTitle.textContent=filterState.month?"Complaints by Board · "+filterState.month:"Historical complaints by Community Board";
-    const chartNote=document.querySelector("#boardMonitorPanel .legend-note");
-    if(chartNote)chartNote.textContent=filterState.month?"Monthly totals for "+filterState.month+" are linked to the Complaint Analytics month filter. Borough and Board selections also update this chart.":"Click a Board to select it. Borough and month selections from Complaint Analytics update this chart; descriptor and weekday intersections are not stored in the saved aggregate data.";
-  }
 }
+
 function initPipBoardPicker(){
   const picker=$("pipBoardSelect");
   const boardMap=STATE.evidence?.board_month||{};
@@ -494,6 +510,30 @@ function applyEvidenceFilters(){
   }
 }
 window.applyCrossFilters=applyEvidenceFilters;
+function renderActionBrief(){
+  const host=$("actionBriefBody");if(!host)return;
+  const d=STATE.decision;
+  if(!d){
+    host.innerHTML='<div class="evidence-warn">Live and operational sources are still loading, or the decision could not be calculated. No deployment recommendation is available.</div>';
+    return;
+  }
+  const priority=d.rows.filter(r=>r.finalLevel==="High"||r.finalLevel==="Medium");
+  const rows=priority.map(r=>{
+    const assigned=r.assigned?r.assigned+" crew(s)":r.manualReview?"Manual review required":d.crewError?"Not allocated":"Needs "+(r.need??"—")+" crew(s)";
+    const why=r.manualReview?(r.missing||[]).join("; "):[r.weatherReason,r.note||null].filter(Boolean).join(" · ")||"Priority based on 7-day complaints vs historical thresholds";
+    return '<div class="action-brief-row"><div><b>'+esc(r.board)+'</b><span>'+esc(r.borough)+' · '+fmt(r.n7)+' complaints / 7 days</span></div><div><span class="priority-pill '+esc(r.finalLevel)+'">'+esc(r.finalLevel)+'</span><b>'+esc(assigned)+'</b><small>'+esc(why)+'</small></div></div>';
+  }).join("");
+  const crewText=d.crewsAvailable===null?"Unavailable":fmt(d.crewsAvailable);
+  host.innerHTML=
+    '<div class="decision-summary-grid">'+
+      '<div class="decision-summary-item"><span>Shared crews available</span><b>'+crewText+'</b></div>'+
+      '<div class="decision-summary-item"><span>Boards requiring attention</span><b>'+priority.length+'</b></div>'+
+      '<div class="decision-summary-item"><span>Boards allocated</span><b>'+fmt(d.selected)+'</b></div>'+
+    '</div>'+
+    (d.crewError?'<div class="err">Crew allocation stopped: '+esc(d.crewErrorReason||"operational Sheet validation failed")+'.</div>':"")+
+    (rows?'<div class="action-brief-list">'+rows+'</div>':'<div class="evidence-good">No High or Medium priority Boards in this run.</div>')+
+    '<p class="decision-footnote">Complaint data through '+esc(STATE.dataThrough||"latest available date")+'. Sheet inspection, sensitive-site and crew values are fictional scenario assumptions. A supervisor must verify records and approve any action; this brief does not authorize dispatch.</p>';
+}
 function renderDecisionPanelShell(){
   const page=$("page-response");if(!page)return;
   const head=page.querySelector(".page-head");
