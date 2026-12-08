@@ -192,6 +192,14 @@ function loadHistoricalIntoDashboard(evidence, baseline){
     actionBriefModal.addEventListener("click",e=>{if(e.target===actionBriefModal)closeBrief();});
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBrief();});
   }
+  const goToTakeAction=()=>{
+    if(actionBriefModal)actionBriefModal.style.display="none";
+    if(typeof showPage==="function")showPage("response");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  const takeActionBtn=$("takeActionBtn"),briefTakeActionBtn=$("actionBriefTakeActionBtn");
+  if(takeActionBtn)takeActionBtn.addEventListener("click",goToTakeAction);
+  if(briefTakeActionBtn)briefTakeActionBtn.addEventListener("click",goToTakeAction);
   const oldTypeCards=$("categoryKpis");
   if(oldTypeCards){
     const labels=["Rat Sighting","Condition Attracting Rodents","Signs of Rodents","Mouse Sighting","Rodent Bite - PCS Only"];
