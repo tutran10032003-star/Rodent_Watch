@@ -156,7 +156,26 @@ function loadHistoricalIntoDashboard(evidence, baseline){
   const header=document.querySelector("#page-boards .page-head p");
   if(header) header.textContent="Historical baselines for all 59 Community Boards. Sensitive-site and inspection fields appear only for the 8 operational Sheet rows and are fictional assumptions.";
   const boardHead=document.querySelector("#boardRows")?.closest("table")?.querySelector("thead");
-  if(boardHead) boardHead.innerHTML="<tr><th>Community board</th><th>Borough</th><th>Historical 311 total</th><th>Mean / week</th><th>Baseline P75</th><th>Baseline P90</th><th>Baseline weeks</th></tr>";
+
+  const boardPage=$("page-boards");
+  const boardPanel=boardPage?.querySelector(".panel");
+  if(boardPanel){
+    const tools=boardPanel.querySelector(".table-tools");
+    if(tools)tools.innerHTML='<div class="board-filter-controls"><label>Borough<select id="boroughFilter" class="pill-select"><option value="All">All boroughs</option><option value="MANHATTAN">Manhattan</option><option value="BRONX">Bronx</option><option value="BROOKLYN">Brooklyn</option><option value="QUEENS">Queens</option><option value="STATEN ISLAND">Staten Island</option></select></label><label>Community Board<select id="boardFilter" class="pill-select"><option value="">All boards</option></select></label></div><span class="legend-note" id="boardViewCount">59 boards</span>';
+    const tableWrap=boardPanel.querySelector(".table-wrap");
+    if(tableWrap)tableWrap.innerHTML='<div id="boardGroups" class="board-groups"></div>';
+    if(!boardPage.querySelector("#boardMonitorPanel")){
+      const chartPanel=document.createElement("article");
+      chartPanel.className="panel";chartPanel.id="boardMonitorPanel";
+      chartPanel.style.marginBottom="14px";
+      chartPanel.innerHTML='<div class="panel-head"><h2>Historical complaints by Community Board</h2><span>Click a bar to select that board</span></div><div class="chart-wrap"><canvas id="boardMonitorChart"></canvas></div><p class="legend-note">This chart shares the Borough and Community Board filters with Complaint Analytics. Monthly and complaint-type intersections by Board are not available in the saved aggregate data.</p>';
+      boardPage.insertBefore(chartPanel,boardPanel);
+    }
+    const boro=$("boroughFilter");
+    if(boro){boro.value=filterState.borough||"All";boro.addEventListener("change",e=>{filterState.borough=e.target.value==="All"?null:e.target.value;filterState.board=null;applyEvidenceFilters();});}
+    const boardSel=$("boardFilter");
+    if(boardSel)boardSel.addEventListener("change",e=>{filterState.board=e.target.value||null;if(filterState.board){const hit=RAW_DATA.boards.find(b=>b.board===filterState.board);if(hit)filterState.borough=hit.borough;}applyEvidenceFilters();});
+  }  if(boardHead) boardHead.innerHTML="<tr><th>Community board</th><th>Borough</th><th>Historical 311 total</th><th>Mean / week</th><th>Baseline P75</th><th>Baseline P90</th><th>Baseline weeks</th></tr>";
   const oldTypeCards=$("categoryKpis");
   if(oldTypeCards){
     const labels=["Rat Sighting","Condition Attracting Rodents","Signs of Rodents","Mouse Sighting","Rodent Bite - PCS Only"];
@@ -213,10 +232,11 @@ function addNavigationAndEvidencePage(){
   }
   const style=document.createElement("style");
   style.textContent=
+    ".board-filter-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.board-filter-controls label{display:grid;gap:5px;font-size:11px;font-weight:800;color:#53634f}.board-filter-controls .pill-select{border:1px solid #d5ddc8;background:#fffdf8;box-shadow:none;border-radius:10px;min-width:170px}.board-groups{display:grid;gap:10px}.borough-group{background:rgba(255,253,248,.72);border:1px solid #dce3d3;border-radius:14px;overflow:hidden}.borough-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#edf2e7}.borough-group summary::-webkit-details-marker{display:none}.borough-name{font:800 13px Manrope,sans-serif;color:#31472d}.borough-meta{font-size:11px;color:#64735e}.board-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:9px;padding:12px}.board-mini-card{display:grid;gap:3px;text-align:left;border:1px solid #dce3d4;border-radius:12px;background:#fffdf8;padding:12px;color:#29392b;transition:.15s}.board-mini-card:hover,.board-mini-card.selected{border-color:#729568;background:#f0f5e9;transform:translateY(-1px)}.board-mini-name{font:800 12px Manrope,sans-serif;color:#405b36}.board-mini-total{font:800 22px Manrope,sans-serif;line-height:1.15}.board-mini-caption{font-size:10px;color:#73806e}.board-mini-stats{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #e8ecdf;margin-top:7px;padding-top:7px;font-size:10px;color:#6b7865}.board-mini-stats b{display:block;color:#334a30;font-size:11px}.empty-state{padding:24px;text-align:center;color:#71806e}.field-check{display:grid;gap:3px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.field-check:last-child{border:0}.field-check b{color:#405b36}.field-check span{color:var(--muted);line-height:1.45}.decision-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.decision-kpi{background:#f5f7ef;border:1px solid #e0e7d8;border-radius:12px;padding:13px}.decision-kpi b{display:block;font:800 23px Manrope;color:#31472d}.decision-kpi span{font-size:11px;color:#667461}.decision-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px}.decision-status .evidence-good,.decision-status .evidence-warn,.decision-status .err{margin:0}.decision-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.decision-summary-item{padding:11px 12px;border-radius:11px;background:#f5f7ef;border:1px solid #e1e8d9}.decision-summary-item span{display:block;font-size:10px;color:#6b7865}.decision-summary-item b{display:block;font:800 18px Manrope;color:#31472d;margin-top:3px}.priority-pill{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;background:#e6efe1;color:#426937}.priority-pill.High{background:#f8e9e6;color:#994b40}.priority-pill.Medium{background:#fbf1df;color:#906523}.decision-table td{font-size:12px}.decision-table th{font-size:10px}.decision-footnote{font-size:11px;color:var(--muted);margin:10px 0 0}.board-filter-controls{min-width:0}@media(max-width:760px){.board-filter-controls{width:100%}.board-filter-controls label{flex:1;min-width:0}.board-filter-controls .pill-select{min-width:0;width:100%}.decision-kpi-grid{grid-template-columns:1fr 1fr}.borough-group summary{align-items:flex-start;flex-direction:column;gap:3px}}";
     ".err{background:#f8e9e6;border:1px solid #e8c7c1;border-radius:12px;padding:11px 13px;color:#8a3f36;font-size:12px;margin:8px 0}.pip-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 16px 8px}.pip-tab{border:1px solid var(--line);background:#f7f4e9;color:#43533b;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}.pip-tab.active{background:#dce5c6;color:#2d4726;border-color:#78956a}.pip-tab-panel{padding:0 16px 14px}.pip-tab-panel p{margin:4px 0 8px;color:var(--muted);font-size:12px}.pip-tab-panel .suggestions{padding:0;margin:0}.pip-welcome{position:fixed;right:18px;bottom:76px;z-index:39;max-width:245px;background:#fffdf6;border:1px solid #d5ddc8;border-radius:15px;padding:10px 12px;box-shadow:0 8px 24px rgba(28,38,24,.18);color:#30402e;font-size:12px}.pip-welcome button{display:block;margin-top:7px;border:0;border-radius:999px;background:#5c8549;color:white;padding:6px 11px;font-weight:800}.evidence-kpi{padding:14px 16px}.evidence-kpi b{display:block;font:800 24px Manrope,sans-serif}.evidence-kpi span{font-size:12px;color:var(--muted)}.evidence-check{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.evidence-check:last-child{border:0}.evidence-warn{background:#fbf1df;border:1px solid #ead8b4;border-radius:12px;padding:11px 13px;color:#6b542d;font-size:12px;margin:8px 0}.evidence-good{background:#e6f0e1;border:1px solid #cfe0c7;border-radius:12px;padding:11px 13px;color:#3d6334;font-size:12px;margin:8px 0}.decision-table td{white-space:normal;vertical-align:top}.decision-table{min-width:880px}.status-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted-note{font-size:12px;color:var(--muted)}@media(max-width:760px){.pip-welcome{right:10px;bottom:70px;max-width:210px}.pip-tabs{overflow-x:auto;flex-wrap:nowrap}.pip-tab{white-space:nowrap}.decision-table{min-width:760px}}";
   document.head.appendChild(style);
   const fieldGrid=document.querySelector("#page-field > .grid2");
-  if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Operational Sheet</span></div><div class="alert">Board assignments and crew requirements are scenario inputs from the coursework Sheet. Confirm them with the supervisor before field use.</div><div class="metric-line"><span>Board coverage</span><b id="fieldCoverage">Loading…</b></div><div class="metric-line"><span>City-wide capacity</span><b id="fieldCapacity">Loading…</b></div></article><article class="panel"><div class="panel-head"><h2>Data quality reminder</h2><span>Before dispatch</span></div><div class="alert"><div>i</div><div><b>Check the latest field record</b>Inspection ages, sensitive sites and notes are fictional assumptions, not verified operational records.</div></div><div class="alert green"><div>✓</div><div><b>Human sign-off required</b>Use the recommendation as decision support only. Record completion in the approved operational system.</div></div></article>';
+  if(fieldGrid)fieldGrid.innerHTML='<article class="panel"><div class="panel-head"><h2>Field readiness</h2><span>Scenario inputs</span></div><div class="metric-line"><span>Operational boards</span><b id="fieldCoverage">Loading…</b></div><div class="metric-line"><span>Shared crew capacity</span><b id="fieldCapacity">Loading…</b></div></article><article class="panel"><div class="panel-head"><h2>Before dispatch</h2><span>Two checks</span></div><div class="field-check"><b>1. Verify the field record</b><span>Inspection age, sensitive sites and notes are fictional Sheet assumptions — confirm them with the supervisor.</span></div><div class="field-check"><b>2. Get human approval</b><span>This is decision support, not a dispatch order. Record completed work in the approved system.</span></div></article>';
   const policyNote=document.querySelector("#page-method .grid2 .panel .legend-note");
   if(policyNote)policyNote.textContent="Tie-break order: final priority, 7-day count ÷ P90, sensitive sites, days since last inspection, then Community Board name A–Z. City-wide crew capacity is read from the operational Sheet; allocation follows crews_needed.";
   const pipPage=$("page-pip");
@@ -299,41 +319,71 @@ function renderEvidencePage(){
     if(!charts.evidenceDescriptor)charts.evidenceDescriptor=new Chart($("evidenceDescriptorChart"),{type:"doughnut",data:{labels:e.by_descriptor.map(r=>r.descriptor),datasets:[{data:e.by_descriptor.map(r=>r.count),backgroundColor:["#5c8549","#8fb37d","#d9bc79","#7da1a8","#c97666"],borderWidth:2,borderColor:"#f7f1e6"}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
   }
 }
+function initBoardMonitorChart(){
+  const canvas=$("boardMonitorChart");if(!canvas||!window.Chart)return;
+  if(window.boardMonitorChart)window.boardMonitorChart.destroy();
+  const rows=RAW_DATA.boards.slice().sort((a,b)=>b.total-a.total);
+  window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(b=>b.total),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" historical complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  function rowsForChart(){return RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board)).sort((a,b)=>b.total-a.total);}
+}
 function renderBoardAndFieldTables(){
-  const search=($("boardSearch")?.value||"").toLowerCase();
-  const boards=RAW_DATA.boards.filter(b=>
-    (!filterState.borough||b.borough===filterState.borough) &&
-    (!filterState.board||b.board===filterState.board) &&
-    (!search||(b.board+" "+b.borough).toLowerCase().includes(search))
-  );
-  if($("boardRows"))$("boardRows").innerHTML=boards.map(b=>
-    '<tr class="'+(filterState.board===b.board?"row-selected":"")+'" data-board="'+esc(b.board)+'">'+
-    '<td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td><td>'+fmt(b.total)+'</td>'+
-    '<td>'+(b.mean??"—")+'</td><td>'+(b.p75??"—")+'</td><td>'+(b.p90??"—")+'</td><td>'+(b.weeks??"—")+'</td></tr>'
-  ).join("")||'<tr><td colspan="7" style="text-align:center;padding:20px">No matching boards</td></tr>';
-  document.querySelectorAll("#boardRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
+  const borough=filterState.borough;
+  const board=filterState.board;
+  const visible=RAW_DATA.boards.filter(b=>(!borough||b.borough===borough)&&(!board||b.board===board));
+  const groups={};
+  visible.forEach(b=>(groups[b.borough]||(groups[b.borough]=[])).push(b));
+  const groupHost=$("boardGroups");
+  if(groupHost){
+    const order=["MANHATTAN","BRONX","BROOKLYN","QUEENS","STATEN ISLAND"];
+    groupHost.innerHTML=order.filter(name=>groups[name]?.length).map(name=>{
+      const rows=groups[name].slice().sort((a,b)=>a.board.localeCompare(b.board));
+      const total=rows.reduce((sum,r)=>sum+r.total,0);
+      return '<details class="borough-group" '+(borough===name||board&&rows.some(r=>r.board===board)?"open":"")+'>'+
+        '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(total)+' historical complaints</span></summary>'+
+        '<div class="board-card-grid">'+rows.map(b=>
+          '<button type="button" class="board-mini-card '+(board===b.board?"selected":"")+'" data-board="'+esc(b.board)+'">'+
+          '<span class="board-mini-name">'+esc(b.board)+'</span><span class="board-mini-total">'+fmt(b.total)+'</span>'+
+          '<span class="board-mini-caption">historical complaints</span>'+
+          '<span class="board-mini-stats"><span>Mean / wk <b>'+(b.mean??"—")+'</b></span><span>P75 <b>'+(b.p75??"—")+'</b></span><span>P90 <b>'+(b.p90??"—")+'</b></span></span></button>'
+        ).join("")+'</div></details>';
+    }).join("")||'<div class="empty-state">No matching Community Boards.</div>';
+    groupHost.querySelectorAll("[data-board]").forEach(el=>el.addEventListener("click",()=>toggleFilter("board",el.dataset.board)));
+  }
+  const boardSelect=$("boardFilter");
+  if(boardSelect){
+    const options=RAW_DATA.boards.filter(b=>!borough||b.borough===borough).sort((a,b)=>a.board.localeCompare(b.board));
+    boardSelect.innerHTML='<option value="">All boards in '+(borough?esc(borough):"NYC")+'</option>'+options.map(b=>'<option value="'+esc(b.board)+'">'+esc(b.board)+'</option>').join("");
+    boardSelect.value=board||"";
+  }
+  if($("boardViewCount"))$("boardViewCount").textContent=visible.length+" of "+RAW_DATA.boards.length+" boards";
   const ops=STATE.sheet||[];
-  const visibleOps=ops.filter(b=>!filterState.borough||b.borough===filterState.borough);
+  const visibleOps=ops.filter(b=>!borough||b.borough===borough);
   if($("fieldRows"))$("fieldRows").innerHTML=visibleOps.map(b=>
     '<tr data-board="'+esc(b.board)+'"><td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td>'+
     '<td>'+(b.last_inspection_days===null?"—":fmt(b.last_inspection_days)+" days")+'</td><td>'+(b.crews_needed===null?"—":fmt(b.crews_needed)+" needed")+'</td><td>'+esc(b.notes||"—")+'</td></tr>'
   ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
   document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
-  const opCount=ops.length;
-  const hasSheet=opCount>0;
+  const opCount=ops.length,hasSheet=opCount>0;
   if($("kpiOpBoards"))$("kpiOpBoards").textContent=hasSheet?String(opCount):"—";
   if($("fieldCoverage"))$("fieldCoverage").textContent=hasSheet?opCount+" operational Sheet rows":"Sheet not loaded";
   if($("fieldCapacity"))$("fieldCapacity").textContent=STATE.decision&&STATE.decision.crewsAvailable!=null?STATE.decision.crewsAvailable+" shared crews city-wide (from Sheet)":"Read from operational Sheet";
   if($("kpiOpBoardsNote"))$("kpiOpBoardsNote").textContent=hasSheet?opCount+" Sheet rows · fictional assumptions":"Sheet not loaded";
-  if($("bKpiCount"))$("bKpiCount").textContent=hasSheet?String(visibleOps.length):"—";
-  if($("bKpiSites"))$("bKpiSites").textContent=!hasSheet?"—":visibleOps.some(b=>b.sensitive_sites===null)?"—":fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0));
+  if($("bKpiCount"))$("bKpiCount").textContent=String(visible.length);
+  if($("bKpiSites"))$("bKpiSites").textContent=!hasSheet?"—":visibleOps.some(b=>b.sensitive_sites===null)?"—":fmt(visibleOps.reduce((sum,b)=>sum+(b.sensitive_sites||0),0));
   if($("bKpiCrews"))$("bKpiCrews").textContent=hasSheet&&STATE.decision?String(STATE.decision.crewsAvailable??"—"):"—";
   const oldest=visibleOps.slice().sort((a,b)=>(b.last_inspection_days||0)-(a.last_inspection_days||0))[0];
   if($("bKpiAge"))$("bKpiAge").textContent=hasSheet&&oldest&&oldest.last_inspection_days!==null?oldest.last_inspection_days+" days":"—";
   if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=hasSheet&&oldest?oldest.board:"Inspection data unavailable";
-  if($("respSites"))$("respSites").textContent=hasSheet?fmt(visibleOps.reduce((s,b)=>s+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)":"Unavailable — Sheet not loaded";
+  if($("respSites"))$("respSites").textContent=hasSheet?fmt(visibleOps.reduce((sum,b)=>sum+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)":"Unavailable — Sheet not loaded";
   if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Sheet not loaded";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable===null?"Unavailable — review Sheet":STATE.decision.crewsAvailable+" shared city-wide":"Unavailable — Sheet not loaded";
+  if(window.boardMonitorChart){
+    const chartRows=visible.slice().sort((a,b)=>b.total-a.total);
+    window.boardMonitorChart.data.labels=chartRows.map(b=>b.board);
+    window.boardMonitorChart.data.datasets[0].data=chartRows.map(b=>b.total);
+    window.boardMonitorChart.data.datasets[0].backgroundColor=chartRows.map(b=>board===b.board?"#3f6e2d":"#7f9d6c");
+    window.boardMonitorChart.update();
+  }
 }
 function initPipBoardPicker(){
   const picker=$("pipBoardSelect");
@@ -366,6 +416,7 @@ function applyEvidenceFilters(){
   if($("globalMonthSelect"))$("globalMonthSelect").value=filterState.month||"All";
   if($("globalBoroughSelect"))$("globalBoroughSelect").value=filterState.borough||"All";
   if($("boroughFilter"))$("boroughFilter").value=filterState.borough||"All";
+  if($("boardFilter"))$("boardFilter").value=filterState.board||"";
   if($("pipBoardSelect"))$("pipBoardSelect").value=filterState.board||"";
   const exactCount=()=>{
     if(active.length===0)return RAW_DATA.totalRecords;
@@ -423,19 +474,15 @@ function renderDecisionPanelShell(){
   const page=$("page-response");if(!page)return;
   const head=page.querySelector(".page-head");
   if(head){
-    const title=head.querySelector("h1");if(title)title.textContent="Today’s Decision";
-    const p=head.querySelector("p");if(p)p.textContent="Daily 08:00 ET decision support. Live counts, today’s forecast and Sheet assumptions are checked before ranking.";
+    const title=head.querySelector("h1");if(title)title.textContent="Today’s Response Plan";
+    const p=head.querySelector("p");if(p)p.textContent="A concise view of current priority, crew capacity and the checks behind the recommendation.";
   }
   Array.from(page.children).forEach(el=>{if(!el.classList.contains("page-head"))el.remove();});
   page.insertAdjacentHTML("beforeend",
-    '<article class="panel"><div class="panel-head"><h2>Live input status</h2><span id="decisionAsOf">Checking sources…</span></div><div id="decisionStatus"></div><div class="grid3" id="decisionKpis"></div></article>'+
-    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Priority and crew allocation</h2><span>Policy v1 · 5 steps</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day / P90</th><th>Baseline</th><th>Weather</th><th>Sites / inspection</th><th>Notes</th><th>Final priority</th><th>Crew allocation</th></tr></thead><tbody id="decisionRows"><tr><td colspan="9">Waiting for live sources…</td></tr></tbody></table></div><p class="muted-note">Ranking: final priority → 7-day count ÷ P90 → sensitive sites → days since inspection → board A–Z. High/Medium only; no Watch board receives a crew.</p></article>'+
-    '<article class="panel" style="margin-top:14px"><div class="panel-head"><h2>Decision sequence</h2><span>Applied in order</span></div>'+
-    '<div class="metric-line"><span>01 · Baseline</span><b>7-day live count vs 105-week P75/P90</b></div>'+
-    '<div class="metric-line"><span>02 · Weather</span><b>Same-day forecast maximum below 10°C: lower one level</b></div>'+
-    '<div class="metric-line"><span>03 · Operational notes</span><b>RAISE / LOWER one level; conflicts require review</b></div>'+
-    '<div class="metric-line"><span>04 · Final priority</span><b>Watch / Medium / High after adjustments</b></div>'+
-    '<div class="metric-line"><span>05 · Ranking & crews</span><b>Sort by approved tie-breaks; allocate from the available city-wide crew capacity</b></div></article>');
+    '<article class="panel"><div class="panel-head"><h2>Source checks</h2><span id="decisionAsOf">Checking live sources…</span></div><div id="decisionStatus" class="decision-status"><div class="evidence-warn">Loading NYC 311, forecast and operational Sheet…</div></div></article>'+
+    '<div class="decision-kpi-grid" id="decisionKpis" style="margin-top:12px"></div>'+
+    '<article class="panel" style="margin-top:12px"><div class="panel-head"><h2>Recommended board actions</h2><span>High and Medium priorities first</span></div><div id="decisionSummary"></div><div class="table-wrap"><table class="decision-table"><thead><tr><th>Rank</th><th>Community Board</th><th>7-day complaints</th><th>Priority</th><th>Crew plan</th><th>Why / review</th></tr></thead><tbody id="decisionRows"><tr><td colspan="6">Waiting for live sources…</td></tr></tbody></table></div><p class="decision-footnote">The 7-day count is compared with each Board’s historical P75/P90. Weather and Sheet notes may adjust priority. Crew allocation uses the shared city-wide capacity. A person approves every deployment.</p></article>'+
+    '<details class="panel" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;color:#405b36">How the recommendation is calculated</summary><div class="metric-line"><span>1 · Baseline</span><b>7-day live count vs 105-week P75/P90</b></div><div class="metric-line"><span>2 · Weather</span><b>Forecast maximum below 10°C: lower one level</b></div><div class="metric-line"><span>3 · Operational notes</span><b>RAISE / LOWER one level; conflicts require review</b></div><div class="metric-line"><span>4 · Final priority</span><b>Watch / Medium / High after adjustments</b></div><div class="metric-line"><span>5 · Crew allocation</span><b>High/Medium boards only, within shared capacity</b></div></details>');
 }
 function computeDecision(){
   const baselines={};STATE.baseline.forEach(r=>baselines[normBoard(r.board_clean)]={p75:num(r.p75),p90:num(r.p90),mean:num(r.mean)});
@@ -513,46 +560,41 @@ function computeDecision(){
 }
 function renderDecision(){
   const d=STATE.decision;if(!d)return;
-  const now=etNow();
   const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   const stamp=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"}).format(new Date());
-  if($("decisionAsOf"))$("decisionAsOf").textContent="Refreshed "+stamp+" ET";
+  if($("decisionAsOf"))$("decisionAsOf").textContent="Updated "+stamp+" ET";
   const status=[];
-  status.push('<div class="evidence-good">NYC 311 7-day counts loaded · ending at the latest published rodent record.</div>');
-  if(STATE.live28)status.push('<div class="evidence-good">NYC 311 28-day context loaded.</div>');
-  else status.push('<div class="evidence-warn">28-day context unavailable; this does not block the 7-day priority calculation.</div>');
-  status.push('<div class="evidence-warn">Complaint counts cover the 7 days ending '+esc(STATE.dataThrough||"?")+' (latest rodent record published by NYC 311), not necessarily today.</div>');
-  if(STATE.weather)status.push('<div class="evidence-good">Open-Meteo forecast loaded for '+esc(STATE.weather.date)+': '+fmt(STATE.weather.max)+' °C.</div>');
-  else status.push('<div class="evidence-warn">Open-Meteo forecast unavailable. The weather adjustment was skipped; baseline and operational-note rules still apply.</div>');
-  status.push('<div class="evidence-warn">Operational Sheet fields are fictional scenario assumptions. Do not treat them as verified field records.</div>');
-  if(d.crewError)status.push('<div class="err">Crew data error: '+esc(d.crewErrorReason||"invalid or conflicting crew capacity data")+'. Automatic allocation is stopped.</div>');
-  if(d.crewsAvailable===null)status.push('<div class="err">Crew availability is missing from the Sheet. Automatic allocation is withheld.</div>');
-  if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>REHEARSAL MODE</b> '+(d.rehearsalCrew?"rehearsal_crews replaced the city crew count. ":"")+(d.rehearsalWeather?"rehearsal_weather replaced forecast temperature for one or more boards.":"")+'</div>');
+  status.push('<div class="evidence-good">NYC 311 · latest 7-day counts loaded</div>');
+  status.push(STATE.live28?'<div class="evidence-good">28-day context available</div>':'<div class="evidence-warn">28-day context unavailable (7-day decision can still run)</div>');
+  status.push('<div class="evidence-warn">Counts end '+esc(STATE.dataThrough||"—")+' · latest published record, not necessarily today</div>');
+  status.push(STATE.weather?'<div class="evidence-good">Forecast loaded · '+esc(STATE.weather.date)+' · '+fmt(STATE.weather.max)+'°C</div>':'<div class="evidence-warn">Forecast unavailable · weather adjustment skipped</div>');
+  status.push('<div class="evidence-warn">Sheet field inputs are fictional scenario assumptions</div>');
+  if(d.crewError)status.push('<div class="err">Crew data error: '+esc(d.crewErrorReason||"invalid capacity data")+'. Allocation stopped.</div>');
+  if(d.crewsAvailable===null)status.push('<div class="err">Crew availability missing. Allocation withheld.</div>');
+  if(d.rehearsalCrew||d.rehearsalWeather)status.push('<div class="evidence-warn"><b>Rehearsal mode:</b> '+(d.rehearsalCrew?"crew override ":"")+(d.rehearsalWeather?"weather override":"")+'</div>');
   const et=etNow(),weekday=["Mon","Tue","Wed","Thu","Fri"].includes(et.weekday);
-  if(!weekday)status.push('<div class="evidence-warn">Non-working day in New York. Treat this as a preview, not the formal 08:00 ET working-day review.</div>');
-  else if(et.hour<8)status.push('<div class="evidence-warn">Preview only: the formal decision review is at 08:00 ET on working days.</div>');
-  if(STATE.live7 && Object.values(STATE.live7).reduce((a,b)=>a+b,0)===0)status.push('<div class="evidence-warn">The live 311 query returned zero records across the grouped response. Check the source delay and query before relying on this snapshot.</div>');
+  if(!weekday)status.push('<div class="evidence-warn">Non-working day in New York · preview only</div>');
+  else if(et.hour<8)status.push('<div class="evidence-warn">Before 08:00 ET · preview only</div>');
+  if(STATE.live7&&Object.values(STATE.live7).reduce((a,b)=>a+b,0)===0)status.push('<div class="evidence-warn">The 7-day query returned zero records; verify source timing before relying on this snapshot.</div>');
   if($("decisionStatus"))$("decisionStatus").innerHTML=status.join("");
   if($("decisionKpis"))$("decisionKpis").innerHTML=
-    '<article class="kpi evidence-kpi"><b>'+fmt(d.crewsAvailable??"—")+'</b><span>Shared crews available city-wide</span></article>'+
-    '<article class="kpi evidence-kpi"><b>'+d.rows.filter(r=>r.finalLevel==="High").length+' High · '+d.rows.filter(r=>r.finalLevel==="Medium").length+' Medium</b><span>Final priority levels</span></article>'+
-    '<article class="kpi evidence-kpi"><b>'+d.selected+'</b><span>Boards allocated</span></article>';
-  if($("decisionSummary"))$("decisionSummary").innerHTML='<div class="metric-line"><span>Forecast maximum today</span><b>'+(STATE.weather?STATE.weather.max.toFixed(1)+" °C":"Unavailable")+'</b></div>'+
-    '<div class="metric-line"><span>Crews remaining</span><b>'+fmt(d.crewsLeft)+'</b></div>'+
-    '<div class="metric-line"><span>High/Medium boards not allocated</span><b>'+d.unmet+'</b></div>'+
-    '<div class="muted-note">Review date: '+esc(date)+' · Decision time: 08:00 New York local time, Monday–Friday.</div>';
+    '<div class="decision-kpi"><b>'+fmt(d.crewsAvailable??"—")+'</b><span>Shared crews available</span></div>'+
+    '<div class="decision-kpi"><b>'+d.rows.filter(r=>r.finalLevel==="High").length+' High · '+d.rows.filter(r=>r.finalLevel==="Medium").length+' Medium</b><span>Boards above Watch</span></div>'+
+    '<div class="decision-kpi"><b>'+d.selected+'</b><span>Boards allocated</span></div>';
+  if($("decisionSummary"))$("decisionSummary").innerHTML=
+    '<div class="decision-summary-grid">'+
+    '<div class="decision-summary-item"><span>Crews remaining</span><b>'+fmt(d.crewsLeft)+'</b></div>'+
+    '<div class="decision-summary-item"><span>High / Medium not allocated</span><b>'+d.unmet+'</b></div>'+
+    '<div class="decision-summary-item"><span>Review date</span><b>'+esc(date)+'</b></div></div>';
   if($("decisionRows"))$("decisionRows").innerHTML=d.rows.map((r,i)=>{
-    const priority='<span class="pill '+esc(r.finalLevel)+'">'+esc(r.finalLevel)+'</span>';
-    const allocation=r.assigned?'<b>'+r.assigned+' crew(s) allocated</b>':r.finalLevel==="Watch"?"Not eligible":r.manualReview?"Manual review":d.crewError?"Stopped — crew data error":r.finalLevel==="High"||r.finalLevel==="Medium"?"Needs "+(r.need??"—")+" crew(s) · not allocated":"—";
-    const note=r.manualReview?'<span class="pill amber">Review</span> '+esc(r.missing.join("; ")):esc(r.note||"—");
+    const allocation=r.assigned?r.assigned+" crew(s)":r.finalLevel==="Watch"?"No deployment":r.manualReview?"Manual review":d.crewError?"Stopped":r.finalLevel==="High"||r.finalLevel==="Medium"?"Needs "+(r.need??"—")+" crew(s)":"—";
+    const why=r.manualReview?r.missing.join("; "):[r.weatherReason,r.note||null,r.baseLevel===r.finalLevel?null:"Adjusted from "+r.baseLevel].filter(Boolean).join(" · ")||"No adjustment";
     return '<tr><td>'+(i+1)+'</td><td><b>'+esc(r.board)+'</b><div class="muted-note">'+esc(r.borough)+'</div></td>'+
-      '<td>'+fmt(r.n7)+' / '+(r.p90===null?"—":r.p90)+'<div class="muted-note">ratio '+r.ratio.toFixed(2)+' · 28-day context: '+fmt(r.n28)+'</div></td>'+
-      '<td>'+esc(r.baseLevel)+'<div class="muted-note">P75 '+(r.p75??"—")+'</div></td>'+
-      '<td>'+esc(r.weatherReason)+(r.weatherOverride!==null?'<div class="muted-note">Rehearsal override</div>':"") + '</td>'+
-      '<td>'+(r.site===null?"—":fmt(r.site))+' sites<div class="muted-note">'+(r.age===null?"inspection age —":fmt(r.age)+" days since inspection")+'</div></td>'+
-      '<td>'+note+'</td><td>'+priority+'<div class="muted-note">'+esc(r.baseLevel===r.finalLevel?"No priority change":"Adjusted from "+r.baseLevel)+'</div></td><td>'+allocation+'</td></tr>';
+      '<td><b>'+fmt(r.n7)+'</b><div class="muted-note">P75 '+(r.p75??"—")+' · P90 '+(r.p90??"—")+'</div></td>'+
+      '<td><span class="priority-pill '+esc(r.finalLevel)+'">'+esc(r.finalLevel)+'</span></td>'+
+      '<td>'+esc(allocation)+'</td><td>'+esc(why)+'</td></tr>';
   }).join("");
-  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="9">Allocation withheld: crew data error ('+esc(d.crewErrorReason||"invalid or conflicting crew capacity data")+'). Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.baseLevel)+'</td><td>'+esc(r.weatherReason)+'</td><td>'+(r.site===null?"—":fmt(r.site))+' / '+(r.age===null?"—":fmt(r.age))+'</td><td>'+esc(r.note)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td></tr>').join("");
+  if(d.crewError&&$("decisionRows"))$("decisionRows").innerHTML='<tr><td colspan="6">Allocation withheld: '+esc(d.crewErrorReason||"crew data error")+'. Review the source Sheet.</td></tr>'+d.rows.map(r=>'<tr><td>—</td><td>'+esc(r.board)+'</td><td>'+fmt(r.n7)+'</td><td>'+esc(r.finalLevel)+'</td><td>Not allocated</td><td>'+esc(r.missing.join("; "))+'</td></tr>').join("");
 }
 async function loadOperationalAndLive(){
   const status=$("decisionStatus");
@@ -627,6 +669,7 @@ async function loadEverything(){
     Object.values(charts).forEach(c=>{if(c&&typeof c.destroy==="function")c.destroy();});
     Object.keys(charts).forEach(k=>delete charts[k]);
     initCharts();
+    initBoardMonitorChart();
     window.applyCrossFilters=applyEvidenceFilters;
     applyEvidenceFilters();
     renderEvidencePage();
