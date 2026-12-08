@@ -195,6 +195,10 @@ async function refreshLiveAnalytics(manual){
       window.boardMonitorChart.data.datasets[0].data=rows.map(b=>filterState.month?b.monthly[LIVE_MONTHS.indexOf(filterState.month)]:b.total);
       window.boardMonitorChart.update();
     }
+    const boardTitle=$("boardMonitorTitle");
+    if(boardTitle)boardTitle.textContent=filterState.month?"Live NYC 311 complaints by Board · "+filterState.month:"Live NYC 311 complaints by Community Board";
+    const boardNote=$("boardMonitorNote");
+    if(boardNote)boardNote.textContent="Live NYC 311 complaint counts from the API. Mean/week, P75 and P90 remain historical baseline metrics.";
     const label="LIVE · updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     setLiveStatus("live",label,STATE.liveAnalytics.loadedAt);
     const latestNote=$("liveDataNote");
@@ -603,6 +607,20 @@ function initPipBoardPicker(){
 }
 function updateCrossFilterChartData(){
   if(!STATE.evidence||!charts.monthly)return;
+  // Once the live API has loaded, never overwrite its chart values with the saved snapshot.
+  // Filter changes schedule a fresh server-side aggregation; the live response updates all charts.
+  if(STATE.liveAnalytics){
+    const liveScope=filterState.board||filterState.borough||"NYC";
+    const typeNote=document.querySelector("#panel-types .legend-note");
+    if(typeNote)typeNote.textContent="Live NYC 311 descriptor totals · "+liveScope+" · updated "+STATE.liveAnalytics.loadedAt.toLocaleTimeString()+".";
+    const monthNote=document.querySelector("#panel-monthly .legend-note");
+    if(monthNote)monthNote.textContent="Live NYC 311 complaints by calendar month · "+liveScope+".";
+    const weekdayNote=$("weekdayChart")?.closest(".panel")?.querySelector(".legend-note");
+    if(weekdayNote)weekdayNote.textContent="Live NYC 311 complaint totals by weekday · "+liveScope+".";
+    const boroughNote=document.querySelector("#panel-borough .legend-note");
+    if(boroughNote)boroughNote.textContent="Live NYC 311 complaint totals by Borough · "+liveScope+".";
+    return;
+  }
   const e=STATE.evidence;
   const geoBoards=RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board));
   const hasGeo=!!(filterState.borough||filterState.board);
