@@ -537,6 +537,9 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
               <span>Reset Data</span>
               <span class="reset-badge" id="resetBadge" style="display:none">0</span>
             </button>
+            <button type="button" class="leaf-reset-btn" id="actionBriefBtn" style="background:#3f6136;" title="Quick summary of today's required actions">
+              <span>&#9889; Today&rsquo;s Action Brief</span>
+            </button>
           </div>
         </div>
 
@@ -728,51 +731,40 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
       <section class="page" id="page-boards">
         <div class="page-head">
           <div>
-            <div class="eyebrow">Community board view</div>
+            <div class="eyebrow">Community board inspector</div>
             <h1>Board Monitoring</h1>
-            <p>Historical thresholds for all 59 Community Boards. *Sensitive-site and inspection values are illustrative Sheet assumptions.</p>
+            <p>Select a borough and a community board to inspect its historical profile and threshold levels.</p>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="boroughFilter" class="pill-select">
-              <option value="All">All boroughs</option>
-              <option value="MANHATTAN">MANHATTAN</option>
-              <option value="BROOKLYN">BROOKLYN</option>
-              <option value="QUEENS">QUEENS</option>
-              <option value="BRONX">BRONX</option>
-              <option value="STATEN ISLAND">STATEN ISLAND</option>
-            </select>
-            <button type="button" class="leaf-reset-btn" onclick="resetAllFilters()">Reset Data ↺</button>
-          </div>
+          <button type="button" class="leaf-reset-btn" id="bmResetBtn">Reset Selection &#8634;</button>
         </div>
-        <div class="kpis">
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCount">—</div><div class="kpi-label">Boards in view</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiSites">—</div><div class="kpi-label">Sensitive sites</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiCrews">—</div><div class="kpi-label">Crews available</div></div></article>
-          <article class="kpi"><div class="kpi-body"><div class="kpi-value" id="bKpiAge">—</div><div class="kpi-label" id="bKpiAgeNote">Inspection data loads from Sheet</div></div></article>
-        </div>
-        <article class="panel">
-          <div class="panel-head"><h2>Operational board register</h2><span>Click row to cross-filter</span></div>
-          <div class="table-tools">
-            <input id="boardSearch" placeholder="Search board or note…">
-            <span class="legend-note">Click a board row to link with Response Planning & Field Ops.</span>
+
+        <article class="panel" style="margin-bottom:14px">
+          <div class="panel-head">
+            <h2>Select area</h2>
+            <span id="bmScopeBadge">59 boards across 5 boroughs</span>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Community board</th>
-                  <th>Borough</th>
-                  <th>Sensitive sites*</th>
-                  <th>Days since inspection*</th>
-                  <th>Baseline P75</th>
-                  <th>Baseline P90</th>
-                  <th>Notes</th>
-                </tr>
-              </thead>
-              <tbody id="boardRows"></tbody>
-            </table>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <div>
+              <label for="bmBoroughSelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)">1. Borough (Area)</label>
+              <select id="bmBoroughSelect" class="pill-select" style="width:100%">
+                <option value="">Choose a borough&hellip;</option>
+                <option value="BROOKLYN">Brooklyn (18 boards)</option>
+                <option value="MANHATTAN">Manhattan (12 boards)</option>
+                <option value="QUEENS">Queens (14 boards)</option>
+                <option value="BRONX">Bronx (12 boards)</option>
+                <option value="STATEN ISLAND">Staten Island (3 boards)</option>
+              </select>
+            </div>
+            <div>
+              <label for="bmBoardSelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)">2. Community Board (Sub-area)</label>
+              <select id="bmBoardSelect" class="pill-select" style="width:100%" disabled>
+                <option value="">Choose a borough first&hellip;</option>
+              </select>
+            </div>
           </div>
         </article>
+
+        <div id="bmViewport"></div>
       </section>
 
       <!-- PAGE 4: RESPONSE PLANNING -->
@@ -942,6 +934,15 @@ tbody tr.row-selected{background:rgba(116,146,94,.24);font-weight:700}
       </section>
 
       <div class="footer">RODENT WATCH · Professional Operations Intelligence<br>AI can make mistakes; a person makes the final decision. · Not for live dispatch<br>Sheet values (sensitive sites, inspection age, crews, notes) are assumptions (fictional). · Weather data by Open-Meteo.com</div>
+    </div>
+  <div id="actionBriefModal" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(20,28,18,.48);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+      <div class="panel" style="max-width:640px;width:100%;max-height:85vh;overflow:auto;position:relative;">
+        <div class="panel-head">
+          <h2>Today&rsquo;s Action Brief</h2>
+          <button type="button" id="closeActionBriefBtn" class="pill gray" style="border:0;">&#10005; Close</button>
+        </div>
+        <div id="actionBriefBody"></div>
+      </div>
     </div>
   </main>
 
@@ -1626,13 +1627,14 @@ globalBoroughSel.addEventListener("change", e => {
 });
 
 const boardBoroughSel = document.getElementById("boroughFilter");
-boardBoroughSel.addEventListener("change", e => {
+if(boardBoroughSel) boardBoroughSel.addEventListener("change", e => {
   filterState.borough = e.target.value === "All" ? null : e.target.value;
   filterState.board = null;
   applyCrossFilters();
 });
 
-document.getElementById("boardSearch").addEventListener("input", () => applyCrossFilters());
+const boardSearchEl = document.getElementById("boardSearch");
+if(boardSearchEl) boardSearchEl.addEventListener("input", () => applyCrossFilters());
 
 function showPage(name){
   document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
