@@ -1588,6 +1588,7 @@ function toggleFilter(key, value){
       const found = RAW_DATA.boards.find(b => b.board === value);
       if(found) filterState.borough = found.borough;
     }
+    if(key === "borough") filterState.board = null;
   }
   applyCrossFilters();
 }
