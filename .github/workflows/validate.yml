@@ -22,5 +22,7 @@ jobs:
           python-version: "3.12"
       - name: Check dashboard JavaScript syntax
         run: node --check rodent-watch-enhancements.js
+      - name: Check evidence builder syntax
+        run: python -m py_compile build_evidence.py
       - name: Validate historical evidence and board baselines
         run: python scripts/validate_data.py
