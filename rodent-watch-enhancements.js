@@ -494,7 +494,7 @@ function initBoardMonitorChart(){
   if(window.boardMonitorChart)window.boardMonitorChart.destroy();
   const metric=b=>filterState.month?Number(b.monthly[RAW_DATA.months.indexOf(filterState.month)]||0):b.total;
   const rows=RAW_DATA.boards.slice().sort((a,b)=>metric(b)-metric(a));
-  window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(metric),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" historical complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  window.boardMonitorChart=new Chart(canvas,{type:"bar",data:{labels:rows.map(b=>b.board),datasets:[{data:rows.map(metric),backgroundColor:rows.map(b=>filterState.board===b.board?"#3f6e2d":"#7f9d6c"),borderRadius:5,maxBarThickness:24}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,onClick:(_,elements)=>{if(elements.length)toggleFilter("board",rowsForChart()[elements[0].index].board);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)+" complaints · click to select"}}},scales:{x:{beginAtZero:true,grid:{color:"rgba(92,114,88,.12)"}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
   function rowsForChart(){return RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).sort((a,b)=>metric(b)-metric(a));}
 }
 function renderBoardAndFieldTables(){
@@ -513,10 +513,10 @@ function renderBoardAndFieldTables(){
       const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
       const monthTotal=monthIndex>=0?rows.reduce((sum,r)=>sum+Number(r.monthly?.[monthIndex]||0),0):null;
       return '<details class="borough-group" open>'+
-        '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(monthIndex>=0?monthTotal:total)+' '+(monthIndex>=0?"complaints in "+esc(filterState.month):"historical complaints")+'</span></summary>'+
+        '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(monthIndex>=0?monthTotal:total)+' '+(monthIndex>=0?"complaints in "+esc(filterState.month):(STATE.liveAnalytics?"live complaints":"historical complaints"))+'</span></summary>'+
         '<div class="board-card-grid">'+rows.map(b=>{
           const value=monthIndex>=0?Number(b.monthly?.[monthIndex]||0):b.total;
-          const label=monthIndex>=0?filterState.month+" complaints":"historical complaints";
+          const label=monthIndex>=0?filterState.month+" complaints":(STATE.liveAnalytics?"live complaints":"historical snapshot");
           return '<button type="button" class="board-mini-card '+(board===b.board?"selected":"")+'" data-board="'+esc(b.board)+'" aria-pressed="'+(board===b.board?'true':'false')+'">'+
             '<span class="board-mini-name">'+esc(b.board)+'</span><span class="board-mini-total">'+fmt(value)+'</span>'+
             '<span class="board-mini-caption">'+esc(label)+'</span>'+
