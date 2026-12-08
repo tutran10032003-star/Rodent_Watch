@@ -99,6 +99,140 @@ async function complaintCounts(days,endIso){
   });
   return out;
 }
+
+const LIVE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const LIVE_DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+let liveRefreshTimer=null,liveRefreshSequence=0;
+function liveWhere(excludeKey){
+  const clauses=["complaint_type='Rodent'"];
+  const f=filterState;
+  if(f.month&&excludeKey!=="month")clauses.push("date_extract_m(created_date)="+(LIVE_MONTHS.indexOf(f.month)+1));
+  if(f.type&&excludeKey!=="type")clauses.push("descriptor='"+String(f.type).replace(/'/g,"''")+"'");
+  if(f.borough&&excludeKey!=="borough")clauses.push("borough='"+String(f.borough).replace(/'/g,"''")+"'");
+  if(f.weekday&&excludeKey!=="weekday")clauses.push("date_extract_dow(created_date)="+LIVE_DAYS.indexOf(f.weekday));
+  if(f.board&&excludeKey!=="board"){
+    const m=String(f.board).match(/^(MANHATTAN|BRONX|BROOKLYN|QUEENS|STATEN ISLAND) (\d{2})$/);
+    if(m)clauses.push("community_board='"+m[2]+" "+m[1]+"'");
+  }
+  return clauses.join(" AND ");
+}
+async function liveAggregate(select,group,excludeKey,limit=500){
+  const params=new URLSearchParams({"$select":select,"$where":liveWhere(excludeKey),"$group":group,"$limit":String(limit)});
+  return getJSON(NYC_311+"?"+params.toString());
+}
+async function liveCountAll(){
+  const params=new URLSearchParams({"$select":"count(*) as n","$where":liveWhere(null)});
+  const rows=await getJSON(NYC_311+"?"+params.toString());
+  return Number(rows?.[0]?.n||0);
+}
+function setLiveStatus(state,message,updatedAt){
+  const el=$("liveDataStatus");
+  if(!el)return;
+  el.dataset.state=state;
+  el.textContent=message;
+  el.title=updatedAt?"Last successful API refresh: "+updatedAt.toLocaleString():"NYC Open Data API";
+  el.style.color=state==="live"?"#2f6d35":state==="loading"?"#89621d":"#a43e32";
+}
+function scheduleLiveAnalyticsRefresh(){
+  if(liveRefreshTimer)clearTimeout(liveRefreshTimer);
+  liveRefreshTimer=setTimeout(()=>refreshLiveAnalytics(false),300);
+}
+async function refreshLiveAnalytics(manual){
+  if(!STATE.evidence)return;
+  const sequence=++liveRefreshSequence;
+  setLiveStatus("loading",manual?"Refreshing NYC 311…":"Updating live NYC 311…");
+  const button=$("refreshLiveBtn");
+  if(button){button.disabled=true;button.textContent="Refreshing…";}
+  try{
+    const latest=await latestRodentTime();
+    const [total,typeRows,monthRows,boroughRows,weekdayRows,boardRows,boardMonthRows]=await Promise.all([
+      liveCountAll(),
+      liveAggregate("descriptor,count(*) as n","descriptor","type",100),
+      liveAggregate("date_extract_m(created_date) as month,count(*) as n","date_extract_m(created_date)","month",12),
+      liveAggregate("borough,count(*) as n","borough","borough",20),
+      liveAggregate("date_extract_dow(created_date) as weekday,count(*) as n","date_extract_dow(created_date)","weekday",7),
+      liveAggregate("community_board,count(*) as n","community_board","board",100),
+      liveAggregate("community_board,date_extract_m(created_date) as month,count(*) as n","community_board,date_extract_m(created_date)","board",1000)
+    ]);
+    if(sequence!==liveRefreshSequence)return;
+    const byMonth=Array(12).fill(0);
+    monthRows.forEach(r=>{const i=Number(r.month)-1;if(i>=0&&i<12)byMonth[i]=Number(r.n||0);});
+    const byWeek=Array(7).fill(0);
+    weekdayRows.forEach(r=>{const i=Number(r.weekday);if(i>=0&&i<7)byWeek[i]=Number(r.n||0);});
+    const byType=typeRows.filter(r=>r.descriptor).sort((a,b)=>Number(b.n)-Number(a.n));
+    const byBorough=boroughRows.filter(r=>r.borough&&r.borough!=="Unspecified").sort((a,b)=>Number(b.n)-Number(a.n));
+    const boardMap={};
+    boardRows.forEach(r=>{const b=normBoard(r.community_board);if(b)boardMap[b]=Number(r.n||0);});
+    const boardMonthly={};
+    boardMonthRows.forEach(r=>{
+      const b=normBoard(r.community_board),m=Number(r.month)-1;
+      if(!b||m<0||m>11)return;
+      if(!boardMonthly[b])boardMonthly[b]=Array(12).fill(0);
+      boardMonthly[b][m]=Number(r.n||0);
+    });
+    RAW_DATA.totalRecords=total;
+    RAW_DATA.types=byType.map(r=>r.descriptor);
+    RAW_DATA.typeValues=byType.map(r=>Number(r.n||0));
+    RAW_DATA.monthValues=byMonth;
+    RAW_DATA.monthPooled=byMonth;
+    RAW_DATA.boroughs=byBorough.map(r=>r.borough);
+    RAW_DATA.boroughShares=Object.fromEntries(byBorough.map(r=>[r.borough,total?Number(r.n)/total:0]));
+    RAW_DATA.weekdayAvg=byWeek;
+    RAW_DATA.weekdays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    RAW_DATA.boards=RAW_DATA.boards.map(b=>({...b,total:boardMap[b.board]||0,monthly:boardMonthly[b.board]||Array(12).fill(0)}));
+    RAW_DATA.boardTotals=boardMap;
+    STATE.liveAnalytics={loadedAt:new Date(),dataThrough:latest,total,types:byType,months:byMonth,boroughs:byBorough,weekdays:byWeek,boards:boardMap,boardMonthly};
+    STATE.dataThrough=latest;
+    if(charts.type){charts.type.data.labels=RAW_DATA.types;charts.type.data.datasets[0].data=RAW_DATA.typeValues;charts.type.update();}
+    if(charts.monthly){charts.monthly.data.datasets[0].data=byMonth;charts.monthly.update();}
+    if(charts.season){charts.season.data.datasets[0].data=byMonth;charts.season.update();}
+    if(charts.borough){charts.borough.data.labels=RAW_DATA.boroughs.map(b=>b==="STATEN ISLAND"?"STATEN ISL.":b);charts.borough.data.datasets[0].data=byBorough.map(r=>Number(r.n||0));charts.borough.update();}
+    if(charts.weekday){charts.weekday.data.labels=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];charts.weekday.data.datasets[0].data=[byWeek[1],byWeek[2],byWeek[3],byWeek[4],byWeek[5],byWeek[6],byWeek[0]];charts.weekday.update();}
+    if(charts.crew){charts.crew.data.labels=RAW_DATA.boards.map(b=>b.board);charts.crew.data.datasets[0].data=RAW_DATA.boards.map(b=>b.total);charts.crew.update();}
+    if(window.boardMonitorChart){
+      const rows=RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).sort((a,b)=>(filterState.month?b.monthly[LIVE_MONTHS.indexOf(filterState.month)]-a.monthly[LIVE_MONTHS.indexOf(filterState.month)]:b.total-a.total));
+      window.boardMonitorChart.data.labels=rows.map(b=>b.board);
+      window.boardMonitorChart.data.datasets[0].data=rows.map(b=>filterState.month?b.monthly[LIVE_MONTHS.indexOf(filterState.month)]:b.total);
+      window.boardMonitorChart.update();
+    }
+    const label="LIVE · updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    setLiveStatus("live",label,STATE.liveAnalytics.loadedAt);
+    const latestNote=$("liveDataNote");
+    if(latestNote)latestNote.textContent="Live NYC Open Data · "+fmt(total)+" Rodent complaints matching current filters · latest published record "+latest+" · refreshed "+STATE.liveAnalytics.loadedAt.toLocaleString();
+    if($("kpiRecords"))$("kpiRecords").textContent=fmt(total);
+    if($("kpiRecordsNote"))$("kpiRecordsNote").textContent="Live NYC 311 API · latest published record "+latest;
+    if($("kpiCategories"))$("kpiCategories").textContent=String(filterState.type?1:RAW_DATA.types.length);
+    if($("kpiCategoriesNote"))$("kpiCategoriesNote").textContent=filterState.type||"Live descriptors";
+    if($("kpiResBoards"))$("kpiResBoards").textContent=String(filterState.board?1:RAW_DATA.boards.filter(b=>!filterState.borough||b.borough===filterState.borough).length);
+    if($("kpiResBoardsNote"))$("kpiResBoardsNote").textContent=filterState.borough||"All five boroughs · live";
+    const noteTexts={
+      type:"Live NYC 311 descriptor totals. Each chart excludes its own selected filter and respects the other active filters.",
+      month:"Live NYC 311 complaint totals by calendar month (all available years). Click a month to filter.",
+      weekday:"Live NYC 311 complaint totals by weekday (Mon–Sun). Click a day to filter.",
+      borough:"Live NYC 311 complaint totals by Borough. Click a bar to filter.",
+      board:"Live NYC 311 complaint totals by Community Board. Historical P75/P90 thresholds remain a separate baseline."
+    };
+    const noteMap=[["#panel-types .legend-note",noteTexts.type],["#panel-monthly .legend-note",noteTexts.month],["#page-analytics .grid2 .panel .legend-note",noteTexts.weekday],["#panel-borough .legend-note",noteTexts.borough]];
+    noteMap.forEach(([sel,txt])=>{const el=document.querySelector(sel);if(el)el.textContent=txt;});
+    const header=$("page-analytics")?.querySelector(".page-head p");
+    if(header)header.textContent="Live NYC 311 data. Every chart cross-filters through the API; historical threshold baselines are labelled separately.";
+    const evidenceAlert=$("dynamicAlerts");
+    if(evidenceAlert)evidenceAlert.innerHTML='<div class="alert green"><div>✓</div><div><b>Live NYC 311 connected</b>'+fmt(total)+' Rodent complaints match the current filters. Latest published record: '+esc(latest)+'. Refreshed '+esc(STATE.liveAnalytics.loadedAt.toLocaleString())+'.</div></div><div class="alert"><div>i</div><div><b>Historical thresholds remain historical</b>Board P75/P90 values come from the separate 105-week baseline; they are not live counts.</div></div><div class="alert"><div>!</div><div><b>Operational inputs</b>Sheet fields are fictional coursework assumptions, not verified field records.</div></div>';
+    renderBoardAndFieldTables();
+    if(manual&&$("decisionStatus"))$("decisionStatus").insertAdjacentHTML("afterbegin",'<div class="evidence-good">NYC 311 live analytics refreshed successfully at '+esc(STATE.liveAnalytics.loadedAt.toLocaleString())+'.</div>');
+  }catch(error){
+    if(sequence!==liveRefreshSequence)return;
+    STATE.liveAnalyticsError=error.message||String(error);
+    setLiveStatus("error","LIVE DATA ERROR · snapshot shown");
+    const note=$("liveDataNote");
+    if(note)note.textContent="NYC 311 live refresh failed: "+STATE.liveAnalyticsError+". Displayed charts may be the saved historical snapshot; they are not live.";
+    const alert=$("dynamicAlerts");
+    if(alert)alert.insertAdjacentHTML("afterbegin",'<div class="alert red"><div>!</div><div><b>Live API refresh failed</b>'+esc(STATE.liveAnalyticsError)+'. Do not treat the displayed historical charts as live data.</div></div>');
+  }finally{
+    if(sequence===liveRefreshSequence&&button){button.disabled=false;button.textContent="↻ Refresh live data";}
+  }
+}
+
 function shiftLevel(level,delta){
   return LEVELS[Math.max(0,Math.min(2,LEVELS.indexOf(level)+delta))];
 }
@@ -198,6 +332,7 @@ function loadHistoricalIntoDashboard(evidence, baseline){
     window.scrollTo({top:0,behavior:"smooth"});
   };
   const takeActionBtn=$("takeActionBtn"),briefTakeActionBtn=$("actionBriefTakeActionBtn");
+  const refreshLiveBtn=$("refreshLiveBtn");if(refreshLiveBtn)refreshLiveBtn.addEventListener("click",()=>refreshLiveAnalytics(true));
   if(takeActionBtn)takeActionBtn.addEventListener("click",goToTakeAction);
   if(briefTakeActionBtn)briefTakeActionBtn.addEventListener("click",goToTakeAction);
   const oldTypeCards=$("categoryKpis");
@@ -540,6 +675,7 @@ function applyEvidenceFilters(){
   if(reset)reset.classList.toggle("has-active",active.length>0);
   if(badge){badge.style.display=active.length?"inline-block":"none";badge.textContent=String(active.length);}
   updateCrossFilterChartData();
+  scheduleLiveAnalyticsRefresh();
   if(charts.monthly){
     charts.monthly.data.datasets[0].pointRadius=RAW_DATA.months.map(m=>filterState.month===m?7:4);
     charts.monthly.update();
@@ -795,6 +931,7 @@ async function loadEverything(){
     if(alerts)alerts.innerHTML='<div class="alert red"><div>!</div><div><b>Historical evidence failed to load.</b>'+esc(e.message)+'</div></div>';
   }
   await loadOperationalAndLive();
+  await refreshLiveAnalytics(false);
   renderEvidencePage();
 }
 window.askPip=async function(q){
