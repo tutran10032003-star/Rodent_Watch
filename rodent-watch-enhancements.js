@@ -347,18 +347,19 @@ function initBoardMonitorChart(){
 function renderBoardAndFieldTables(){
   const borough=filterState.borough;
   const board=filterState.board;
-  const visible=RAW_DATA.boards.filter(b=>!borough||b.borough===borough);
+  // Board Monitoring is intentionally empty until an area is chosen.
+  const visible=borough?RAW_DATA.boards.filter(b=>b.borough===borough):[];
   const groups={};
   visible.forEach(b=>(groups[b.borough]||(groups[b.borough]=[])).push(b));
   const groupHost=$("boardGroups");
   if(groupHost){
     const order=["MANHATTAN","BRONX","BROOKLYN","QUEENS","STATEN ISLAND"];
-    groupHost.innerHTML=order.filter(name=>groups[name]?.length).map(name=>{
+    groupHost.innerHTML=borough?order.filter(name=>groups[name]?.length).map(name=>{
       const rows=groups[name].slice().sort((a,b)=>a.board.localeCompare(b.board));
       const total=rows.reduce((sum,r)=>sum+r.total,0);
       const monthIndex=filterState.month?RAW_DATA.months.indexOf(filterState.month):-1;
       const monthTotal=monthIndex>=0?rows.reduce((sum,r)=>sum+Number(r.monthly?.[monthIndex]||0),0):null;
-      return '<details class="borough-group" '+(borough===name?"open":"")+'>'+
+      return '<details class="borough-group" open>'+
         '<summary><span class="borough-name">'+esc(name)+'</span><span class="borough-meta">'+rows.length+' boards · '+fmt(monthIndex>=0?monthTotal:total)+' '+(monthIndex>=0?"complaints in "+esc(filterState.month):"historical complaints")+'</span></summary>'+
         '<div class="board-card-grid">'+rows.map(b=>{
           const value=monthIndex>=0?Number(b.monthly?.[monthIndex]||0):b.total;
@@ -368,7 +369,7 @@ function renderBoardAndFieldTables(){
             '<span class="board-mini-caption">'+esc(label)+'</span>'+
             '<span class="board-mini-stats"><span>Mean / wk <b>'+(b.mean??"—")+'</b></span><span>P75 <b>'+(b.p75??"—")+'</b></span><span>P90 <b>'+(b.p90??"—")+'</b></span></span></button>';
         }).join("")+'</div></details>';
-    }).join("")||'<div class="empty-state">No matching Community Boards.</div>';
+    }).join(""):'<div class="empty-state" style="padding:18px 4px;color:var(--muted)">Choose a Borough above to load its Community Boards and historical data. Select a Board to narrow the view further.</div>';
     groupHost.querySelectorAll("[data-board]").forEach(el=>el.addEventListener("click",()=>toggleFilter("board",el.dataset.board)));
   }
   const boroSelect=$("bmBoroughSelect"),boardSelect=$("bmBoardSelect");
@@ -381,12 +382,9 @@ function renderBoardAndFieldTables(){
       :'<option value="">Choose a borough first…</option>';
     boardSelect.value=board||"";
   }
-  if($("bmScopeBadge")){
-    const count=visible.length;
-    $("bmScopeBadge").textContent=board?board+" · "+borough:borough?count+" boards in "+borough:"59 boards across 5 boroughs";
-  }
-  if($("bmGroupTitle"))$("bmGroupTitle").textContent=borough?borough+" · Community Boards":"Community Boards by Borough";
-  if($("boardViewCount"))$("boardViewCount").textContent=visible.length+" of "+RAW_DATA.boards.length+" boards";
+  if($("bmScopeBadge"))$("bmScopeBadge").textContent=board?board+" · "+borough:borough?visible.length+" boards in "+borough:"Choose a Borough to begin";
+  if($("bmGroupTitle"))$("bmGroupTitle").textContent=borough?borough+" · Community Boards":"Select a Borough to view Boards";
+  if($("boardViewCount"))$("boardViewCount").textContent=borough?visible.length+" of "+RAW_DATA.boards.length+" boards":"No area selected";
   const chartPanel=$("boardMonitorPanel");
   if(chartPanel){chartPanel.style.display=borough?"block":"none";if(borough&&window.boardMonitorChart)window.boardMonitorChart.resize();}
   if(window.boardMonitorChart){
@@ -407,7 +405,7 @@ function renderBoardAndFieldTables(){
   if($("fieldRows"))$("fieldRows").innerHTML=visibleOps.map(b=>
     '<tr data-board="'+esc(b.board)+'"><td><b>'+esc(b.board)+'</b></td><td>'+esc(b.borough)+'</td>'+
     '<td>'+(b.last_inspection_days===null?"—":fmt(b.last_inspection_days)+" days")+'</td><td>'+(b.crews_needed===null?"—":fmt(b.crews_needed)+" needed")+'</td><td>'+esc(b.notes||"—")+'</td></tr>'
-  ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">Sheet data not loaded or no matching board</td></tr>';
+  ).join("")||'<tr><td colspan="5" style="text-align:center;padding:20px">'+(borough?"Sheet data not loaded or no matching operational row":"Choose a Borough above to filter operational rows")+'</td></tr>';
   document.querySelectorAll("#fieldRows tr[data-board]").forEach(tr=>tr.addEventListener("click",()=>toggleFilter("board",tr.dataset.board)));
   const opCount=ops.length,hasSheet=opCount>0;
   if($("kpiOpBoards"))$("kpiOpBoards").textContent=hasSheet?String(opCount):"—";
@@ -421,7 +419,7 @@ function renderBoardAndFieldTables(){
   if($("bKpiAge"))$("bKpiAge").textContent=hasSheet&&oldest&&oldest.last_inspection_days!==null?oldest.last_inspection_days+" days":"—";
   if($("bKpiAgeNote"))$("bKpiAgeNote").textContent=hasSheet&&oldest?oldest.board:"Inspection data unavailable";
   if($("respSites"))$("respSites").textContent=hasSheet?fmt(visibleOps.reduce((sum,b)=>sum+(b.sensitive_sites||0),0))+" across "+visibleOps.length+" Sheet board(s)":"Unavailable — Sheet not loaded";
-  if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Sheet not loaded";
+  if($("respBoards"))$("respBoards").textContent=hasSheet?visibleOps.length+" fictional operational rows":"Unavailable — Sheet not loaded";
   if($("respCrews"))$("respCrews").textContent=STATE.decision?STATE.decision.crewsAvailable===null?"Unavailable — review Sheet":STATE.decision.crewsAvailable+" shared city-wide":"Unavailable — Sheet not loaded";
 }
 
@@ -449,6 +447,51 @@ function initPipBoardPicker(){
     }
     applyEvidenceFilters();
   };
+}
+function updateCrossFilterChartData(){
+  if(!STATE.evidence||!charts.monthly)return;
+  const e=STATE.evidence;
+  const geoBoards=RAW_DATA.boards.filter(b=>(!filterState.borough||b.borough===filterState.borough)&&(!filterState.board||b.board===filterState.board));
+  const hasGeo=!!(filterState.borough||filterState.board);
+  const monthNote=document.querySelector("#page-analytics .grid2 .panel .legend-note");
+  const seasonNote=document.querySelector("#seasonChart")?.parentElement?.nextElementSibling;
+  const weekdayNote=document.querySelector("#weekdayChart")?.parentElement?.nextElementSibling;
+  if(hasGeo){
+    const monthly=RAW_DATA.months.map((_,i)=>geoBoards.reduce((sum,b)=>sum+Number(b.monthly?.[i]||0),0));
+    charts.monthly.data.datasets[0].data=monthly;
+    charts.season.data.datasets[0].data=monthly;
+    const descriptorTotals={};
+    geoBoards.forEach(b=>{
+      const map=e.board_descriptor?.[b.board]||{};
+      Object.entries(map).forEach(([name,count])=>descriptorTotals[name]=(descriptorTotals[name]||0)+Number(count||0));
+    });
+    charts.type.data.labels=RAW_DATA.types;
+    charts.type.data.datasets[0].data=RAW_DATA.types.map(name=>descriptorTotals[name]||0);
+    const geoLabel=filterState.board||filterState.borough;
+    if(monthNote)monthNote.textContent="Monthly complaint totals for "+geoLabel+" · saved historical snapshot. Click a month to filter.";
+    if(seasonNote)seasonNote.textContent="Monthly totals for "+geoLabel+" · saved historical snapshot.";
+    const typeNote=document.querySelector("#panel-types .legend-note");
+    if(typeNote)typeNote.textContent="Descriptor totals for "+geoLabel+" · saved historical snapshot.";
+    if(weekdayNote)weekdayNote.textContent="Weekday breakdown by Borough/Board is not stored in the saved aggregate; citywide weekday averages remain visible.";
+  }else{
+    charts.monthly.data.datasets[0].data=[...RAW_DATA.monthValues];
+    charts.season.data.datasets[0].data=[...RAW_DATA.monthValues];
+    charts.type.data.datasets[0].data=[...RAW_DATA.typeValues];
+    const typeNote=document.querySelector("#panel-types .legend-note");
+    if(typeNote)typeNote.textContent="Descriptor distribution from "+fmt(RAW_DATA.totalRecords)+" historical rodent records.";
+    if(filterState.type){
+      if(monthNote)monthNote.textContent="Descriptor selected: "+filterState.type+". Descriptor × month totals are not included in the saved aggregate, so this chart remains citywide rather than showing an invented breakdown.";
+      if(seasonNote)seasonNote.textContent="Descriptor × month breakdown is not available in the saved aggregate; citywide monthly totals are shown.";
+      if(weekdayNote)weekdayNote.textContent="Descriptor × weekday breakdown is not available in the saved aggregate; citywide weekday averages are shown.";
+    }else{
+      if(monthNote)monthNote.textContent="Average complaints per complete year by month; December uses six complete years.";
+      if(seasonNote)seasonNote.textContent="Citywide average complaints per complete year by month.";
+      if(weekdayNote)weekdayNote.textContent="Citywide average complaints per weekday. Filter intersections are shown only where the saved evidence supports them.";
+    }
+  }
+  charts.monthly.update();
+  charts.season.update();
+  charts.type.update();
 }
 function applyEvidenceFilters(){
   if(!STATE.evidence)return;
@@ -488,6 +531,7 @@ function applyEvidenceFilters(){
   const reset=$("resetFiltersBtn"), badge=$("resetBadge");
   if(reset)reset.classList.toggle("has-active",active.length>0);
   if(badge){badge.style.display=active.length?"inline-block":"none";badge.textContent=String(active.length);}
+  updateCrossFilterChartData();
   if(charts.monthly){
     charts.monthly.data.datasets[0].pointRadius=RAW_DATA.months.map(m=>filterState.month===m?7:4);
     charts.monthly.update();
