@@ -156,32 +156,42 @@ function loadHistoricalIntoDashboard(evidence, baseline){
   if(analyticsIntro)analyticsIntro.textContent="Explore historical descriptor, month, borough and weekday totals. Combined multi-filter intersections are not available in the saved aggregate snapshot, so the dashboard does not estimate them.";
   const header=document.querySelector("#page-boards .page-head p");
   if(header) header.textContent="Historical baselines for all 59 Community Boards. Sensitive-site and inspection fields appear only for the 8 operational Sheet rows and are fictional assumptions.";
-  const boardHead=document.querySelector("#boardRows")?.closest("table")?.querySelector("thead");
-
   const boardPage=$("page-boards");
-  const boardPanel=boardPage?.querySelector(".panel");
-  if(boardPanel){
-    const tools=boardPanel.querySelector(".table-tools");
-    const boroughSelect=boardPage.querySelector("#boroughFilter");
-    if(tools){
-      tools.innerHTML='<div class="board-filter-controls"><label>Community Board<select id="boardFilter" class="pill-select"><option value="">All boards</option></select></label></div><span class="legend-note" id="boardViewCount">59 boards</span>';
-      const controls=tools.querySelector(".board-filter-controls");
-      if(controls&&boroughSelect){const label=document.createElement("label");label.textContent="Borough";label.appendChild(boroughSelect);controls.insertBefore(label,controls.firstChild);}
-    }
-    const tableWrap=boardPanel.querySelector(".table-wrap");
-    if(tableWrap)tableWrap.innerHTML='<div id="boardGroups" class="board-groups"></div>';
-    if(!boardPage.querySelector("#boardMonitorPanel")){
-      const chartPanel=document.createElement("article");
-      chartPanel.className="panel";chartPanel.id="boardMonitorPanel";
-      chartPanel.style.marginBottom="14px";
-      chartPanel.innerHTML='<div class="panel-head"><h2>Historical complaints by Community Board</h2><span>Click a bar to select that board</span></div><div class="chart-wrap"><canvas id="boardMonitorChart"></canvas></div><p class="legend-note">This chart shares the Borough and Community Board filters with Complaint Analytics. Monthly and complaint-type intersections by Board are not available in the saved aggregate data.</p>';
-      boardPage.insertBefore(chartPanel,boardPanel);
-    }
-    const boro=$("boroughFilter");
-    if(boro)boro.value=filterState.borough||"All";
-    const boardSel=$("boardFilter");
-    if(boardSel)boardSel.addEventListener("change",e=>{filterState.board=e.target.value||null;if(filterState.board){const hit=RAW_DATA.boards.find(b=>b.board===filterState.board);if(hit)filterState.borough=hit.borough;}applyEvidenceFilters();});
-  }  if(boardHead) boardHead.innerHTML="<tr><th>Community board</th><th>Borough</th><th>Historical 311 total</th><th>Mean / week</th><th>Baseline P75</th><th>Baseline P90</th><th>Baseline weeks</th></tr>";
+  const viewport=$("bmViewport");
+  if(boardPage&&viewport){
+    viewport.innerHTML=
+      '<article class="panel" id="boardMonitorPanel" style="margin-bottom:14px;display:none">'+
+        '<div class="panel-head"><h2 id="boardMonitorTitle">Complaints by Community Board</h2><span>Click a bar to select a Board</span></div>'+
+        '<div class="chart-wrap bm-chart-wrap"><canvas id="boardMonitorChart"></canvas></div>'+
+        '<p class="legend-note" id="boardMonitorNote">Monthly values follow the month selection in Complaint Analytics.</p>'+
+      '</article>'+
+      '<article class="panel"><div class="panel-head"><h2 id="bmGroupTitle">Community Boards by Borough</h2><span id="boardViewCount">59 boards</span></div>'+
+      '<div id="boardGroups" class="board-groups"></div></article>';
+    const boro=$("bmBoroughSelect"),boardSel=$("bmBoardSelect");
+    if(boro)boro.addEventListener("change",e=>{
+      filterState.borough=e.target.value||null;
+      filterState.board=null;
+      applyEvidenceFilters();
+    });
+    if(boardSel)boardSel.addEventListener("change",e=>{
+      filterState.board=e.target.value||null;
+      applyEvidenceFilters();
+    });
+    const reset=$("bmResetBtn");
+    if(reset)reset.addEventListener("click",()=>{
+      filterState.borough=null;filterState.board=null;
+      applyEvidenceFilters();
+    });
+  }
+  const actionBriefBtn=$("actionBriefBtn"),actionBriefModal=$("actionBriefModal");
+  const closeActionBriefBtn=$("closeActionBriefBtn");
+  const closeBrief=()=>{if(actionBriefModal)actionBriefModal.style.display="none";};
+  if(actionBriefBtn&&actionBriefModal){
+    actionBriefBtn.addEventListener("click",()=>{renderActionBrief();actionBriefModal.style.display="flex";});
+    if(closeActionBriefBtn)closeActionBriefBtn.addEventListener("click",closeBrief);
+    actionBriefModal.addEventListener("click",e=>{if(e.target===actionBriefModal)closeBrief();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBrief();});
+  }
   const oldTypeCards=$("categoryKpis");
   if(oldTypeCards){
     const labels=["Rat Sighting","Condition Attracting Rodents","Signs of Rodents","Mouse Sighting","Rodent Bite - PCS Only"];
