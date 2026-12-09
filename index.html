@@ -147,7 +147,7 @@ td{font-size:12px}
 </section>
 
 <section class="page" id="page-analytics" data-page="analytics">
-  <div class="page-heading"><div><h1 class="f">Complaint Analytics</h1><p>Explore historical complaint patterns and how they change across time, type and borough.</p></div><button class="btn o" id="analytics-reset">Clear analytics filters</button></div>
+  <div class="page-heading"><div><h1 class="f">Complaint Analytics</h1><p>Explore historical complaint patterns and how they change across time, type and borough.</p></div></div>
   <div class="filter-line"><span>Active filters</span><b id="flt">All records</b><span class="muted">Select a chart segment or bar to cross-filter the other charts.</span></div>
   <div class="analytics-grid">
     <section class="card chart-card"><h2 class="f">Complaints by descriptor</h2><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></section>
@@ -451,7 +451,7 @@ wx:"https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.006&da
 worker:""};
 const $=i=>document.getElementById(i),MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],COL=["#5f8f55","#e3a94b","#7ab0c4","#c9695c","#b9a0d6"],LV=["Watch","Medium","High"];
 const S={f:{d:null,b:null,m:null,w:null,y:null},sel:null,dec:null,cnt:null,base:null,tot:null,meta:{},errs:[]};
-const txt=async u=>{let e;for(let i=0;i<3;i++){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error(u.split("?")[0].split("/").pop()+" HTTP "+r.status);return await r.text()}catch(x){e=x;await new Promise(r=>setTimeout(r,700*(i+1)))}}throw e};
+const txt=async u=>{let e;for(let i=0;i<2;i++){const c=new AbortController(),timer=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{cache:"no-store",signal:c.signal});if(!r.ok)throw Error(u.split("?")[0].split("/").pop()+" HTTP "+r.status);return await r.text()}catch(x){e=x.name==="AbortError"?Error("Request timed out after 15s: "+u.split("?")[0].split("/").pop()):x;if(i===0)await new Promise(r=>setTimeout(r,500))}finally{clearTimeout(timer)}}throw e};
 function csv(t){const R=[];let r=[],c="",q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==","){r.push(c);c=""}else if(h=="\n"){r.push(c);R.push(r);r=[];c=""}else if(h!="\r")c+=h}if(c||r.length){r.push(c);R.push(r)}const k=R.shift().map(s=>s.trim());return R.filter(x=>x.length>1).map(x=>Object.fromEntries(k.map((n,i)=>[n,(x[i]||"").trim()])))}
 const fmt=n=>Math.round(n).toLocaleString(),pct=(a,b)=>b?Math.round((a/b-1)*100):0,bor=b=>b.split(" ").slice(0,-1).join(" ");
 const day=(s,o)=>{const d=new Date(s.slice(0,10)+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+o);return d.toISOString().slice(0,10)};
@@ -474,7 +474,7 @@ async function live(){
   rows.forEach(r=>{const i=Math.round((Date.parse(r.d.slice(0,10))-Date.parse(st))/864e5),n=+r.n;tot[i]+=n;const m=(r.community_board||"").match(/^(\d\d) (.+)$/);if(!m)return;const k=m[2]+" "+m[1];(cnt[k]=cnt[k]||Array(56).fill(0))[i]+=n});
   S.cnt=cnt;S.tot=tot;S.meta={last,end,st};
  }catch(e){errs.push("NYC 311 ("+e.message+")")}}else errs.push("NYC 311 ("+mx.reason.message+")");
- S.errs=errs;decide();draw();
+ S.errs=errs;try{decide()}catch(e){S.dec=null;S.errs.push("Decision calculation ("+e.message+")")}try{draw()}catch(e){S.errs.push("Dashboard rendering ("+e.message+")");drawDecision()}
 }
 function decide(){S.dec=null;
  if(!S.sheet||!S.base||!S.cnt||S.T==null)return;
@@ -541,7 +541,7 @@ document.querySelectorAll("#nav a[data-tab]").forEach(a=>a.addEventListener("cli
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-borough]");if(b){S.f.b=S.f.b===b.dataset.borough?null:b.dataset.borough;S.sel=null;$("bsel").value=S.f.b||"";draw()}});
 $("board-search").addEventListener("input",drawMap);
-$("analytics-reset").onclick=()=>{S.f={d:null,b:null,m:null,w:null,y:null};S.sel=null;draw()};
+
 document.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(!t)return;const k=t.dataset.k,v=+t.dataset.i;if(k==="y"){const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);S.f.y=S.f.y===years[v]?null:years[v]}else S.f[k]=S.f[k]===v?null:v;draw()});
 $("map").addEventListener("click",e=>{const p=e.target.closest("path");if(!p)return;const b=p.dataset.b;if(S.sel===b){S.sel=null;S.f.b=null}else{S.sel=b;S.f.b=bor(b)}$("bsel").value=S.f.b||"";draw()});
 $("bsel").onchange=e=>{S.f.b=e.target.value||null;S.sel=null;draw()};
@@ -552,7 +552,7 @@ $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smo
 /* ---------- boot ---------- */
 (async()=>{
  fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
- try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts()}catch(e){$("flt").textContent="Historical chart data unavailable"}
- live();showPage("overview");
+ try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
+ live().catch(e=>{S.errs=[(e&&e.message)||"Live data could not be loaded"];drawDecision()});showPage("overview");
 })();
 </script></body></html>
