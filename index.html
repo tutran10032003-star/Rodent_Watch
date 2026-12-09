@@ -490,37 +490,50 @@ function decide(){S.dec=null;
 }
 /* ---------- charts from real counts ---------- */
 function agg(skip){const f=S.f,o={d:Array(S.cube.desc.length).fill(0),m:Array(12).fill(0),w:Array(7).fill(0)};
- for(const [y,m,w,d,b,n] of S.cube.rows){if(f.b&&S.cube.boro[b]!==f.b)continue;if(f.y!=null&&y!==f.y)continue;if(skip!="d"&&f.d!=null&&d!==f.d)continue;if(skip!="m"&&f.m!=null&&m-1!==f.m)continue;if(skip!="w"&&f.w!=null&&w!==f.w)continue;
-  o.d[d]+=n;if(!(y==2026&&m==12))o.m[m-1]+=n;o.w[w]+=n}return o}
+ for(const [y,m,w,d,b,n] of S.cube.rows){if(f.b&&S.cube.boro[b]!==f.b)continue;if(f.y!=null&&y!==f.y)continue;if(skip!=="d"&&f.d!=null&&d!==f.d)continue;if(skip!=="m"&&f.m!=null&&m-1!==f.m)continue;if(skip!=="w"&&f.w!=null&&w!==f.w)continue;
+  o.d[d]+=n;if(!(y===2026&&m===12))o.m[m-1]+=n;o.w[w]+=n}return o}
 function bars(el,v,lab,sel,k){const mx=Math.max(...v,1);el.innerHTML=v.map((x,i)=>`<button class="bar${sel===i?" on":sel!=null?" dim":""}" data-k="${k}" data-i="${i}" title="${lab[i]}: ${x<1000?x.toFixed(1):fmt(x)}"><i style="height:${x/mx*100}%"></i>${lab[i]}</button>`).join("")}
 function drawCharts(){if(!S.cube)return;const f=S.f,D=S.cube.desc,a=agg("d");
  const T=a.d.reduce((x,y)=>x+y,0)||1;let off=0;const ord=a.d.map((v,i)=>i).sort((x,y)=>a.d[y]-a.d[x]);
- $("dn").innerHTML=`<g transform="rotate(-90 50 50)" fill="none" stroke-width="16">`+ord.map(i=>{const l=a.d[i]/T*251.3,s=`<circle data-k="d" data-i="${i}" cx="50" cy="50" r="40" stroke="${COL[i]}" stroke-dasharray="${l} ${251.3-l}" stroke-dashoffset="${-off}" opacity="${f.d==null||f.d===i?1:.25}"><title>${D[i]}: ${fmt(a.d[i])}</title></circle>`;off+=l;return s}).join("")+`</g><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4a35">${fmt(T)}</text><text x="50" y="60" text-anchor="middle" font-size="6" fill="#6d7a68">complaints</text>`;
- $("lg").innerHTML=ord.map(i=>`<div><i style="background:${COL[i]}"></i>${D[i].replace(" Rodents","")} ${(a.d[i]/T*100).toFixed(1)}%</div>`).join("");
- bars($("mb"),agg("m").m.map((v,i)=>v/(i==11?6:7)),MON,f.m,"m");bars($("wb"),agg("w").w.map((v,i)=>v/S.cube.dowdays[i]),DOW,f.w,"w");
- const t=[f.b,f.d!=null&&D[f.d],f.m!=null&&MON[f.m],f.w!=null&&DOW[f.w]].filter(Boolean);$("flt").textContent=t.length?"· filtered: "+t.join(" · "):"";
+ $("dn").innerHTML='<g transform="rotate(-90 50 50)" fill="none" stroke-width="16">'+ord.map(i=>{const l=a.d[i]/T*251.3,s='<circle data-k="d" data-i="'+i+'" cx="50" cy="50" r="40" stroke="'+COL[i]+'" stroke-dasharray="'+l+' '+(251.3-l)+'" stroke-dashoffset="'+(-off)+'" opacity="'+(f.d==null||f.d===i?1:.25)+'"><title>'+D[i]+': '+fmt(a.d[i])+'</title></circle>';off+=l;return s}).join("")+'</g><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4a35">'+fmt(T)+'</text><text x="50" y="60" text-anchor="middle" font-size="6" fill="#6d7a68">complaints</text>';
+ $("lg").innerHTML=ord.map(i=>'<div><i style="background:'+COL[i]+'"></i>'+D[i].replace(" Rodents","")+' '+(a.d[i]/T*100).toFixed(1)+'%</div>').join("");
+ bars($("mb"),agg("m").m.map((v,i)=>v/(i===11?6:7)),MON,f.m,"m");bars($("wb"),agg("w").w.map((v,i)=>v/S.cube.dowdays[i]),DOW,f.w,"w");
+ const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);
+ const yv=years.map(y=>S.cube.rows.reduce((s,r)=>s+(r[0]===y&&(!f.b||S.cube.boro[r[4]]===f.b)&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)?r[5]:0),0));
+ bars($("yb"),yv,years.map(String),f.y==null?null:years.indexOf(f.y),"y");
+ const boroughs=S.cube.boro,bv=boroughs.map(b=>S.cube.rows.reduce((s,r)=>s+(b===boroughs[r[4]]&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)&&(f.y==null||r[0]===f.y)?r[5]:0),0)),bm=Math.max(...bv,1);
+ $("bb").innerHTML=boroughs.map((b,i)=>'<button class="borough-row" data-borough="'+b+'"><b>'+b+'</b><span class="borough-track"><i style="width:'+(bv[i]/bm*100)+'%"></i></span><span>'+fmt(bv[i])+'</span></button>').join("");
+ const t=[f.b,f.d!=null&&D[f.d],f.m!=null&&MON[f.m],f.w!=null&&DOW[f.w],f.y!=null&&f.y].filter(Boolean);$("flt").textContent=t.length?t.join(" · "):"All records";
  $("bsel").value=f.b||""}
 const lvc=r=>r>=1.25?"#2f6a3a":r>=1?"#4f8a48":r>=.75?"#79ad69":r>=.5?"#a6cc92":"#d3e5c5";
 function drawMap(){if(!S.map)return;const ready=S.base&&S.cnt;
  document.querySelectorAll("#map path").forEach(p=>{const b=p.dataset.b,col=ready&&S.base[b]?lvc(c7(b)/S.base[b].p90):"#cfdcc3",on=!S.f.b||bor(b)===S.f.b;p.style.fill=p.style.stroke=col;p.style.opacity=on?(S.sel&&S.sel!==b?.55:1):.18;if(S.sel===b)p.style.stroke="#2f4a35"});
- if(!ready){$("t3").textContent="Waiting for live NYC 311 data…";return}
- const t=Object.keys(S.base).filter(b=>!S.f.b||bor(b)===S.f.b).map(b=>({b,c:c7(b),r:c7(b)/S.base[b].p90})).sort((x,y)=>y.r-x.r).slice(0,3);
- $("t3").innerHTML=t.map((x,i)=>`<div class="pr"><span class="n">${i+1}</span><b>${x.b}</b><span style="margin-left:auto">${x.c} <small style="color:var(--mut)">/ P90 ${S.base[x.b].p90}</small></span></div>`).join("")}
+ if(!ready){$("t3").textContent="Waiting for live NYC 311 data…";$("board-rows").innerHTML='<tr><td colspan="7">Waiting for live NYC 311 data…</td></tr>';return}
+ const q=($("board-search").value||"").toUpperCase();
+ const all=Object.keys(S.base).map(b=>({b,c:c7(b),r:c7(b)/S.base[b].p90,base:S.base[b]})).filter(x=>(!S.f.b||bor(x.b)===S.f.b)&&x.b.includes(q)).sort((a,b)=>b.r-a.r);
+ $("t3").innerHTML=all.slice(0,3).map((x,i)=>'<div class="pr"><span class="n">'+(i+1)+'</span><b>'+x.b+'</b><span style="margin-left:auto">'+x.c+' <small style="color:var(--mut)">/ P90 '+x.base.p90+'</small></span></div>').join("")||"No boards match this filter.";
+ $("board-rows").innerHTML=all.map(x=>'<tr data-board="'+x.b+'"><td><b>'+x.b+'</b></td><td>'+bor(x.b)+'</td><td>'+x.c+'</td><td>'+x.base.p75+'</td><td>'+x.base.p90+'</td><td>'+(x.r*100).toFixed(0)+'%</td><td>'+(x.r>=1?"Above P90":x.r>=.75?"Near P90":"Below P90")+'</td></tr>').join("")||'<tr><td colspan="7">No matching boards.</td></tr>';
+ document.querySelectorAll("#board-rows tr[data-board]").forEach(tr=>{tr.style.cursor="pointer";tr.onclick=()=>{S.sel=tr.dataset.board;S.f.b=bor(S.sel);$("bsel").value=S.f.b;draw();showPage("analytics")}});
+}
 function drawDecision(){const e=S.errs||[],D=S.dec,now=new Date().toLocaleString("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
  $("pill").className="pill"+(e.length?" bad":"");$("pill").textContent=e.length?"Source problem":"● LIVE";$("upd").textContent="Updated "+now+" ET"+(S.meta.last?" · 311 through "+S.meta.last.slice(0,16).replace("T"," "):"");
- $("wx").textContent=S.T!=null?`☁ ${S.T}°C · New York`:"Weather unavailable";
+ $("wx").textContent=S.T!=null?"☁ "+S.T+"°C · New York":"Weather unavailable";
  if(S.tot){const t=S.tot,a=sum(t,49,56),b=sum(t,42,49),c=sum(t,28,56),d=sum(t,0,28);$("k1").textContent=fmt(a);$("k2").textContent=fmt(c);
-  $("d1").innerHTML=`<span class="${a>b?"up":"dn"}">${a>b?"↑":"↓"} ${Math.abs(pct(a,b))}% vs previous 7d</span>`;$("d2").innerHTML=`<span class="${c>d?"up":"dn"}">${c>d?"↑":"↓"} ${Math.abs(pct(c,d))}% vs previous 28d</span>`;spark($("sp1"),t.slice(28));spark($("sp2"),t.map((x,i)=>sum(t,Math.max(0,i-6),i+1)).slice(7))}
+  $("d1").innerHTML='<span class="'+(a>b?"up":"dn")+'">'+(a>b?"↑":"↓")+' '+Math.abs(pct(a,b))+'% vs previous 7d</span>';$("d2").innerHTML='<span class="'+(c>d?"up":"dn")+'">'+(c>d?"↑":"↓")+' '+Math.abs(pct(c,d))+'% vs previous 28d</span>';spark($("sp1"),t.slice(28));spark($("sp2"),t.map((x,i)=>sum(t,Math.max(0,i-6),i+1)).slice(7))}
  else{["k1","k2"].forEach(i=>$(i).textContent="—");["d1","d2"].forEach(i=>$(i).textContent="NYC 311 unavailable")}
  const al=$("al");
- if(e.length){al.className="al";al.innerHTML=`<b>Live data problem: no crew allocation shown</b>${e.join("; ")}. Press Refresh in a few minutes.`}
- else if(D){const top=D.rows.filter(r=>r.crew);if(top.length){const r=top[0];al.className="al";al.innerHTML=`<b>${LV[r.lv]} priority: ${r.id}</b>${r.c} complaints in 7 days vs P90 ${r.p90}. ${D.used} of ${D.crews} shared crews proposed.`}
-  else{al.className="al ok";al.innerHTML=`<b>No crew proposed today</b>No monitored board reaches Medium after the ${S.T}°C weather rule and notes. A person decides.`}}
- if(D){$("k3").textContent=D.used+" / "+D.crews;$("d3").textContent="proposed, not dispatched";$("pg").style.width=$("pg2").style.width=D.used/D.crews*100+"%";$("cs").textContent=D.used+" of "+D.crews+" crews proposed";
-  $("pb").innerHTML=D.rows.slice(0,3).map((r,i)=>`<div class="pr"><span class="n">${i+1}</span><b>${r.id}</b><span class="lv ${LV[r.lv]}">${LV[r.lv]}${r.crew?" · crew":""}</span></div>`).join("");
-  $("m7").textContent=fmt(D.rows.reduce((s,r)=>s+r.c,0));spark($("sp3"),Array.from({length:28},(_,i)=>D.rows.reduce((s,r)=>s+(S.cnt[r.id]?S.cnt[r.id][28+i]:0),0)))}
- else{$("k3").textContent="—";$("d3").textContent="";$("pb").textContent="No live decision available.";$("cs").textContent="—";$("m7").textContent="—"}
- $("ov-data-status").innerHTML=[["NYC 311",S.tot? "Live":"Unavailable"],["Weather",S.T!=null?S.T+"°C":"Unavailable"],["Historical cube",S.cube?"Loaded":"Unavailable"],["Board baseline",S.base?Object.keys(S.base).length+" boards":"Unavailable"]].map(x=>"<span>"+x[0]+"<b>"+x[1]+"</b></span>").join("");\n $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?`7 complete days to ${S.meta.end} (latest record ${S.meta.last.slice(0,16).replace("T"," ")})`:"—"],["Weather",S.T!=null?`Open-Meteo forecast max ${S.wxDate}: ${S.T}°C`:"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
+ if(e.length){al.className="al";al.innerHTML="<b>Live data problem: no crew allocation shown</b>"+e.join("; ")+". Press Refresh in a few minutes."}
+ else if(D){const top=D.rows.filter(r=>r.crew);if(top.length){const r=top[0];al.className="al";al.innerHTML="<b>"+LV[r.lv]+" priority: "+r.id+"</b>"+r.c+" complaints in 7 days vs P90 "+r.p90+". "+D.used+" of "+D.crews+" shared crews proposed."}
+  else{al.className="al ok";al.innerHTML="<b>No crew proposed today</b>No monitored board reaches Medium after the "+S.T+"°C weather rule and notes. A person decides."}}
+ if(D){$("k3").textContent=D.used+" / "+D.crews;$("d3").textContent="proposed, not dispatched";$("pg").style.width=$("pg2").style.width=(D.crews?D.used/D.crews*100:0)+"%";$("cs").textContent=D.used+" of "+D.crews+" crews proposed";
+  $("m7").textContent=fmt(D.rows.reduce((s,r)=>s+r.c,0));$("rp-monitored").textContent=D.rows.length;$("rp-review").textContent=D.rows.filter(r=>r.lv>=1||r.man).length;$("rp-status").textContent="Live proposal · human review required";
+  $("rp-rows").innerHTML=D.rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+r.id+'</b></td><td>'+r.c+'</td><td>'+r.p75+' / '+r.p90+'</td><td><span class="lv '+LV[r.lv]+'">'+LV[r.lv]+'</span></td><td>'+(r.crew?"Propose "+r.need:"—")+'</td><td>'+r.why+'</td></tr>').join("");
+  spark($("sp3"),Array.from({length:28},(_,i)=>D.rows.reduce((s,r)=>s+(S.cnt[r.id]?S.cnt[r.id][28+i]:0),0)));
+  $("ov-priorities").innerHTML=D.rows.slice(0,3).map((r,i)=>'<div class="row"><span><b>'+(i+1)+'. '+r.id+'</b><br><small class="muted">'+r.c+' complaints in 7 days · P90 '+r.p90+'</small></span><span class="lv '+LV[r.lv]+'">'+LV[r.lv]+'</span></div>').join("");
+ }else{$("k3").textContent="—";$("d3").textContent="";$("cs").textContent="—";$("m7").textContent="—";$("rp-monitored").textContent="—";$("rp-review").textContent="—";$("rp-status").textContent="Unavailable";$("rp-rows").innerHTML='<tr><td colspan="7">No live decision available.</td></tr>';$("ov-priorities").textContent="Live planning data unavailable."}
+ $("ov-data-status").innerHTML=[["NYC 311",S.tot?"Live":"Unavailable"],["Weather",S.T!=null?S.T+"°C":"Unavailable"],["Historical cube",S.cube?"Loaded":"Unavailable"],["Board baseline",S.base?Object.keys(S.base).length+" boards":"Unavailable"]].map(x=>'<span>'+x[0]+'<b>'+x[1]+'</b></span>').join("");
+ $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?"7 complete days to "+S.meta.end+" (latest record "+S.meta.last.slice(0,16).replace("T"," ")+"):"—"],["Weather",S.T!=null?"Open-Meteo forecast max "+S.wxDate+": "+S.T+"°C":"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]].map(x=>'<div class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join("");
+}
 function draw(){drawCharts();drawMap();drawDecision()}
 /* ---------- tab navigation and interactions ---------- */
 function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===name));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===name));if(name==="board")drawMap();window.scrollTo({top:0,behavior:"instant"})}
@@ -540,6 +553,6 @@ $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smo
 (async()=>{
  fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
  try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts()}catch(e){$("flt").textContent="Historical chart data unavailable"}
- live();
+ live();showPage("overview");
 })();
 </script></body></html>
