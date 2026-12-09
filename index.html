@@ -6,10 +6,10 @@
 <style>
 :root{--g:#5f8f55;--gd:#2f4a35;--gl:#dcebd0;--cr:#fffdf5;--ln:#dde6cc;--mut:#6d7a68;--hi:#c9695c;--md:#d9a441;--wa:#8fb88a}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 Nunito,system-ui,sans-serif;color:var(--gd);background:linear-gradient(#dcebe3,#f2f4df 45%,#e6efd2) fixed}
+body{margin:0;font:14px/1.45 Nunito,system-ui,sans-serif;color:var(--gd);background:transparent;min-height:100vh;overflow-x:hidden}
 h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
-#sky{position:fixed;inset:0 0 auto 0;width:100%;height:260px;z-index:-1;opacity:.35}
-.app{display:grid;grid-template-columns:190px 1fr;gap:16px;max-width:1280px;margin:0 auto;padding:16px 16px 90px}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}#bg canvas{display:block;width:100%;height:100%}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;max-width:1560px;margin:0 auto;padding:16px 20px 70px}
 .side{position:sticky;top:16px;height:calc(100vh - 32px);background:#e3efd6;border:1px solid var(--ln);border-radius:24px;padding:16px 12px;display:flex;flex-direction:column;align-items:center}
 .side h1{font-size:24px;line-height:1;text-align:center;margin-top:4px}.side small{color:var(--mut);text-align:center;font-size:11px;margin:6px 0 14px}
 .side nav{width:100%;display:grid;gap:4px}.side nav a{display:block;padding:9px 12px;border-radius:12px;color:var(--gd);text-decoration:none;font-weight:800;font-size:13px}
@@ -34,7 +34,7 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 .bars{display:flex;gap:4px;align-items:flex-end;height:130px;border-bottom:1px solid var(--ln)}
 .bar{flex:1;height:100%;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:700 10px Nunito;color:var(--mut)}
 .bar i{width:100%;background:var(--g);border-radius:5px 5px 0 0;min-height:2px}.bar.dim i{background:#c9d9bd}.bar.on i{background:#2f6a3a}
-.r2{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+.r2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr);gap:12px;margin-bottom:12px}.r3{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:12px;margin-bottom:12px}.r2>.card,.r3>.card{min-width:0}
 .mapw{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:center}#map{width:100%;max-height:300px}#map path{cursor:pointer;fill-rule:evenodd;stroke-linejoin:round;stroke-width:.8;transition:opacity .15s}
 select{border:1px solid var(--ln);border-radius:99px;padding:6px 12px;font:700 13px Nunito;background:#fff;color:var(--gd)}
 .row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf1e2;font-size:13px}.row:last-child{border:0}
@@ -45,56 +45,301 @@ select{border:1px solid var(--ln);border-radius:99px;padding:6px 12px;font:700 1
 dialog{border:1px solid var(--ln);border-radius:20px;max-width:960px;width:94vw;background:var(--cr);color:var(--gd)}dialog::backdrop{background:rgba(40,60,40,.4)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}th{text-align:left;color:var(--mut);padding:6px;border-bottom:1px solid var(--ln)}td{padding:7px 6px;border-bottom:1px solid #edf1e2;vertical-align:top}
 .tw{overflow:auto}
-#pipw{position:fixed;left:0;bottom:4px;z-index:40;width:74px;animation:walk 46s linear infinite;cursor:pointer}#pipw:hover{animation-play-state:paused}#pipw svg{display:block;animation:bob .5s ease-in-out infinite alternate}
-@keyframes walk{0%{transform:translateX(210px) scaleX(1)}49%{transform:translateX(calc(100vw - 110px)) scaleX(1)}50%{transform:translateX(calc(100vw - 110px)) scaleX(-1)}99%{transform:translateX(210px) scaleX(-1)}100%{transform:translateX(210px) scaleX(1)}}
-@keyframes bob{to{transform:translateY(-5px)}}
-#chat{position:fixed;right:14px;bottom:14px;width:min(340px,calc(100vw - 28px));z-index:50;display:none;flex-direction:column;background:var(--cr);border:1px solid var(--ln);border-radius:20px;box-shadow:0 12px 36px rgba(40,70,40,.3);overflow:hidden}
-#chat.open{display:flex}#chat header{background:var(--g);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;font:600 15px Fredoka}#chat header button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
-#msgs{height:230px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px}.mg{max-width:88%;padding:8px 11px;border-radius:14px;font-size:13px;white-space:pre-wrap}.mg.p{background:#e9f4dc;align-self:flex-start}.mg.u{background:var(--g);color:#fff;align-self:flex-end}
-#chat form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--ln)}#chat input{flex:1;min-width:0;border:1px solid var(--ln);border-radius:99px;padding:8px 12px;font:13px Nunito}
-.qs{display:flex;gap:5px;flex-wrap:wrap;padding:0 8px 8px}.qs button{border:1px solid var(--ln);background:#f4f9ec;border-radius:99px;padding:4px 9px;font:700 11px Nunito;cursor:pointer;color:var(--gd)}
-@media(max-width:980px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:8px}.side .m,.side small{display:none}.side nav{display:flex;overflow:auto;width:auto}.r1{grid-template-columns:1fr 1fr}.an,.r2,.mapw{grid-template-columns:1fr}}
+}
+
+@media(max-width:1120px){.app{grid-template-columns:170px minmax(0,1fr)}.r1{grid-template-columns:1fr 1fr}.an{grid-template-columns:1fr 1.2fr 1fr}.r2,.r3{grid-template-columns:1fr}.mapw{grid-template-columns:1.2fr 1fr}}@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;gap:8px}.side .m,.side small{display:none}.side nav{display:flex;overflow:auto;width:100%}.r1,.an,.r2,.r3,.mapw,.rg{grid-template-columns:1fr}.top{align-items:flex-start}.sp{display:none}}@media(max-width:560px){.r1{grid-template-columns:1fr}.don{flex-wrap:wrap}}
 @media(max-width:560px){.r1{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#pipw,#pipw svg{animation:none}#pipw{left:210px}}
-</style></head><body>
-<svg style="position:absolute;width:0;height:0"><symbol id="mo" viewBox="0 0 100 90"><circle cx="21" cy="32" r="13" fill="#fffdf6" stroke="#8aa57f" stroke-width="2.5"/><circle cx="21" cy="32" r="7" fill="#f6c3c3"/><circle cx="79" cy="32" r="13" fill="#fffdf6" stroke="#8aa57f" stroke-width="2.5"/><circle cx="79" cy="32" r="7" fill="#f6c3c3"/><ellipse cx="50" cy="56" rx="35" ry="28" fill="#fffdf6" stroke="#8aa57f" stroke-width="2.5"/><path d="M25 40Q50 6 75 40Q50 30 25 40Z" fill="#9cc48a" stroke="#6f9a5c" stroke-width="2.5"/><path d="M48 14q8-11 17-6-4 10-17 6z" fill="#6f9a5c"/><circle cx="38" cy="55" r="3.3" fill="#3b3a35"/><circle cx="62" cy="55" r="3.3" fill="#3b3a35"/><ellipse cx="28" cy="63" rx="5" ry="3" fill="#f6b8b8" opacity=".8"/><ellipse cx="72" cy="63" rx="5" ry="3" fill="#f6b8b8" opacity=".8"/><ellipse cx="50" cy="62" rx="3.2" ry="2.4" fill="#e58c98"/><path d="M44 68q6 5 12 0" fill="none" stroke="#3b3a35" stroke-width="2" stroke-linecap="round"/></symbol></svg>
-<svg id="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice"><g fill="#8fb48b"><rect x="640" y="120" width="40" height="140"/><rect x="690" y="70" width="46" height="190"/><rect x="745" y="20" width="26" height="240"/><rect x="755" y="0" width="6" height="30"/><rect x="780" y="110" width="50" height="150"/><rect x="840" y="150" width="60" height="110"/><rect x="910" y="90" width="38" height="170"/><rect x="960" y="140" width="70" height="120"/><rect x="1040" y="100" width="44" height="160"/><rect x="1095" y="160" width="80" height="100"/><rect x="560" y="170" width="70" height="90"/></g></svg>
+.brand-mark{width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#42563b,#71895d);color:#fff;display:grid;place-items:center;font:800 21px Manrope;letter-spacing:-1px;box-shadow:0 5px 15px rgba(40,55,34,.2)}.panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}.subhead{font-size:13px;color:var(--mut);margin:2px 0 7px}.section-note,.map-note{font-size:11px;line-height:1.45;color:var(--mut);margin-top:8px}.mapw{grid-template-columns:minmax(0,1.25fr) minmax(150px,.9fr);gap:10px;align-items:center}#map{width:100%;height:auto;max-height:340px;display:block}#map path{stroke:#f6f1e5;stroke-width:1.1;vector-effect:non-scaling-stroke}.response-grid{display:grid;grid-template-columns:1.1fr 1fr .9fr auto;gap:14px;align-items:center}.response-number{display:block;font-size:25px;line-height:1.15}.response-status{display:block;font-size:17px;margin:3px 0 8px}.card{background:rgba(248,242,231,.91);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.72)}.side{background:linear-gradient(180deg,rgba(61,72,49,.94),rgba(84,82,56,.91));color:#f5f0e5;border-color:rgba(255,255,255,.28);box-shadow:0 12px 30px rgba(24,32,18,.24)}.side h1{color:#fff}.side small{color:#e2dfd1}.side nav a{color:#e8e4d5}.side nav a.on{background:#dce5c6;color:#2d4726}.side nav a:hover{background:rgba(255,255,255,.12);color:#fff}.top .wx{background:rgba(248,242,231,.92)}@media(max-width:1120px){.response-grid{grid-template-columns:1fr 1fr}.plan-action{grid-column:1/-1}.mapw{grid-template-columns:1fr 1fr}}@media(max-width:760px){.response-grid{grid-template-columns:1fr 1fr}.mapw{grid-template-columns:1fr 1fr}.side{background:rgba(61,72,49,.95)}.side nav a{white-space:nowrap}}@media(max-width:520px){.response-grid,.mapw{grid-template-columns:1fr}.plan-action{grid-column:auto}}</style></head><body><div id="bg" aria-hidden="true"></div>
+
 <div class="app">
-<aside class="side"><svg width="64" viewBox="0 0 100 90"><use href="#mo"/></svg><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
+<aside class="side"><div class="brand-mark" aria-hidden="true">RW</div><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
 <nav id="nav"><a href="#s-top" class="on">Overview</a><a href="#s-an">Complaint Analytics</a><a href="#s-bd">Board Monitoring</a><a href="#s-rp">Response Planning</a><a href="#s-ab">About</a></nav>
-<svg class="m" viewBox="0 0 100 90"><use href="#mo"/></svg></aside>
+</aside>
 <main id="s-top">
 <div class="top"><span class="pill" id="pill">Loading…</span><span id="upd" style="font-size:12px;color:var(--mut);font-weight:700"></span><button class="btn o" id="refresh">↻ Refresh live data</button><button class="btn o" id="reset">Reset</button><span class="sp"></span><span class="wx" id="wx">—</span></div>
-<div class="hello"><svg viewBox="0 0 100 90"><use href="#mo"/></svg><div class="bub"><b>Hi! I'm Pip.</b><br>Let's keep NYC pest-free together!</div></div>
+</div>
 <div class="r1">
 <div class="card brief"><h2 class="f">Today's Action Brief</h2><div class="al" id="al">Loading…</div><button class="btn a" id="take">⚡ Take Action</button></div>
 <div class="card kpi"><span>Complaints (7d)</span><b id="k1">—</b><span id="d1"></span><svg class="spark" id="sp1" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
 <div class="card kpi"><span>Complaints (28d)</span><b id="k2">—</b><span id="d2"></span><svg class="spark" id="sp2" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
 <div class="card kpi"><span>Crews proposed (shared city-wide)</span><b id="k3">—</b><span id="d3"></span><div class="bar0"><i id="pg" style="width:0"></i></div></div>
 </div>
-<section class="card" id="s-an" style="margin-bottom:12px"><h2 class="f">Complaint Analytics <span id="flt" style="font-size:12px;color:var(--mut);font-family:Nunito;font-weight:700"></span></h2>
-<div class="an"><div><h3>By descriptor</h3><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></div>
-<div><h3>Monthly pattern (average per year)</h3><div class="bars" id="mb"></div></div>
-<div><h3>By weekday (average per day)</h3><div class="bars" id="wb"></div></div></div>
-<div style="font-size:12px;color:var(--mut)">Click a slice, bar or map area: every chart recomputes from the real 246,191 records (complete days to 1 Dec 2026).</div></section>
 <div class="r2">
-<section class="card" id="s-bd"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="f">Board Monitoring</h2><select id="bsel"><option value="">All boroughs</option><option>BRONX</option><option>BROOKLYN</option><option>MANHATTAN</option><option>QUEENS</option><option>STATEN ISLAND</option></select></div>
-<div class="mapw"><svg id="map" viewBox="0 0 162 167"></svg><div><h3 style="font-size:13px;color:var(--mut)">Top 3 boards by 7-day count vs P90</h3><div id="t3"></div><div style="font-size:11px;color:var(--mut);margin-top:6px">Boundaries: NYC Community Districts (NYC Planning, simplified). Darker = closer to or above that board's P90.</div></div></div></section>
-<section class="card" id="s-rp"><h2 class="f">Response Planning</h2><div id="pb"></div>
-<div class="rg"><div><span style="font-size:12px;color:var(--mut);font-weight:800">8 monitored boards, 7 days</span><b class="f" style="display:block;font-size:26px" id="m7">—</b><svg class="spark" id="sp3" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div>
-<div><span style="font-size:12px;color:var(--mut);font-weight:800">Crew status</span><b class="f" style="display:block;font-size:20px" id="cs">—</b><div class="bar0"><i id="pg2" style="width:0"></i></div></div></div>
-<button class="btn" id="plan">View Full Plan</button></section></div>
-<section class="card" id="s-ab"><h2 class="f">Data &amp; Transparency</h2><div id="ab"></div></section>
-<p class="foot">AI can make mistakes; a person makes the final decision.<br>Weather data by <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Complaint data: NYC Open Data 311. Sheet values (sensitive sites, inspection days, notes) are fictional illustrative assumptions.</p>
+<section class="card" id="s-an"><h2 class="f">Complaint Analytics <span id="flt" style="font-size:12px;color:var(--mut);font-family:Nunito;font-weight:700"></span></h2><div class="an">
+<div><h3>By descriptor</h3><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></div>
+<div><h3>Monthly pattern (average per year)</h3><div class="bars" id="mb"></div></div><div><h3>By weekday (average per day)</h3><div class="bars" id="wb"></div></div></div>
+<div class="section-note">246,191 grouped historical records. Click a descriptor, month, weekday or borough to cross-filter the three charts. Map shading remains based on live 7-day counts.</div></section>
+<section class="card" id="s-bd"><div class="panel-title"><h2 class="f">Board Monitoring</h2><select id="bsel"><option value="">All boroughs</option><option>BRONX</option><option>BROOKLYN</option><option>MANHATTAN</option><option>QUEENS</option><option>STATEN ISLAND</option></select></div>
+<div class="mapw"><svg id="map" viewBox="0 0 400 398" role="img" aria-label="NYC community board map"></svg><div><h3 class="subhead">Top 3 boards by 7-day count vs P90</h3><div id="t3"></div><div class="map-note">59 NYC Community Boards. Darker areas indicate a higher live 7-day count relative to that board's 105-week P90 baseline. Select a board or borough to filter the historical charts.</div></div></div></section></div>
+<div class="r3"><section class="card" id="s-rp"><h2 class="f">Response Planning</h2><div class="response-grid"><div><h3 class="subhead">Priority boards</h3><div id="pb"></div></div><div><h3 class="subhead">7-day complaints · monitored boards</h3><b class="f response-number" id="m7">—</b><svg class="spark" id="sp3" viewBox="0 0 100 30" preserveAspectRatio="none"></svg></div><div><h3 class="subhead">Crew status</h3><b class="f response-status" id="cs">—</b><div class="bar0"><i id="pg2" style="width:0"></i></div></div><div class="plan-action"><button class="btn" id="plan">View Full Plan →</button></div></div></section>
+<section class="card" id="s-ab"><h2 class="f">Data &amp; Transparency</h2><div id="ab"></div></section></div><p class="foot">AI can make mistakes; a person makes the final decision.<br>Weather data by <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Complaint data: NYC Open Data 311. Operational Sheet values (sensitive sites, inspection days and notes) are illustrative assumptions, not verified field observations.</p>
 </main></div>
 <dialog id="dlg"><div style="display:flex;justify-content:space-between"><h2 class="f">Full plan · proposal only</h2><button class="btn o" onclick="dlg.close()">Close</button></div><p id="dsub" style="font-size:12px;color:var(--mut)"></p><div class="tw"><table><thead><tr><th>Rank</th><th>Board</th><th>7d</th><th>P75 / P90</th><th>Level</th><th>Crew</th><th>Why</th></tr></thead><tbody id="dtb"></tbody></table></div></dialog>
-<div id="pipw" title="Click Pip for help"><svg viewBox="0 0 100 90"><use href="#mo"/></svg></div>
-<div id="chat"><header><span>Ask Pip</span><button id="cx">×</button></header><div id="msgs"></div><div class="qs"><button>How do I use this page?</button><button>What should we do today?</button><button>Why is the top board at that level?</button></div><form id="cf"><input id="ci" placeholder="Ask about today's decision…" autocomplete="off"><button class="btn">Send</button></form></div>
 <script>
+(function(){const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let pointerX=.5,pointerY=.5;window.addEventListener("pointermove",e=>{pointerX=e.clientX/Math.max(1,innerWidth);pointerY=e.clientY/Math.max(1,innerHeight)},{passive:true});const bgHost=document.getElementById("bg"),bgCanvas=document.createElement("canvas");bgHost.appendChild(bgCanvas);const bctx=bgCanvas.getContext("2d");let bw=0,bh=0,dpr=1;function resizeBg(){dpr=Math.min(devicePixelRatio||1,2);bw=innerWidth;bh=innerHeight;bgCanvas.width=Math.round(bw*dpr);bgCanvas.height=Math.round(bh*dpr);bctx.setTransform(dpr,0,0,dpr,0,0)}resizeBg();const clouds=[{x:.24,y:.13,s:1.15,sp:.004},{x:.58,y:.09,s:.9,sp:.003},{x:.84,y:.17,s:1.25,sp:.0035}];const streetMice=[{x:.34,y:.915,dir:1,speed:.036,scale:.34,fur:"#b79779",ph:.3,pause:0},{x:.54,y:.905,dir:1,speed:.044,scale:.30,fur:"#9e8470",ph:1.9,pause:0},{x:.68,y:.922,dir:-1,speed:.032,scale:.32,fur:"#c4a384",ph:3.1,pause:0},{x:.83,y:.935,dir:-1,speed:.048,scale:.36,fur:"#cfa987",ph:4.5,pause:0}];  function roundRectPath(ctx, x, y, w, h, r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawCloud(ctx, cx, cy, scale){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    const grad = ctx.createLinearGradient(0, -28, 0, 24);
+    grad.addColorStop(0, "rgba(255, 252, 244, 0.92)");
+    grad.addColorStop(1, "rgba(255, 224, 188, 0.55)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(-34, 6, 22, 0, Math.PI*2);
+    ctx.arc(-8, -6, 30, 0, Math.PI*2);
+    ctx.arc(24, -2, 25, 0, Math.PI*2);
+    ctx.arc(46, 10, 18, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStreetMouse(ctx, m, t){
+    const px = m.x * bw;
+    const py = m.y * bh;
+    const moving = m.pause <= 0;
+    const cycle = t * 14 + m.ph;
+    const bob = moving ? Math.abs(Math.sin(cycle)) * 2.5 : 0;
+
+    ctx.save();
+    ctx.translate(px, py - bob);
+    ctx.scale(m.dir * m.scale, m.scale);
+
+    ctx.fillStyle = "rgba(38, 28, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(0, 12 + bob, 22, 5.5, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#e8989c";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-14, 4);
+    const wag = Math.sin(cycle * 0.6) * 5;
+    ctx.bezierCurveTo(-30, 6, -42, -6 + wag, -48, -14 + wag);
+    ctx.stroke();
+
+    ctx.fillStyle = "#eca1a4";
+    const step1 = moving ? Math.sin(cycle) * 4 : 0;
+    const step2 = moving ? -Math.sin(cycle) * 4 : 0;
+    ctx.beginPath();
+    ctx.ellipse(-7 + step1, 10, 5.5, 2.8, 0, 0, Math.PI*2);
+    ctx.ellipse(8 + step2, 10, 5.5, 2.8, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    const bodyGrad = ctx.createRadialGradient(-2, -4, 3, 0, 0, 20);
+    bodyGrad.addColorStop(0, "#f5e3cf");
+    bodyGrad.addColorStop(0.55, m.fur);
+    bodyGrad.addColorStop(1, "#7c624d");
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(-2, 1, 16, 11.5, -0.08, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#faeee0";
+    ctx.beginPath();
+    ctx.ellipse(1, 5, 11, 5.5, 0, 0, Math.PI);
+    ctx.fill();
+
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(14, -3, 11, 8.5, 0.12, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = m.fur;
+    ctx.beginPath();
+    ctx.arc(11, -11, 7.2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#f4a7b2";
+    ctx.beginPath();
+    ctx.arc(11.5, -11, 4.6, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#1b1c24";
+    ctx.beginPath();
+    ctx.arc(18, -4.5, 2.6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(18.8, -5.3, 1.0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "#e67c8e";
+    ctx.beginPath();
+    ctx.arc(24.5, -2.5, 2.3, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function renderStreetBackdrop(t, dt){
+    const parX = (pointerX - 0.5) * -16;
+    const horizonY = bh * 0.74;
+
+    const sky = bctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, "#5e9fd1");
+    sky.addColorStop(0.42, "#9ec8dc");
+    sky.addColorStop(0.78, "#f7d4a4");
+    sky.addColorStop(1, "#ffdfa8");
+    bctx.fillStyle = sky;
+    bctx.fillRect(0, 0, bw, bh);
+
+    const sunX = bw * 0.56 + parX * 0.25;
+    const sunY = bh * 0.34;
+    const sunGlow = bctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, bw * 0.42);
+    sunGlow.addColorStop(0, "rgba(255, 250, 224, 0.95)");
+    sunGlow.addColorStop(0.25, "rgba(255, 226, 165, 0.55)");
+    sunGlow.addColorStop(1, "rgba(255, 210, 150, 0)");
+    bctx.fillStyle = sunGlow;
+    bctx.fillRect(0, 0, bw, bh);
+
+    clouds.forEach(c => {
+      if(!reduced) c.x = (c.x + c.sp * dt) % 1.15;
+      drawCloud(bctx, (c.x - 0.08) * bw + parX * 0.3, c.y * bh, c.s);
+    });
+
+    // NYC Skyline & Empire State Silhouette
+    bctx.save();
+    bctx.translate(parX * 0.25, 0);
+    const towers = [
+      {x:0.32,w:0.06,h:0.24},{x:0.39,w:0.05,h:0.31},{x:0.46,w:0.045,h:0.42,spire:true},
+      {x:0.53,w:0.06,h:0.28},{x:0.61,w:0.07,h:0.34},{x:0.69,w:0.06,h:0.26}
+    ];
+    towers.forEach(tw => {
+      const tx = tw.x * bw, twW = tw.w * bw, twH = tw.h * bh;
+      bctx.fillStyle = "rgba(128, 134, 156, 0.45)";
+      bctx.fillRect(tx, horizonY - twH, twW, twH);
+      if(tw.spire){
+        bctx.fillRect(tx + twW*0.32, horizonY - twH - 22, twW*0.36, 22);
+        bctx.fillRect(tx + twW*0.47, horizonY - twH - 54, twW*0.06, 32);
+      }
+    });
+    bctx.restore();
+
+    // Cobblestone Street
+    const roadGrad = bctx.createLinearGradient(0, horizonY - 10, 0, bh);
+    roadGrad.addColorStop(0, "#d8b48e");
+    roadGrad.addColorStop(0.35, "#9c8774");
+    roadGrad.addColorStop(1, "#6b5d52");
+    bctx.fillStyle = roadGrad;
+    bctx.fillRect(0, horizonY - 6, bw, bh - horizonY + 6);
+
+    const rows = 13;
+    for(let r = 0; r < rows; r++){
+      const p0 = r / rows;
+      const p1 = (r + 1) / rows;
+      const y0 = horizonY + Math.pow(p0, 1.45) * (bh - horizonY);
+      const y1 = horizonY + Math.pow(p1, 1.45) * (bh - horizonY);
+      const rowH = Math.max(3, y1 - y0 - 2);
+      const cols = Math.max(10, Math.round(28 - p0 * 14));
+      const colW = bw / cols;
+      for(let c = -1; c <= cols; c++){
+        const offset = (r % 2) * (colW * 0.5);
+        const sx = c * colW + offset + parX * (0.2 + p0 * 0.8);
+        const shade = ((r * 7 + c * 13) % 5);
+        const stoneColors = [
+          "rgba(128,112,98,0.48)",
+          "rgba(154,136,118,0.42)",
+          "rgba(104,92,82,0.52)",
+          "rgba(176,154,130,0.38)",
+          "rgba(116,102,90,0.46)"
+        ];
+        bctx.fillStyle = stoneColors[shade];
+        roundRectPath(bctx, sx + 1.5, y0 + 1, colW - 3, rowH, 4);
+        bctx.fill();
+      }
+    }
+
+    // Left NYC Café Brownstone & Striped Awning
+    bctx.save();
+    bctx.translate(parX * 0.85, 0);
+    const leftW = Math.max(220, bw * 0.25);
+    const bldgGrad = bctx.createLinearGradient(0, 0, leftW, 0);
+    bldgGrad.addColorStop(0, "#9b5642");
+    bldgGrad.addColorStop(0.75, "#bc6e52");
+    bldgGrad.addColorStop(1, "#874836");
+    bctx.fillStyle = bldgGrad;
+    bctx.fillRect(-20, bh * 0.04, leftW + 20, bh * 0.78);
+
+    const awnY = bh * 0.47;
+    const awnW = leftW + 18;
+    bctx.fillStyle = "#2d4c3e";
+    roundRectPath(bctx, 16, awnY - 26, awnW - 24, 24, 5);
+    bctx.fill();
+    bctx.fillStyle = "#f9e3a8";
+    bctx.font = "800 14px Manrope, sans-serif";
+    bctx.fillText("CAFÉ · BISTRO", 34, awnY - 10);
+
+    const stripes = 9;
+    const sw = awnW / stripes;
+    for(let s = 0; s < stripes; s++){
+      bctx.fillStyle = s % 2 === 0 ? "#c85244" : "#f7ebd6";
+      bctx.beginPath();
+      bctx.moveTo(s * sw, awnY);
+      bctx.lineTo((s + 1) * sw, awnY);
+      bctx.lineTo((s + 1) * sw + 10, awnY + 36);
+      bctx.lineTo(s * sw + 10, awnY + 36);
+      bctx.closePath();
+      bctx.fill();
+      bctx.beginPath();
+      bctx.arc(s * sw + 10 + sw/2, awnY + 36, sw/2, 0, Math.PI);
+      bctx.fill();
+    }
+
+    const cafeGlow = bctx.createLinearGradient(0, awnY + 36, 0, bh * 0.76);
+    cafeGlow.addColorStop(0, "#ffdf94");
+    cafeGlow.addColorStop(1, "#e89848");
+    bctx.fillStyle = cafeGlow;
+    roundRectPath(bctx, 24, awnY + 42, leftW - 32, bh * 0.27, 8);
+    bctx.fill();
+    bctx.restore();
+
+    // Right Vintage Streetlamp
+    bctx.save();
+    bctx.translate(parX * 0.55, 0);
+    const lampX = bw * 0.93;
+    bctx.fillStyle = "#2b3834";
+    bctx.fillRect(lampX - 4, bh * 0.36, 8, bh * 0.48);
+    const lampGlow = bctx.createRadialGradient(lampX, bh * 0.34, 4, lampX, bh * 0.34, 56);
+    lampGlow.addColorStop(0, "rgba(255, 244, 190, 0.95)");
+    lampGlow.addColorStop(0.5, "rgba(255, 200, 110, 0.45)");
+    lampGlow.addColorStop(1, "rgba(255, 190, 90, 0)");
+    bctx.fillStyle = lampGlow;
+    bctx.beginPath();
+    bctx.arc(lampX, bh * 0.34, 56, 0, Math.PI*2);
+    bctx.fill();
+    bctx.restore();
+
+    streetMice.forEach(m => {
+      if(!reduced){
+        if(m.pause > 0){
+          m.pause -= dt;
+        }else{
+          m.x += m.dir * m.speed * dt;
+          if(m.x > 0.88){ m.dir = -1; m.pause = 0.7; }
+          if(m.x < 0.28){ m.dir = 1; m.pause = 0.7; }
+        }
+      }
+      drawStreetMouse(bctx, m, t);
+    });
+  }
+
+let last=performance.now(),t=0;function frame(now){if(document.hidden){last=now;requestAnimationFrame(frame);return}const dt=Math.min((now-last)/1000,.05);last=now;t+=dt;renderStreetBackdrop(t,dt);requestAnimationFrame(frame)}window.addEventListener("resize",resizeBg);requestAnimationFrame(frame)})();
 const C={sheet:"https://docs.google.com/spreadsheets/d/1jcUzpt6EVUOgTTC_STo5TMH3hkPNvu2sPUFreYFb4M4/gviz/tq?tqx=out:csv&gid=76265041", /* replace with your Publish-to-web CSV link if this one is blocked */
 api:"https://data.cityofnewyork.us/resource/erm2-nwe9.json",
 wx:"https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.006&daily=temperature_2m_max&forecast_days=1&timezone=America%2FNew_York",
-worker:"https://misty-dream-be18.tutran10032003.workers.dev/"};
+worker:""};
 const $=i=>document.getElementById(i),MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],COL=["#5f8f55","#e3a94b","#7ab0c4","#c9695c","#b9a0d6"],LV=["Watch","Medium","High"];
 const S={f:{d:null,b:null,m:null,w:null},sel:null,dec:null,cnt:null,base:null,tot:null,meta:{},errs:[]};
 const txt=async u=>{let e;for(let i=0;i<3;i++){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw Error(u.split("?")[0].split("/").pop()+" HTTP "+r.status);return await r.text()}catch(x){e=x;await new Promise(r=>setTimeout(r,700*(i+1)))}}throw e};
@@ -166,7 +411,7 @@ function drawDecision(){const e=S.errs||[],D=S.dec,now=new Date().toLocaleString
   $("pb").innerHTML=D.rows.slice(0,3).map((r,i)=>`<div class="pr"><span class="n">${i+1}</span><b>${r.id}</b><span class="lv ${LV[r.lv]}">${LV[r.lv]}${r.crew?" · crew":""}</span></div>`).join("");
   $("m7").textContent=fmt(D.rows.reduce((s,r)=>s+r.c,0));spark($("sp3"),Array.from({length:28},(_,i)=>D.rows.reduce((s,r)=>s+(S.cnt[r.id]?S.cnt[r.id][28+i]:0),0)))}
  else{$("k3").textContent="—";$("d3").textContent="";$("pb").textContent="No live decision available.";$("cs").textContent="—";$("m7").textContent="—"}
- $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?`7 complete days to ${S.meta.end} (latest record ${S.meta.last.slice(0,16).replace("T"," ")})`:"—"],["Weather",S.T!=null?`Open-Meteo forecast max ${S.wxDate}: ${S.T}°C`:"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Charts","246,191 records, 1 Jan 2020 to 1 Dec 2026 (static snapshot)"],["Sheet","Fictional illustrative values, 8 boards"]].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
+ $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?`7 complete days to ${S.meta.end} (latest record ${S.meta.last.slice(0,16).replace("T"," ")})`:"—"],["Weather",S.T!=null?`Open-Meteo forecast max ${S.wxDate}: ${S.T}°C`:"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]].map(x=>`<div class="row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}
 function draw(){drawCharts();drawMap();drawDecision()}
 /* ---------- interaction ---------- */
 document.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(!t)return;const k=t.dataset.k,v=+t.dataset.i;S.f[k]=S.f[k]===v?null:v;draw()});
@@ -177,16 +422,6 @@ const dlg=$("dlg");
 $("plan").onclick=$("take").onclick=()=>{const D=S.dec;$("dsub").textContent=D?`Shared crews: ${D.crews} city-wide. Proposal only; the Head of Pest Control Operations decides.`:"Live data unavailable: no allocation is shown.";
  $("dtb").innerHTML=D?D.rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${r.id}</b></td><td>${r.c}</td><td>${r.p75} / ${r.p90}</td><td><span class="lv ${LV[r.lv]}" style="margin:0">${LV[r.lv]}</span></td><td>${r.crew?"✓ "+r.need:"—"}</td><td>${r.why}</td></tr>`).join(""):"";dlg.showModal()};
 document.querySelectorAll("#nav a").forEach(a=>a.onclick=()=>{document.querySelectorAll("#nav a").forEach(x=>x.classList.toggle("on",x===a))});
-/* ---------- Pip ---------- */
-const add=(t,c)=>{const d=document.createElement("div");d.className="mg "+c;d.textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e9;return d};
-const openChat=()=>$("chat").classList.add("open");$("pipw").onclick=openChat;$("cx").onclick=()=>$("chat").classList.remove("open");
-const SYS="You are Pip, a friendly mouse guide inside Rodent Watch, a decision-support tool for the Head of Pest Control Operations in New York City. Use ONLY the numbers in CONTEXT; never invent figures. There are 3 shared city-wide crews, not per board. You explain; a person decides, and you never claim crews were dispatched. If asked something outside this data (individual staff, health risk, other cities, forecasts of future complaints), say it is out of scope. Page guide: click a donut slice, a bar or a map area to filter the other charts; Reset clears filters; Take Action or View Full Plan opens the plan table; Refresh reloads live data. Answer in the user's language, in under 120 words.";
-async function ask(q){add(q,"u");const w=add("Thinking…","p");const D=S.dec,ctx={latest311Record:S.meta.last,window7dEnds:S.meta.end,forecastMaxC:S.T,errors:S.errs,crews:D&&D.crews,proposed:D&&D.used,boards:D&&D.rows.map(r=>({board:r.id,c7:r.c,p75:r.p75,p90:r.p90,base:LV[r.base],final:LV[r.lv],crew:r.crew,note:r.note,why:r.why})),filters:S.f};
- try{const r=await fetch(C.worker,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:"CONTEXT: "+JSON.stringify(ctx)+"\nQUESTION: "+q}]}],generationConfig:{maxOutputTokens:500,temperature:.3}})});
-  const j=await r.json();if(!r.ok)throw Error(j.error&&j.error.message||r.status);w.textContent=j.candidates[0].content.parts.map(p=>p.text).join("")}catch(e){w.textContent="I could not reach my AI brain ("+e.message+"). The dashboard numbers still work."}}
-$("cf").onsubmit=e=>{e.preventDefault();const v=$("ci").value.trim();if(v){$("ci").value="";ask(v)}};
-document.querySelectorAll(".qs button").forEach(b=>b.onclick=()=>ask(b.textContent));
-add("Hi! I'm Pip. Click a slice, a bar or a map area and the other charts follow. Ask me anything about today's decision.","p");openChat();
 /* ---------- boot ---------- */
 (async()=>{
  fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
