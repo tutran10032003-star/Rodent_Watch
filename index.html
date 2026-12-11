@@ -583,7 +583,7 @@ $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smo
  fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
  try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();drawCategoryCards();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
  live().catch(e=>{S.errs=[(e&&e.message)||"Live data could not be loaded"];drawDecision()});showPage("overview");
-window.RodentWatchApp={C,S,LV,$,setBars(fn){bars=fn},wrapDraw(hook){const original=draw;draw=function(){original();hook()}},wrapShowPage(hook){const original=showPage;showPage=function(name){original(name);hook(name)}},showPage};
+window.RodentWatchApp={C,S,LV,$,setBars(fn){bars=fn},wrapDraw(hook){const original=draw;draw=function(){original();hook()}},wrapShowPage(hook){const original=showPage;showPage=function(name){original(name);hook(name)}},showPage(name){showPage(name)}};
 })();
 </script>
 <div class="tour-backdrop" id="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
