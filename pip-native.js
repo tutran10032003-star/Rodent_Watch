@@ -68,7 +68,7 @@
       if(d.textContent.trim()==="Signs of")d.textContent="Signs of Rodents";
     });
   }
-  APP.wrapDraw(polish);
+  APP.wrapDraw(()=>{polish();scheduleFit()});
   APP.wrapShowPage(()=>{polish();scheduleFit()});
 
   /* Guided tour across the existing main pages. */
