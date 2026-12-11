@@ -119,16 +119,17 @@ td{font-size:12px}
 @media(max-width:1250px){.app{grid-template-columns:178px minmax(0,1fr);gap:12px;padding:12px}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.response-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.policy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static;height:auto;min-height:0;display:block;padding:12px}.side .brand-mark,.side h1,.side small{display:none}.side nav{display:flex;overflow-x:auto;gap:5px}.side nav a{white-space:nowrap}.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.board-layout{grid-template-columns:1fr}.overview-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.app{padding:8px}.top{gap:7px}.updated{width:100%;order:3}.r1,.analytics-grid,.response-kpis,.status-grid,.policy-grid{grid-template-columns:1fr}.chart-card,.chart-card:nth-child(4),.chart-card:nth-child(5){grid-column:span 1}.page-heading{align-items:flex-start;flex-direction:column}.page-heading select{width:100%}.overview-stats{grid-template-columns:repeat(3,1fr)}.overview-stats b{font-size:21px}.map-card #map{max-height:360px}.table-card input{width:100%;min-width:0}}
-</style></head><body><div id="bg" aria-hidden="true"></div>
+</style>  <link rel="stylesheet" href="pip-native.css?v=1">
+</head><body><div id="bg" aria-hidden="true"></div>
 
 <div class="app">
 <aside class="side"><div class="brand-mark" aria-hidden="true">RW</div><h1 class="f">Rodent<br>Watch</h1><small>Smarter NYC.<br>A cleaner, healthier city.</small>
-<nav id="nav"><a href="#overview" class="on" data-tab="overview">Overview</a><a href="#analytics" data-tab="analytics">Complaint Analytics</a><a href="#board" data-tab="board">Board Monitoring</a><a href="#response" data-tab="response">Response Planning</a><a href="#about" data-tab="about">About</a></nav>
+<nav id="nav"><a href="#overview" class="on" data-tab="overview">Overview</a><a href="#analytics" data-tab="analytics">Complaint Analytics</a><a href="#board" data-tab="board">Board Monitoring</a><a href="#response" data-tab="response">Response Planning</a><a href="#pip" data-tab="pip">Ask Pip</a><a href="#about" data-tab="about">About</a></nav>
 </aside>
 <main id="main-content">
 <div class="top">
   <span class="pill" id="pill">Loading…</span><span id="upd" class="updated"></span>
-  <button class="btn o" id="refresh">↻ Refresh live data</button><button class="btn o" id="reset">Reset filters</button>
+  <button class="btn o" id="refresh">↻ Refresh live data</button><button class="btn o" id="reset">Reset filters</button><button class="tour-fab" id="tour-start" type="button">✦ Take a Tour</button>
   <span class="sp"></span><span class="wx" id="wx">—</span>
 </div>
 
@@ -141,7 +142,7 @@ td{font-size:12px}
   </div>
   <div class="overview-grid">
     <section class="card"><div class="card-head"><h2 class="f">What needs attention?</h2><span class="muted" id="ov-window">Live 7-day window</span></div><div id="ov-priorities" class="overview-priorities"><p class="muted">Waiting for live data…</p></div><button class="text-link" data-go="board">Explore all 59 Community Boards →</button></section>
-    <section class="card"><div class="card-head"><h2 class="f">Historical snapshot</h2><span class="muted">2020 – 1 Dec 2026</span></div><div class="overview-stats" id="ov-stats"><div><b>246,191</b><span>grouped complaints</span></div><div><b>5</b><span>complaint descriptors</span></div><div><b>59</b><span>Community Boards</span></div></div><p class="muted small">Historical patterns are separate from live 7-day operational counts.</p><button class="text-link" data-go="analytics">Open detailed complaint analysis →</button></section>
+    <section class="card"><div class="card-head"><h2 class="f">Historical snapshot</h2><span class="muted">2020 – 1 Dec 2026</span></div><div class="overview-stats" id="ov-stats"><div><b>246,192</b><span>grouped complaints</span></div><div><b>5</b><span>complaint descriptors</span></div><div><b>59</b><span>Community Boards</span></div></div><p class="muted small">Historical patterns are separate from live 7-day operational counts.</p><button class="text-link" data-go="analytics">Open detailed complaint analysis →</button></section>
   </div>
   <section class="card data-strip"><h2 class="f">Data status</h2><div id="ov-data-status" class="status-grid"><span>NYC 311 <b>Loading</b></span><span>Weather <b>Loading</b></span><span>Historical cube <b>Loading</b></span><span>Board baseline <b>Loading</b></span></div></section>
 </section>
@@ -149,6 +150,10 @@ td{font-size:12px}
 <section class="page" id="page-analytics" data-page="analytics">
   <div class="page-heading"><div><h1 class="f">Complaint Analytics</h1><p>Explore historical complaint patterns and how they change across time, type and borough.</p></div></div>
   <div class="filter-line"><span>Active filters</span><b id="flt">All records</b><span class="muted">Select a chart segment or bar to cross-filter the other charts.</span></div>
+  <section class="category-test card" id="tour-box-cat-cards">
+    <div class="card-head"><h2 class="f">Complaint categories · live cross-filter</h2><span class="muted">Updates with chart, borough, year and map filters</span></div>
+    <div id="category-test-cards" class="category-test-grid"></div>
+  </section>
   <div class="analytics-grid">
     <section class="card chart-card"><h2 class="f">Complaints by descriptor</h2><div class="don"><svg id="dn" viewBox="0 0 100 100"></svg><div class="lg" id="lg"></div></div></section>
     <section class="card chart-card"><h2 class="f">Monthly pattern · average per year</h2><div class="bars tall" id="mb"></div></section>
@@ -156,7 +161,7 @@ td{font-size:12px}
     <section class="card chart-card"><h2 class="f">Year-over-year volume</h2><div class="bars tall" id="yb"></div></section>
     <section class="card chart-card borough-chart"><h2 class="f">Complaints by borough</h2><div id="bb"></div></section>
   </div>
-  <p class="section-note">The cube contains 246,191 grouped historical records. December 2026 is partial and excluded from monthly averages. A borough selection also filters the map's historical chart context; map shading itself remains live 7-day data.</p>
+  <p class="section-note">The cube contains 246,192 grouped historical records. One record dated 2 December 2026 is excluded from the cube; December monthly averages use complete years only. A borough selection also filters the map's historical chart context; map shading itself remains live 7-day data.</p>
 </section>
 
 <section class="page" id="page-board" data-page="board">
@@ -175,6 +180,20 @@ td{font-size:12px}
   </div>
   <section class="card table-card"><div class="card-head"><div><h2 class="f">Priority and allocation plan</h2><p class="muted small">Sorted by policy priority, baseline ratio and operational context.</p></div><span class="pill" id="rp-status">Waiting for live data</span></div><div class="tw"><table><thead><tr><th>Rank</th><th>Board</th><th>7d</th><th>P75 / P90</th><th>Priority</th><th>Crew proposal</th><th>Decision rationale</th></tr></thead><tbody id="rp-rows"><tr><td colspan="7">Waiting for live data…</td></tr></tbody></table></div><p class="section-note">Weather and operational sheet notes can adjust the policy level. Conflicting RAISE/LOWER notes require manual review. A crew proposal is not a dispatch.</p></section>
   <section class="card"><h2 class="f">How the recommendation is calculated</h2><div class="policy-grid"><div><b>1 · Baseline</b><p>Compare the current 7-day count with the board's P75 and P90 weekly thresholds from the 105-week baseline.</p></div><div><b>2 · Context</b><p>Apply the configured weather adjustment and explicit operational notes from the planning sheet.</p></div><div><b>3 · Capacity</b><p>Propose crews for eligible Medium/High boards while respecting the shared city-wide crew limit.</p></div><div><b>4 · Human review</b><p>Operations leadership reviews the evidence and decides whether to dispatch or change the proposal.</p></div></div></section>
+</section>
+
+<section class="page" id="page-pip" data-page="pip">
+  <div class="pip-shell"><section class="card pip-chat" id="tour-box-pip">
+    <header class="pip-top"><h1 class="f">Ask Pip</h1><p>Your Rodent Watch assistant. Ask about today's boards, thresholds or how to use the dashboard.</p></header>
+    <div class="pip-msgs" id="pip-msgs" aria-live="polite"></div>
+    <div class="pip-chips" id="pip-chips">
+      <button type="button">What should we do today?</button>
+      <button type="button">Why is the top board at that level?</button>
+      <button type="button">How do I use this dashboard?</button>
+      <button type="button">What does P90 mean?</button>
+    </div>
+    <form class="pip-form" id="pip-form"><input id="pip-in" placeholder="Ask Pip a question…" autocomplete="off" aria-label="Ask Pip"><button class="btn" type="submit">Send ↗</button></form>
+  </section></div>
 </section>
 
 <section class="page" id="page-about" data-page="about">
@@ -492,11 +511,21 @@ function decide(){S.dec=null;
 function agg(skip){const f=S.f,o={d:Array(S.cube.desc.length).fill(0),m:Array(12).fill(0),w:Array(7).fill(0)};
  for(const [y,m,w,d,b,n] of S.cube.rows){if(f.b&&S.cube.boro[b]!==f.b)continue;if(f.y!=null&&y!==f.y)continue;if(skip!=="d"&&f.d!=null&&d!==f.d)continue;if(skip!=="m"&&f.m!=null&&m-1!==f.m)continue;if(skip!=="w"&&f.w!=null&&w!==f.w)continue;
   o.d[d]+=n;if(!(y===2026&&m===12))o.m[m-1]+=n;o.w[w]+=n}return o}
-function bars(el,v,lab,sel,k){const mx=Math.max(...v,1);el.innerHTML=v.map((x,i)=>`<button class="bar${sel===i?" on":sel!=null?" dim":""}" data-k="${k}" data-i="${i}" title="${lab[i]}: ${x<1000?x.toFixed(1):fmt(x)}"><i style="height:${x/mx*100}%"></i>${lab[i]}</button>`).join("")}
+function bars(el,v,lab,sel,k){
+ if(!el)return;
+ const mx=Math.max(...v,1),peak=v.indexOf(Math.max(...v));
+ const label=x=>x>=1000?(x/1000).toFixed(1)+"k":String(Math.round(x));
+ el.innerHTML=v.map((x,i)=>'<button class="bar'+(sel===i?" on":sel!=null?" dim":"")+(i===peak&&sel==null?" peak":"")+'" data-k="'+k+'" data-i="'+i+'" title="'+lab[i]+': '+fmt(x)+'"><span class="col"><em>'+label(x)+'</em><i style="height:'+(x/mx*84)+'%"></i></span><span class="lab">'+lab[i]+'</span></button>').join("");
+}
+function drawCategoryCards(){
+ const el=$("category-test-cards");if(!el||!S.cube)return;
+ const vals=agg("d").d,total=vals.reduce((a,b)=>a+b,0);
+ el.innerHTML=S.cube.desc.map((name,i)=>'<button type="button" class="category-test-card '+(S.f.d===i?'on':S.f.d!=null?'dim':'')+'" data-k="d" data-i="'+i+'"><b>'+fmt(vals[i])+'</b><span>'+name+'</span><small>'+(total?(vals[i]/total*100).toFixed(1):'0.0')+'% of current filtered total · click to filter</small></button>').join("");
+}
 function drawCharts(){if(!S.cube)return;const f=S.f,D=S.cube.desc,a=agg("d");
  const T=a.d.reduce((x,y)=>x+y,0)||1;let off=0;const ord=a.d.map((v,i)=>i).sort((x,y)=>a.d[y]-a.d[x]);
  $("dn").innerHTML='<g transform="rotate(-90 50 50)" fill="none" stroke-width="16">'+ord.map(i=>{const l=a.d[i]/T*251.3,s='<circle data-k="d" data-i="'+i+'" cx="50" cy="50" r="40" stroke="'+COL[i]+'" stroke-dasharray="'+l+' '+(251.3-l)+'" stroke-dashoffset="'+(-off)+'" opacity="'+(f.d==null||f.d===i?1:.25)+'"><title>'+D[i]+': '+fmt(a.d[i])+'</title></circle>';off+=l;return s}).join("")+'</g><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#2f4a35">'+fmt(T)+'</text><text x="50" y="60" text-anchor="middle" font-size="6" fill="#6d7a68">complaints</text>';
- $("lg").innerHTML=ord.map(i=>'<div><i style="background:'+COL[i]+'"></i>'+D[i].replace(" Rodents","")+' '+(a.d[i]/T*100).toFixed(1)+'%</div>').join("");
+ $("lg").innerHTML=ord.map(i=>'<div><i style="background:'+COL[i]+'"></i>'+D[i]+' '+(a.d[i]/T*100).toFixed(1)+'%</div>').join("");
  bars($("mb"),agg("m").m.map((v,i)=>v/(i===11?6:7)),MON,f.m,"m");bars($("wb"),agg("w").w.map((v,i)=>v/S.cube.dowdays[i]),DOW,f.w,"w");
  const years=[...new Set(S.cube.rows.map(r=>r[0]))].sort((a,b)=>a-b);
  const yv=years.map(y=>S.cube.rows.reduce((s,r)=>s+(r[0]===y&&(!f.b||S.cube.boro[r[4]]===f.b)&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)?r[5]:0),0));
@@ -534,9 +563,9 @@ function drawDecision(){const e=S.errs||[],D=S.dec,now=new Date().toLocaleString
  $("ov-data-status").innerHTML=[["NYC 311",S.tot?"Live":"Unavailable"],["Weather",S.T!=null?S.T+"°C":"Unavailable"],["Historical cube",S.cube?"Loaded":"Unavailable"],["Board baseline",S.base?Object.keys(S.base).length+" boards":"Unavailable"]].map(x=>'<span>'+x[0]+'<b>'+x[1]+'</b></span>').join("");
  $("ab").innerHTML=[["NYC 311 rodent complaints",S.tot?"Live · NYC Open Data (erm2-nwe9)":"Unavailable"],["Window",S.meta.end?("7 complete days to "+S.meta.end+" (latest record "+S.meta.last.slice(0,16).replace("T"," ")+")"):"—"],["Weather",S.T!=null?("Open-Meteo forecast max "+S.wxDate+": "+S.T+"°C"):"Unavailable"],["Thresholds","P75/P90 of weekly counts, 105 weeks (1 Dec 2024 to 29 Nov 2026)"],["Historical cube","246,191 grouped records · 2020–1 Dec 2026"],["Cube source count","246,192 (one-record difference from grouped total; unresolved)"],["Board map","59 NYC Community Boards · NYC Planning simplified boundaries"],["Operational Sheet","Illustrative planning inputs for 8 monitored boards"]].map(x=>'<div class="row"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join("");
 }
-function draw(){drawCharts();drawMap();drawDecision()}
+function draw(){drawCharts();drawMap();drawDecision();drawCategoryCards()}
 /* ---------- tab navigation and interactions ---------- */
-function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===name));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===name));if(name==="board")drawMap();window.scrollTo({top:0,behavior:"instant"})}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===name));document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.tab===name));document.body.classList.toggle("pip-lock",name==="pip");if(name==="board")drawMap();window.scrollTo({top:0,behavior:"instant"})}
 document.querySelectorAll("#nav a[data-tab]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showPage(a.dataset.tab)}));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-borough]");if(b){S.f.b=S.f.b===b.dataset.borough?null:b.dataset.borough;S.sel=null;$("bsel").value=S.f.b||"";draw()}});
@@ -552,7 +581,13 @@ $("plan").onclick=()=>{const t=$("rp-rows");if(t)t.scrollIntoView({behavior:"smo
 /* ---------- boot ---------- */
 (async()=>{
  fetch("board_map.json").then(r=>r.json()).then(m=>{S.map=m;$("map").setAttribute("viewBox",`0 0 ${m.w} ${m.h}`);$("map").innerHTML=Object.entries(m.paths).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${b}</title></path>`).join("");drawMap()}).catch(()=>{$("map").outerHTML='<p style="color:var(--mut)">Map file board_map.json not found.</p>'});
- try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
+ try{S.cube=JSON.parse(await txt("dash_cube.json"));drawCharts();drawCategoryCards();$("ov-stats").innerHTML="<div><b>"+fmt(S.cube.total||S.cube.rows.reduce((a,r)=>a+r[5],0))+"</b><span>grouped complaints</span></div><div><b>"+S.cube.desc.length+"</b><span>complaint descriptors</span></div><div><b>"+Object.keys(S.map?.paths||{}).length+"</b><span>Community Boards</span></div>"}catch(e){$("flt").textContent="Historical chart data unavailable";$("ov-stats").innerHTML="<div><b>Unavailable</b><span>historical cube</span></div>"}
  live().catch(e=>{S.errs=[(e&&e.message)||"Live data could not be loaded"];drawDecision()});showPage("overview");
+window.RodentWatchApp={C,S,LV,$,setBars(fn){bars=fn},wrapDraw(hook){const original=draw;draw=function(){original();hook()}},wrapShowPage(hook){const original=showPage;showPage=function(name){original(name);hook(name)}},showPage};
 })();
-</script></body></html>
+</script>
+<div class="tour-backdrop" id="tour-modal" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
+  <section class="tour-card"><div class="tour-kicker" id="tour-step">Dashboard guide</div><h2 id="tour-title">Welcome to Rodent Watch</h2><p id="tour-copy">Take a quick look around the dashboard.</p><div class="tour-actions"><button type="button" class="btn o" id="tour-prev">Back</button><span class="tour-progress" id="tour-progress">1 / 5</span><button type="button" class="btn o" id="tour-close">Close</button><button type="button" class="btn a" id="tour-next">Next →</button></div></section>
+</div>
+<script src="pip-native.js?v=1"></script>
+</body></html>
