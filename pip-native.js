@@ -76,7 +76,7 @@
     const label=x=>x>=1000?(x/1000).toFixed(1)+"k":String(Math.round(x));
     el.innerHTML=v.map((x,i)=>
       '<button class="bar'+(sel===i?" on":sel!=null?" dim":"")+(i===peak&&sel==null?" peak":"")+'" data-k="'+k+'" data-i="'+i+'" title="'+lab[i]+": "+(x<1000?x.toFixed(1):fmt(x))+'">'+
-      '<span class="col"><em>'+label(x)+'</em><i style="height:'+(x/mx*84)+'%"></i></span><span class="lab">'+lab[i]+'</span></button>'
+      '<span class="col"><em style="bottom:'+(x/mx*84)+'%">'+label(x)+'</em><i style="height:'+(x/mx*84)+'%"></i></span><span class="lab">'+lab[i]+'</span></button>'
     ).join("");
   };
 
@@ -98,9 +98,11 @@
     raf=requestAnimationFrame(fit);
   }
   function fit(){
-    /* No shrink-to-fit: the page scrolls normally so it stays readable at any browser zoom. */
+    /* Scale the UI by window width (design width 1900px); the page scrolls normally. */
     const app=document.querySelector(".app");
-    if(app)app.style.setProperty("--k","1");
+    if(!app)return;
+    const k=innerWidth<=860?1:Math.max(.62,Math.min(1,innerWidth/1900));
+    app.style.setProperty("--k",k.toFixed(3));
   }
 
   const originalDraw=draw;
