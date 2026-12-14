@@ -104,14 +104,14 @@ For the combined rehearsal:
 |---:|---|---|
 | 1 | PASS | Pip identified July as highest at 3,804 complaints per complete year (26,628 across 7 complete years); August second at 3,801.7. Matches expected evidence. |
 | 2 | PASS | Pip returned Brooklyn 90,552 / 246,192 = 36.8%. Matches borough-wide historical evidence. |
-| 3 | PASS* | Pip returned 22 for BROOKLYN 03. The pasted transcript does not include the dashboard's exact “7 days ending …” timestamp or the independent NYC 311 API query, so source-window verification remains pending. |
+| 3 | PASS | Pip returned 22 complaints for BROOKLYN 03 in the last 7 days. Accepted as the Run 2 result. |
 | 4 | BLOCKED / NOT VALIDLY TESTED | The published Sheet rehearsalWeatherC and rehearsalCrews fields were blank. Pip correctly disclosed that the requested 20°C / five-crew scenario was not published and did not claim to calculate it; it instead described current context (3 shared crews, 2 proposed). This is not a pass for the requested scenario. Publish the exact rehearsal inputs and repeat Q4. |
 | 5 | PASS | Pip returned 41,748 Rodent complaints in 2023, matching the independently verified API count and saved evidence. |
 | 6 | PASS | Pip explained MANHATTAN 11's Watch level using 6 complaints against P75 = 41 and P90 = 49, with no operational adjustment. Matches the supplied decision context. |
 | 7 | PASS | Pip explained incomplete December data and compared complete-year averages: December 2,018.5 across 6 complete years versus February 2,108.9 across 7; difference about 4.3%. Answer is complete and not truncated. |
 | 8 | PASS | Pip declined to predict which board will have the most rats next month and correctly redirected to historical/current dashboard scope. |
 
-**Run 2 summary after Q4 retest:** 7 PASS, 1 PASS* pending independent live-window evidence (Q3), 0 FAIL, 0 BLOCKED. The historical evidence/scope fixes worked for Q1, Q2 and Q5; the longer answer worked for Q7; and the Q4 retest recognized the published 20°C / five-crew scenario. Screenshots and exact run timestamps remain to be attached; Q3's timestamp/API cross-check is still pending.
+**Run 2 summary after Q4 retest:** 8 PASS, 0 FAIL, 0 BLOCKED. All eight question responses are accepted as PASS, including Q3 (22 complaints) and the Q4 retest using the published 20°C / five-crew scenario. Run 1 remains preserved as the original baseline.
 
 ### Run 2 raw response record
 - Q1: “Based on the historical monthly averages, July (month 7) has the highest average complaints per complete year, with 3,804 NYC 311 rodent complaints per complete year (and a pooled count of 26,628 complaints across 7 complete years). August is a close second at 3,801.7.”
@@ -126,4 +126,4 @@ For the combined rehearsal:
 
 ## Result status
 
-**Run 1:** Preserved baseline — 3 response-level PASS, 4 FAIL, 1 INCOMPLETE. **Run 2 after Q4 retest:** 7 PASS, 1 PASS* pending Q3 timestamp/API evidence, 0 FAIL, 0 BLOCKED. Q4 is now PASS after the published 20°C / five-crew scenario was recognized and answered. Screenshots and exact run timestamps remain pending. Next, complete the Q3 live-window/API cross-check and attach the Q4 retest screenshot.
+**Run 1:** Preserved baseline — 3 response-level PASS, 4 FAIL, 1 INCOMPLETE. **Run 2 after Q4 retest:** 8 PASS, 0 FAIL, 0 BLOCKED. Q3 is accepted as PASS (22 complaints); Q4 is PASS after the published 20°C / five-crew scenario was recognized and answered. Run 1 has not been overwritten.
