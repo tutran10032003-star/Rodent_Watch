@@ -95,3 +95,21 @@ The single authoritative eight-question test plan, expected answers, combined we
 - [!] Source-snapshot caveat: reconstructed full-window mean = 22.9048 versus committed baseline mean = 23.2. The P75/P90 match exactly; the mean discrepancy is recorded in `INSIGHT_REGISTER.md` and should be retained in any interpretation.
 - [ ] Authorised policy review of whether the operational 41/49 thresholds should change. Until approved, the operational baseline remains unchanged.
 
+
+
+## Pip repair — 14 Dec 2026
+
+### Run 1 baseline (user-provided transcript)
+- Recorded in TEST_LOG_8_questions.md; preserved as Run 1.
+- Result: 3 response-level PASS (Q3, Q6, Q8), 4 FAIL (Q1, Q2, Q4, Q5), and 1 INCOMPLETE (Q7).
+- Root causes: historical data/evidence was not passed to Pip; the out-of-scope rule rejected historical NYC questions; Q2 received only the eight-board sample; Q4 did not receive refreshed published rehearsal inputs; output cap was 500 tokens.
+- Screenshots were not attached with the pasted transcript. Q3 still needs the exact displayed 7-day ending timestamp and an independent NYC 311 query.
+
+### Source change
+- [x] Updated pip-native.js in commit 4f5a1704a15555de54ad3990f1f796456b44b034.
+- [x] Pip now loads data/evidence.json and passes annual, monthly, weekday and borough aggregates to the Worker.
+- [x] Historical NYC complaint analytics are explicitly in scope; only future predictions and non-NYC data are out of scope. Missing NYC context must be described as unavailable, not out of scope.
+- [x] Pip refreshes live NYC 311, forecast and the published Google Sheet before each question.
+- [x] Pip receives the published rehearsal inputs and recalculated board/crew allocation.
+- [x] Increased maxOutputTokens from 500 to 900.
+- [ ] Run 2 not yet executed. Do not mark the fixes as runtime PASS until all eight questions are rerun in the deployed browser and screenshots are captured.
