@@ -1,114 +1,137 @@
-/* Native Ask Pip + responsive desktop fit + chart refinements.
-   Loaded after the main inline script. */
-(function(){
-  C.worker="https://misty-dream-be18.tutran10032003.workers.dev/";
+/* Desktop dashboard fit + native Ask Pip + chart refinements.
+   Loaded after the main inline stylesheet. */
 
-  /* 1. Native Ask Pip: chat only; no cloned mouse mascot. */
-  const page=document.getElementById("page-pip");
-  if(page){
-    page.innerHTML=
-      '<div class="pip-shell"><section class="card pip-chat" id="tour-box-pip"><header class="pip-top"><h1 class="f">Ask Pip</h1>'+
-      '<p>Your Rodent Watch assistant. Ask about today\'s boards, thresholds or how to use the dashboard.</p></header>'+
-      '<div class="pip-msgs" id="pip-msgs" aria-live="polite"></div>'+
-      '<div class="pip-chips" id="pip-chips">'+
-      '<button type="button">What should we do today?</button>'+
-      '<button type="button">Why is the top board at that level?</button>'+
-      '<button type="button">How do I use this dashboard?</button>'+
-      '<button type="button">What does P90 mean?</button></div>'+
-      '<form class="pip-form" id="pip-form"><input id="pip-in" placeholder="Ask Pip a question…" autocomplete="off" aria-label="Ask Pip">'+
-      '<button class="btn" type="submit">Send ↗</button></form></section></div>';
-
-    const msgs=$("pip-msgs");
-    const add=(t,c)=>{
-      const d=document.createElement("div");
-      d.className="pip-msg "+c;d.textContent=t;
-      msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
-    };
-    const SYS="You are Pip, a friendly mouse guide inside Rodent Watch, a decision-support dashboard for the Head of Pest Control Operations in a fictional NYC pest-control service. Use ONLY the numbers in CONTEXT and never invent figures. Complaints are NYC 311 reports, not a count of rats. There are shared city-wide crews, not crews per board. You explain; a person decides, and you never say crews were dispatched. If asked something outside this data (individual staff, health risk, other cities, predictions of future complaints) say it is out of scope. Dashboard guide: Overview = brief, KPIs, mini charts and map; Complaint Analytics = historical charts that filter each other when clicked; Board Monitoring = map of 59 Community Boards coloured by live 7-day count vs P90, pick an area to see the table; Response Planning = bars of the 8 monitored boards against P75 and P90 markers; Reset Data reloads live data and clears filters. Policy: level is High if the 7-day count is at or above the board's P90, Medium if at or above P75, otherwise Watch; a forecast max under 10C lowers one level; sheet notes RAISE or LOWER move one level; conflicting notes need manual review; ranking is level, then count/P90, then sensitive sites, then inspection days. Answer in the user's language in under 120 words.";
-
-    async function ask(q){
-      add(q,"u");const w=add("Thinking…","p");const D=S.dec;
-      const ctx={
-        latest311Record:S.meta&&S.meta.last,window7dEndsOn:S.meta&&S.meta.end,
-        forecastMaxC:S.T,errors:S.errs,sharedCrews:D&&D.crews,crewsProposed:D&&D.used,
-        boards:D&&D.rows.map(r=>({
-          board:r.id,count7d:r.c,p75:r.p75,p90:r.p90,
-          baseLevel:LV[r.base],finalLevel:LV[r.lv],
-          crewProposed:r.crew,note:r.note,why:r.why
-        })),
-        activeFilters:S.f
-      };
-      try{
-        const r=await fetch(C.worker,{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({
-            systemInstruction:{parts:[{text:SYS}]},
-            contents:[{role:"user",parts:[{text:"CONTEXT: "+JSON.stringify(ctx)+"\nQUESTION: "+q}]}],
-            generationConfig:{maxOutputTokens:500,temperature:.3}
-          })
-        });
-        const j=await r.json();
-        if(!r.ok)throw Error((j.error&&j.error.message)||("HTTP "+r.status));
-        const answer=j.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
-        if(!answer)throw Error("The AI returned an empty response.");
-        w.textContent=answer;
-      }catch(e){
-        w.textContent="I could not reach my AI brain ("+e.message+"). The dashboard numbers still work.";
-      }
-      msgs.scrollTop=msgs.scrollHeight;
-    }
-    $("pip-form").addEventListener("submit",e=>{
-      e.preventDefault();const v=$("pip-in").value.trim();
-      if(v){$("pip-in").value="";ask(v);}
-    });
-    document.querySelectorAll("#pip-chips button").forEach(b=>b.addEventListener("click",()=>ask(b.textContent)));
-    add("Hi! I'm Pip. Ask me about today's priorities, why a board is at its level, or how to use this dashboard.","p");
+@media (min-width:861px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+  .app{
+    zoom:var(--k,1);
+    position:relative;left:auto;top:auto;z-index:1;
+    width:100%;max-width:calc(1680px / var(--k,1));margin:0 auto;
+    min-height:calc(100dvh / var(--k,1));height:auto;
+    transform:none;
+    padding:.75rem .9rem 1.5rem;gap:.8rem;
+    grid-template-columns:clamp(11.5rem,15vw,14.5rem) minmax(0,1fr);
+    grid-template-rows:auto;
+    align-items:stretch;
+    overflow:visible;
   }
-
-  /* 2. Move the tour button into the status bar. */
-  const fab=$("tour-start"),top=document.querySelector(".top");
-  if(fab&&top)top.insertBefore(fab,top.querySelector(".sp")||null);
-
-  /* 3. Replace chart bars with readable labels and peak highlighting. */
-  bars=function(el,v,lab,sel,k){
-    if(!el)return;
-    const mx=Math.max(...v,1),peak=v.indexOf(Math.max(...v));
-    const label=x=>x>=1000?(x/1000).toFixed(1)+"k":String(Math.round(x));
-    el.innerHTML=v.map((x,i)=>
-      '<button class="bar'+(sel===i?" on":sel!=null?" dim":"")+(i===peak&&sel==null?" peak":"")+'" data-k="'+k+'" data-i="'+i+'" title="'+lab[i]+": "+(x<1000?x.toFixed(1):fmt(x))+'">'+
-      '<span class="col"><em>'+label(x)+'</em><i style="height:'+(x/mx*84)+'%"></i></span><span class="lab">'+lab[i]+'</span></button>'
-    ).join("");
-  };
-
-  function polish(){
-    document.querySelectorAll("#ov-lg .ov-lg-row span").forEach(s=>{
-      if(s.textContent==="Signs of")s.textContent="Signs of rodents";
-      if(s.textContent==="Condition Attracting")s.textContent="Condition attracting";
-    });
-    document.querySelectorAll("#lg>div").forEach(d=>{
-      const t=d.lastChild;
-      if(t&&t.nodeType===3)t.textContent=t.textContent.replace(/^Signs of(?= \d)/,"Signs of rodents");
-    });
+  .side{
+    position:sticky;top:.75rem;align-self:start;
+    height:auto;min-height:0;max-height:calc(100dvh / var(--k,1) - 1.5rem);overflow-y:auto
   }
+  #main-content{height:auto;min-height:0;overflow:visible}
+  .table-card .tw{max-height:15rem;overflow:auto}
+  .side-mascot-top{width:7.4rem;height:5.9rem}
+  .side-mascot-bottom{width:8.3rem;height:6rem;display:block}
+}
 
-  /* 4. Fit the active desktop page to the viewport; mobile keeps normal scrolling. */
-  let raf=0;
-  function schedule(){
-    cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(fit);
-  }
-  function fit(){
-    /* No shrink-to-fit: the page scrolls normally so it stays readable at any browser zoom. */
-    const app=document.querySelector(".app");
-    if(app)app.style.setProperty("--k","1");
-  }
+/* Tour button moves into the status bar. */
+.top .tour-fab{position:static;box-shadow:none;min-height:40px;padding:9px 18px;font-size:.9rem}
+body.pip-lock .top{display:none}
 
-  const originalDraw=draw;
-  draw=function(){originalDraw();polish();schedule();};
-  const originalShowPage=showPage;
-  showPage=function(n){originalShowPage(n);polish();schedule();};
-  window.addEventListener("resize",schedule);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
-  window.addEventListener("load",schedule);
-  polish();schedule();
-})();
+/* Ask Pip: chat-only workspace. */
+@media(min-width:861px){
+  body.pip-lock .app{
+    position:relative;width:100%;height:calc(100dvh / var(--k,1));min-height:0;
+    transform:none;overflow:hidden;padding:.75rem .9rem;
+    grid-template-rows:minmax(0,1fr);
+  }
+  body.pip-lock .side{height:100%;max-height:100%;overflow-y:auto}
+  body.pip-lock #main-content{height:100%;min-height:0;overflow:hidden}
+  body.pip-lock #page-pip.active{
+    display:flex;flex-direction:column;flex:1 1 auto;
+    min-height:0;height:100%
+  }
+}
+.pip-shell{display:block;flex:1 1 auto;min-height:0;height:100%}
+.pip-chat{
+  display:flex;flex-direction:column;gap:.75rem;
+  min-height:0;min-width:0;height:100%;padding:1.1rem 1.4rem
+}
+.pip-top h1{font-size:clamp(1.5rem,2.2vw,2rem)}
+.pip-top p{margin:.2rem 0 0;color:var(--mut);font-size:1.1rem}
+.pip-msgs{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:.7rem;padding:.2rem .3rem .2rem 0
+}
+.pip-msg{
+  max-width:80%;padding:.8rem 1.1rem;border-radius:1.1rem;
+  font-size:1.2rem;line-height:1.5;white-space:pre-wrap
+}
+.pip-msg.p{background:#e6f1d9;border:1px solid #cfe2bd;align-self:flex-start}
+.pip-msg.u{background:var(--btn-bg);color:#fff;align-self:flex-end}
+.pip-chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.pip-chips button{
+  font:800 1.05rem Nunito,sans-serif;padding:.55rem 1.05rem;
+  min-height:2.6rem;border-radius:99px;border:1px solid var(--ln);
+  background:#f4f9ec;color:var(--gd);cursor:pointer
+}
+.pip-chips button:hover{background:#e3efd6}
+.pip-form{display:flex;gap:.6rem}
+.pip-form input{
+  flex:1;min-width:0;font:600 1.2rem Nunito,sans-serif;
+  padding:.75rem 1.2rem;min-height:3.1rem;border:1px solid var(--ln);
+  border-radius:99px;background:#fff;color:var(--gd)
+}
+.pip-form .btn{font-size:1.1rem;padding:.7rem 1.5rem;min-height:3.1rem}
+@media(max-height:560px){.pip-chips{display:none}}
+
+/* Bar charts: value labels, subtle gridlines and a highlighted maximum. */
+.bars{
+  position:relative;align-items:stretch;gap:.3rem;border-bottom:1px solid #b9cba8;
+  padding-top:.3rem;
+  background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),rgba(95,143,85,.16) calc(25% - 1px),rgba(95,143,85,.16) 25%)
+}
+.bar{
+  justify-content:flex-start;align-items:stretch;gap:.2rem;
+  font:800 .78rem Nunito,sans-serif;color:var(--mut)
+}
+.bar .col{
+  flex:1 1 auto;min-height:5rem;display:block;position:relative;width:100%
+}
+.bar .col i{
+  position:absolute;left:0;right:0;bottom:0;
+  width:100%;display:block;background:linear-gradient(180deg,#86b574,#5f8f55);
+  border-radius:.3rem .3rem 0 0;min-height:3px;transition:height .25s
+}
+.bar em{
+  position:absolute;left:0;right:0;text-align:center;
+  font:800 .7rem Nunito,sans-serif;font-style:normal;color:var(--mut);
+  margin-bottom:.15rem;white-space:nowrap
+}
+.bar .lab{text-align:center;line-height:1;padding:.25rem 0}
+.bar.peak .col i{background:linear-gradient(180deg,#e3b45e,#c98a2d)}
+.bar.peak em{color:#8a5a14}
+.bar.dim .col i{background:#c9d9bd}
+.bar.on .col i{background:#2f6a3a}
+.bar:hover .col i{filter:brightness(1.07)}
+#ov-mb .bar em{display:none}
+#ov-mb .bar.peak em{display:block}
+@media(min-width:601px){
+  .don svg{width:10rem}
+  .bars{height:8.75rem}
+  .bars.tall{height:12.2rem}
+  .map-card #map{max-height:26rem}
+  #map-overview{height:12.8rem}
+}
+
+/* Overview analytics: three balanced panels. */
+.r2-overview>.card{display:flex;flex-direction:column}
+.mini-3{
+  flex:1 1 auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
+  align-items:stretch
+}
+.mini-box{display:flex;flex-direction:column;min-height:0}
+.mini-box .bars,.mini-box .bars.mini{flex:1 1 auto;height:auto;min-height:8.5rem}
+.ov-don-wrap{align-items:center;justify-content:flex-start;flex:1 1 auto}
+.ov-don-wrap svg{width:min(100%,8.6rem);height:auto;aspect-ratio:1}
+.ov-lg{gap:.4rem;font-size:.9rem}
+.ov-lg-row span{white-space:normal;overflow:visible}
+
+@media(max-width:860px){
+  .app{transform:none!important;position:relative!important;width:100%!important;min-height:100vh!important;height:auto!important}
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+  body.pip-lock{height:100dvh;overflow:hidden}
+  body.pip-lock .top{display:none}
+}
