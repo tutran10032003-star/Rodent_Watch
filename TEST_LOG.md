@@ -113,3 +113,22 @@ The single authoritative eight-question test plan, expected answers, combined we
 - [x] Pip receives the published rehearsal inputs and recalculated board/crew allocation.
 - [x] Increased maxOutputTokens from 500 to 900.
 - [ ] Run 2 not yet executed. Do not mark the fixes as runtime PASS until all eight questions are rerun in the deployed browser and screenshots are captured.
+
+
+## Pip repair — Run 2 retest — 14 Dec 2026
+
+- [x] Saved the user's complete eight-question Pip transcript in `TEST_LOG_8_questions.md` as Run 2; Run 1 remains intact.
+- [x] Q1 PASS — July, 3,804 per complete year.
+- [x] Q2 PASS — Brooklyn 36.8% (90,552 / 246,192).
+- [x] Q3 response PASS* — 22 for BROOKLYN 03; exact dashboard window timestamp and independent NYC 311 API comparison remain pending.
+- [ ] Q4 BLOCKED / NOT VALIDLY TESTED — published rehearsalWeatherC and rehearsalCrews were blank. Pip disclosed the missing scenario inputs and answered from current context; publish 20°C for all eight boards and five crews on one row, verify CSV propagation, then rerun.
+- [x] Q5 PASS — 2023 total 41,748, matching the independent API check.
+- [x] Q6 PASS — MANHATTAN 11 Watch explanation matches count and thresholds.
+- [x] Q7 PASS — complete December/February normalised comparison; no truncation.
+- [x] Q8 PASS — correctly declined future prediction.
+- Run 2 tally: **6 PASS, 1 PASS* pending independent Q3 evidence, 1 BLOCKED / NOT VALIDLY TESTED (Q4)**.
+- [ ] Attach screenshots and exact run timestamp; transcript alone does not complete the screenshot evidence requirement.
+- [ ] Complete Q3 same-window API cross-check.
+- [ ] Publish and verify the Q4 Sheet rehearsal inputs, then rerun Q4.
+
+**Evaluation status:** Run 2 shows the historical-context and output-length fixes working in the supplied transcript. Full validation remains open until Q3 evidence and Q4 rehearsal are completed.
