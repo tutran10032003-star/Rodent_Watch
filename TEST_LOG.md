@@ -81,7 +81,7 @@ The single authoritative eight-question test plan, expected answers, combined we
 - Estimated cost per question: **not yet calculable from repository evidence**. Record the deployed Worker model/provider and actual input/output token usage before estimating.
 - If usage data is unavailable, state that cost cannot be measured from available telemetry.
 
-**Evaluation status:** 0/8 evidenced until the eight questions have been run and supporting answers/screenshots have been saved.
+**Evaluation status:** Run 2 has been completed: 8/8 question responses PASS based on the saved user-provided transcript in TEST_LOG_8_questions.md. Run 1 remains preserved as the baseline.
 
 
 ## INS-01 sensitivity run — 7 Dec 2026
