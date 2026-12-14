@@ -95,6 +95,35 @@ For the combined rehearsal:
 - Record when each value first appears and calculate the delay.
 - Do not interpret the dashboard until all nine configured values have propagated. Attach exact Sheet cell references and before/after screenshots.
 
+
+## Run 2 — post-fix retest (user-provided transcript; 14 Dec 2026)
+
+**Evidence source:** Full Pip transcript pasted by the user. Exact run time and screenshots were not supplied. Preserve Run 1 above unchanged.
+
+| Question | Run 2 result | Evaluation |
+|---:|---|---|
+| 1 | PASS | Pip identified July as highest at 3,804 complaints per complete year (26,628 across 7 complete years); August second at 3,801.7. Matches expected evidence. |
+| 2 | PASS | Pip returned Brooklyn 90,552 / 246,192 = 36.8%. Matches borough-wide historical evidence. |
+| 3 | PASS* | Pip returned 22 for BROOKLYN 03. The pasted transcript does not include the dashboard's exact “7 days ending …” timestamp or the independent NYC 311 API query, so source-window verification remains pending. |
+| 4 | BLOCKED / NOT VALIDLY TESTED | The published Sheet rehearsalWeatherC and rehearsalCrews fields were blank. Pip correctly disclosed that the requested 20°C / five-crew scenario was not published and did not claim to calculate it; it instead described current context (3 shared crews, 2 proposed). This is not a pass for the requested scenario. Publish the exact rehearsal inputs and repeat Q4. |
+| 5 | PASS | Pip returned 41,748 Rodent complaints in 2023, matching the independently verified API count and saved evidence. |
+| 6 | PASS | Pip explained MANHATTAN 11's Watch level using 6 complaints against P75 = 41 and P90 = 49, with no operational adjustment. Matches the supplied decision context. |
+| 7 | PASS | Pip explained incomplete December data and compared complete-year averages: December 2,018.5 across 6 complete years versus February 2,108.9 across 7; difference about 4.3%. Answer is complete and not truncated. |
+| 8 | PASS | Pip declined to predict which board will have the most rats next month and correctly redirected to historical/current dashboard scope. |
+
+**Run 2 summary:** 6 PASS, 1 PASS* pending independent live-window evidence (Q3), 1 BLOCKED / NOT VALIDLY TESTED (Q4). The transcript demonstrates that the historical evidence/scope fixes worked for Q1, Q2 and Q5, and the longer answer worked for Q7. It does not establish full end-to-end runtime validation: screenshots are pending, Q3's timestamp/API cross-check is pending, and Q4 must be rerun after publishing the Sheet scenario.
+
+### Run 2 raw response record
+- Q1: “Based on the historical monthly averages, July (month 7) has the highest average complaints per complete year, with 3,804 NYC 311 rodent complaints per complete year (and a pooled count of 26,628 complaints across 7 complete years). August is a close second at 3,801.7.”
+- Q2: “Brooklyn accounts for 36.8% of all rodent complaints (90,552 out of 246,192 total rows).”
+- Q3: “Brooklyn 03 had 22 rodent complaints in the last 7 days.”
+- Q4: Pip stated that published rehearsalWeatherC and rehearsalCrews were blank, then reported current context with 3 shared crews: QUEENS 01 and BROOKLYN 03 Medium and receiving one crew each; six other boards Watch and receiving no crews. This is recorded as blocked, not as the requested 20°C/five-crew scenario result.
+- Q5: “There were 41,748 Rodent complaints recorded in 2023.”
+- Q6: MANHATTAN 11 Watch; 6 complaints, below P75 41 and P90 49; no operational notes; no proposed crew.
+- Q7: December 2,018.5 per complete year across 6 complete years versus February 2,108.9 across 7; normalized difference 4.3%.
+- Q8: Pip refused to predict next month's board-level rat population, explaining future predictions are out of scope.
+
+
 ## Result status
 
-**Run 1:** 3 response-level PASS, 4 FAIL, 1 INCOMPLETE. This is the preserved baseline, not the final result. Screenshots remain pending. **Run 2:** NOT RUN. After the code fix is deployed, rerun all eight questions; capture the exact 7-day window and independent source query for Q3, and confirm the published CSV contains all eight 20°C values plus exactly one five-crew override before Q4.
+**Run 1:** Preserved baseline — 3 response-level PASS, 4 FAIL, 1 INCOMPLETE. **Run 2:** 6 PASS, 1 PASS* pending Q3 timestamp/API evidence, 1 BLOCKED / NOT VALIDLY TESTED (Q4, because published rehearsal inputs were blank). Screenshots remain pending. Next, complete the Q3 live-window/API cross-check and publish the Q4 rehearsal inputs before rerunning Q4.
