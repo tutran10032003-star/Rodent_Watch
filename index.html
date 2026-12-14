@@ -636,6 +636,27 @@ body.pip-lock #page-pip .pip-workspace{
     height:100%!important;
   }
 }
+
+/* Prevent non-Board tabs from being clipped at the bottom.
+   Keep the sidebar fixed; allow the active content panel to reveal its full contents. */
+@media(min-width:861px){
+  #main-content{
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    scrollbar-width:thin;
+    overscroll-behavior:contain;
+  }
+  #main-content>.page.active{
+    overflow:visible!important;
+    height:auto!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+    min-height:0!important;
+  }
+  #page-board.active{
+    overflow-y:visible!important;
+  }
+}
 </style>
   <link rel="stylesheet" href="./pip-native.css?v=2">
 </head>
