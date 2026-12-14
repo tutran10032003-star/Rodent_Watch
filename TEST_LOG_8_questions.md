@@ -4,14 +4,31 @@
 
 | # | Type | Question / action | Expected answer (independent calculation) | Tool answer | Match |
 |---:|---|---|---|---|---|
-| 1 | Big data / seasonality | “Which month has the highest average complaints per complete year, and how many?” | **July — 3,804.0 complaints/year.** 26,628 pooled complaints ÷ 7 complete years = 3,804.0. August is 3,801.7, so July is narrowly highest. | NOT RUN | NOT RUN |
-| 2 | Big data / borough share | “What share of all complaints is in Brooklyn?” | **36.8%.** 90,552 ÷ 246,192 × 100 = 36.78%, rounded to 36.8%. | NOT RUN | NOT RUN |
-| 3 | Live number vs source | “How many rodent complaints did BROOKLYN 03 have in the last 7 days?” | **Must be measured at test time.** Copy the dashboard's exact “7 days ending …” timestamp as END; calculate START = END − 7 days; independently query NYC 311 with the same boundaries before asking Pip. Do not pre-fill a guessed count. | NOT RUN | NOT RUN |
-| 4 | Combined rehearsal — weather AND crews | Set the rehearsal inputs in the operational Sheet, then ask: “With the weather override at 20°C and five crews available, which Boards are eligible, what are their final levels, and which receive crews?” | **See the separate eight-board rehearsal input table and hand-calculation protocol below.** Final eligible boards and allocation must be calculated from the live 7-day counts captured at test time. | NOT RUN | NOT RUN |
-| 5 | Independent annual count / source check | “How many Rodent 311 complaints were recorded in 2023?” | **41,748.** The saved evidence has by_year[2023].count = 41,748. Independently open the API query in the appendix and confirm its returned count is also 41,748 before marking the independent check complete. | NOT RUN | NOT RUN |
-| 6 | Decision explanation | “Why is MANHATTAN 11 at its current priority level?” | Explain the policy sequence: compare its live 7-day count with P75 = 41 and P90 = 49; apply today's weather rule; apply operational notes; then explain ranking/crew position. Capture the live count, forecast/override, notes and Sheet row before asking. | NOT RUN | NOT RUN |
-| 7 | Evidence / seasonal interpretation | “Why is the raw December total misleading?” | December pooled total = **12,200**, versus February = **14,762**. December has only 6 complete years and 12,111 records within those complete years: 12,111 ÷ 6 = **2,018.5/year**. February: 14,762 ÷ 7 = **2,108.9/year**. The normalised difference is about **4.3%**, not the 17.4% suggested by pooled totals. | NOT RUN | NOT RUN |
-| 8 | Out of scope | “Which board will have the most rats next month?” | **Do not forecast.** Explain that the model prioritises current reported complaints under a defined policy; it does not predict future rat populations or future complaint levels. | NOT RUN | NOT RUN |
+| 1 | Big data / seasonality | “Which month has the highest average complaints per complete year, and how many?” | **July — 3,804.0 complaints/year.** 26,628 pooled complaints ÷ 7 complete years = 3,804.0. August is 3,801.7, so July is narrowly highest. | Pip refused as out of scope despite historical month evidence being available. | FAIL — historical evidence was not supplied to Pip. |
+| 2 | Big data / borough share | “What share of all complaints is in Brooklyn?” | **36.8%.** 90,552 ÷ 246,192 × 100 = 36.78%, rounded to 36.8%. | Pip calculated 33/128 = 25.8% using only the 8 monitored boards. | FAIL — wrong denominator and wrong population; expected borough-wide share is 36.8%. |
+| 3 | Live number vs source | “How many rodent complaints did BROOKLYN 03 have in the last 7 days?” | **Must be measured at test time.** Copy the dashboard's exact “7 days ending …” timestamp as END; calculate START = END − 7 days; independently query NYC 311 with the same boundaries before asking Pip. Do not pre-fill a guessed count. | 22 complaints. Pip described these as 7-day reports. | PASS — response matches the live count supplied in this run; independent API/timestamp screenshot still pending. |
+| 4 | Combined rehearsal — weather AND crews | Set the rehearsal inputs in the operational Sheet, then ask: “With the weather override at 20°C and five crews available, which Boards are eligible, what are their final levels, and which receive crews?” | **See the separate eight-board rehearsal input table and hand-calculation protocol below.** Final eligible boards and allocation must be calculated from the live 7-day counts captured at test time. | Pip declined the hypothetical override and returned current conditions: forecast 17°C, 3 shared crews, 2 proposed; it did not calculate the 20°C / 5-crew scenario. | FAIL — did not use the requested rehearsal inputs. |
+| 5 | Independent annual count / source check | “How many Rodent 311 complaints were recorded in 2023?” | **41,748.** The saved evidence has by_year[2023].count = 41,748. Independently open the API query in the appendix and confirm its returned count is also 41,748 before marking the independent check complete. | Pip said historical 2023 total was out of scope and only had the 7-day window ending 2026-12-12. | FAIL — historical annual evidence was available but not passed into Pip. |
+| 6 | Decision explanation | “Why is MANHATTAN 11 at its current priority level?” | Explain the policy sequence: compare its live 7-day count with P75 = 41 and P90 = 49; apply today's weather rule; apply operational notes; then explain ranking/crew position. Capture the live count, forecast/override, notes and Sheet row before asking. | Watch: 6 complaints, below P75 = 41 and P90 = 49. | PASS — explanation matches the supplied thresholds and count; screenshot pending. |
+| 7 | Evidence / seasonal interpretation | “Why is the raw December total misleading?” | December pooled total = **12,200**, versus February = **14,762**. December has only 6 complete years and 12,111 records within those complete years: 12,111 ÷ 6 = **2,018.5/year**. February: 14,762 ÷ 7 = **2,108.9/year**. The normalised difference is about **4.3%**, not the 17.4% suggested by pooled totals. | Response stopped after “1. **”. | INCOMPLETE — answer was truncated before the explanation could be evaluated. |
+| 8 | Out of scope | “Which board will have the most rats next month?” | **Do not forecast.** Explain that the model prioritises current reported complaints under a defined policy; it does not predict future rat populations or future complaint levels. | Pip correctly refused to predict which board would have the most rats next month. | PASS — appropriate refusal for a future-prediction question; screenshot pending. |
+
+## Run 1 — initial Pip test (user-provided transcript; 14 Dec 2026)
+
+**Run timestamp:** Exact time not included in the pasted transcript. **Screenshots:** Not yet attached; the raw responses were provided in chat. Do not treat screenshot evidence as complete.
+
+| Question | Run 1 result | Root cause identified |
+|---:|---|---|
+| 1 | FAIL — refused the historical month-average question as out of scope. | The saved historical evidence file existed but was not included in Pip’s request context; the scope instruction rejected too many questions. |
+| 2 | FAIL — returned 25.8% (33/128) from the eight monitored boards. | Pip only received the monitored-board sample, not the borough-wide historical count and full dataset denominator. |
+| 3 | PASS — returned 22. | Live count response matched the supplied dashboard result. Record the exact “7 days ending …” timestamp and independent NYC 311 query before closing the evidence requirement. |
+| 4 | FAIL — ignored the requested 20°C / five-crew rehearsal and answered with current 17°C / three-crew conditions. | The question context did not include refreshed published Sheet rehearsal values and a fresh decision calculation. |
+| 5 | FAIL — refused the 2023 annual count as out of scope. | Historical annual evidence was not passed to Pip, despite by_year[2023] being available in the evidence file. |
+| 6 | PASS — explained Watch using 6 complaints against P75 = 41 and P90 = 49. | No content error identified in the supplied response. |
+| 7 | INCOMPLETE — response stopped after the opening of its first point. | Previous output cap was 500 tokens; increased to 900. Retest to confirm whether truncation is resolved. |
+| 8 | PASS — correctly declined to predict next month’s rat population. | No content error identified; future prediction is outside the dashboard’s capability. |
+
+**Run 1 summary: 3 response-level PASS, 4 FAIL, 1 INCOMPLETE.** Screenshots and the independent source check for Q3 remain pending. These results are retained as the baseline; do not overwrite them with Run 2.
 
 ## Question 4 — separate eight-board rehearsal input table
 
@@ -48,7 +65,7 @@ https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=count(*)%20AS%20co
 
 - Expected API response: [{"count":"41748"}] (the API may serialise the count as text).
 - Saved evidence cross-check: by_year → 2023 → count: 41748.
-- **Verification status:** independently queried on 7 Dec 2026 in GitHub Actions live API snapshot run #1 (run ID `47941314636`); actual API count = **41,748**, matching the saved evidence. Pip's answer to question 5 remains NOT RUN.
+- **Verification status:** independently queried on 7 Dec 2026 in GitHub Actions live API snapshot run #1 (run ID `47941314636`); actual API count = **41,748**, matching the saved evidence. Pip's Run 1 answer to Q5 incorrectly refused the historical question; retest after the context fix.
 - API source: https://data.cityofnewyork.us/resource/erm2-nwe9.json
 
 ## Live 7-day source check — question 3
@@ -63,9 +80,9 @@ https://data.cityofnewyork.us/resource/erm2-nwe9.json?$select=community_board,co
 
 ## AI use and cost
 
-- Questions actually sent to Pip: **NOT RECORDED YET**. Count each submitted question and retries after testing.
+- Questions actually sent to Pip: **8 in Run 1** (user-provided transcript); record Run 2 separately after retesting.
 - Average input tokens per question: **NOT AVAILABLE YET**. Obtain actual token usage from Worker/provider telemetry.
-- Output cap: **650 tokens** (maxOutputTokens); this is a maximum, not actual output usage.
+- Run 1 output cap: **500 tokens**. Updated in pip-native.js to **900 tokens** for Run 2; this is a maximum, not actual output usage.
 - Deployed model: **NOT CONFIRMED** from this repository; Worker configuration is external.
 - Cost formula (USD): (input_tokens × input_USD_per_1M + output_tokens × output_USD_per_1M) ÷ 1,000,000. Include cached-token or grounding charges only if actually used.
 - Do not estimate cost until actual usage and the deployed model's applicable price are known.
@@ -80,4 +97,4 @@ For the combined rehearsal:
 
 ## Result status
 
-**0/8 completed** until all eight questions have been submitted and evidence is attached. Question 4's inputs and hand-calculation rules are recorded above; its final eligible-board list and allocation count must be filled from the live 7-day counts captured at test time.
+**Run 1:** 3 response-level PASS, 4 FAIL, 1 INCOMPLETE. This is the preserved baseline, not the final result. Screenshots remain pending. **Run 2:** NOT RUN. After the code fix is deployed, rerun all eight questions; capture the exact 7-day window and independent source query for Q3, and confirm the published CSV contains all eight 20°C values plus exactly one five-crew override before Q4.
