@@ -2,25 +2,21 @@
    Loaded after the main inline stylesheet. */
 
 @media (min-width:861px){
-  html,body{height:100%;overflow:hidden}
-  body{min-height:0}
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
   .app{
-    --k:1;
-    position:absolute;left:0;top:0;z-index:1;
-    width:calc(100vw / var(--k));
-    min-height:calc(100dvh / var(--k));
-    height:auto;
-    transform:scale(var(--k));transform-origin:0 0;
-    padding:.75rem .9rem;gap:.8rem;
+    --k:1!important;
+    position:relative;left:auto;top:auto;z-index:1;
+    width:100%;min-height:100dvh;height:auto;
+    transform:none;
+    padding:.75rem .9rem 1.5rem;gap:.8rem;
     grid-template-columns:clamp(11.5rem,15vw,14.5rem) minmax(0,1fr);
     grid-template-rows:auto;
     align-items:stretch;
     overflow:visible;
   }
-  .app.measuring{min-height:0}
   .side{
-    position:static;align-self:stretch;
-    height:auto;min-height:0;max-height:none;overflow:visible
+    position:sticky;top:.75rem;align-self:start;
+    height:auto;min-height:0;max-height:calc(100dvh - 1.5rem);overflow-y:auto
   }
   #main-content{height:auto;min-height:0;overflow:visible}
   .table-card .tw{max-height:15rem;overflow:auto}
