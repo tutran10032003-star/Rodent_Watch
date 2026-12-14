@@ -98,20 +98,9 @@
     raf=requestAnimationFrame(fit);
   }
   function fit(){
+    /* No shrink-to-fit: the page scrolls normally so it stays readable at any browser zoom. */
     const app=document.querySelector(".app");
-    if(!app)return;
-    if(innerWidth<=860||document.body.classList.contains("pip-lock")){
-      app.style.setProperty("--k","1");return;
-    }
-    app.classList.add("measuring");
-    let lo=.5,hi=1,best=.5;
-    for(let i=0;i<12;i++){
-      const k=(lo+hi)/2;
-      app.style.setProperty("--k",k);
-      if(app.offsetHeight*k<=innerHeight){best=k;lo=k}else hi=k;
-    }
-    app.classList.remove("measuring");
-    app.style.setProperty("--k",best.toFixed(3));
+    if(app)app.style.setProperty("--k","1");
   }
 
   const originalDraw=draw;
