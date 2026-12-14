@@ -86,16 +86,14 @@ h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;margin:0}
 .side nav,#nav{width:100%;display:grid;gap:6px;flex:none;visibility:visible;opacity:1}
 .side nav a,#nav a{
   display:flex;align-items:center;gap:10px;
-  padding:10px 14px;min-height:44px;border-radius:14px;
+  padding:10px 14px;min-height:46px;border-radius:14px;
   color:var(--gd);text-decoration:none;
-  font-weight:800;font-size:.975rem;cursor:pointer;
+  font-weight:800;font-size:1rem;cursor:pointer;
   transition:background .15s,color .15s;
 }
 .side nav a:hover{background:rgba(95,143,85,.14)}
 .side nav a.on{background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 4px 12px rgba(71,97,62,.25)}
 .side nav a .nav-ico{width:22px;flex:0 0 22px;display:inline-grid;place-items:center;font-size:1.125rem}
-.side-mascot-bottom{margin-top:auto;padding-top:12px;width:132px;height:96px;flex:none}
-@media(max-height:740px){.side-mascot-bottom{display:none}}
 
 #main-content{min-width:0;width:100%;max-width:100%;display:flex;flex-direction:column}
 
@@ -592,6 +590,52 @@ body.pip-lock #page-pip .pip-workspace{
   body.pip-lock .app{display:flex!important;flex-direction:column!important;padding:10px 12px!important}
   body.pip-lock .side{height:auto!important;max-height:none!important;flex:0 0 auto!important}
 }
+
+/* Final desktop fit: fixed sidebar and viewport-sized workspace.
+   Board Monitoring is intentionally the only vertically scrollable tab. */
+@media(min-width:861px){
+  html,body{height:100%;overflow:hidden!important}
+  .app{
+    height:100dvh!important;
+    min-height:0!important;
+    padding:14px 20px!important;
+    align-items:stretch!important;
+    overflow:hidden!important;
+  }
+  .side{
+    position:sticky!important;
+    top:14px!important;
+    height:calc(100dvh - 28px)!important;
+    min-height:0!important;
+    max-height:calc(100dvh - 28px)!important;
+    overflow:hidden!important;
+    padding:16px 14px!important;
+  }
+  .side nav,#nav{
+    flex:1 1 auto!important;
+    align-content:start!important;
+    gap:7px!important;
+  }
+  #main-content{
+    height:calc(100dvh - 28px)!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #main-content>.page.active{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  #page-board.active{
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  body.pip-lock #main-content,
+  body.pip-lock #page-pip.active{
+    height:100%!important;
+  }
+}
 </style>
   <link rel="stylesheet" href="./pip-native.css?v=2">
 </head>
@@ -714,25 +758,6 @@ body.pip-lock #page-pip .pip-workspace{
       <a href="#about" data-tab="about"><span class="nav-ico" aria-hidden="true">ⓘ</span><span>About</span></a>
     </nav>
 
-    <!-- Bottom Mascot -->
-    <svg class="side-mascot-bottom" viewBox="0 0 180 125" aria-hidden="true">
-      <ellipse cx="90" cy="96" rx="68" ry="20" fill="#b8ca9c" stroke="#5d6e4c" stroke-width="2.4"/>
-      <path d="M32 95 Q90 106 148 95" fill="none" stroke="#8ca174" stroke-width="2"/>
-      <path d="M148 84 Q166 78 162 66" fill="none" stroke="#8c7361" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="116" cy="76" rx="34" ry="21" fill="#e6dad0" stroke="#5d4c41" stroke-width="2.4"/>
-      <circle cx="52" cy="56" r="16" fill="#dfd2c3" stroke="#5d4c41" stroke-width="2.4"/><circle cx="52" cy="57" r="9.5" fill="#ebb2ab"/>
-      <ellipse cx="76" cy="72" rx="30" ry="24" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2.4"/>
-      <circle cx="96" cy="56" r="16" fill="#dfd2c3" stroke="#5d4c41" stroke-width="2.4"/><circle cx="96" cy="57" r="9.5" fill="#ebb2ab"/>
-      <path d="M74 48 C72 34 84 30 86 44 C82 48 77 49 74 48 Z" fill="#89a273" stroke="#4f6242" stroke-width="2"/>
-      <path d="M61 73 Q65 77 69 73 M83 73 Q87 77 91 73" fill="none" stroke="#5d4c41" stroke-width="2.2" stroke-linecap="round"/>
-      <ellipse cx="58" cy="79" rx="5.5" ry="3.5" fill="#ebb2ab" opacity=".75"/><ellipse cx="94" cy="79" rx="5.5" ry="3.5" fill="#ebb2ab" opacity=".75"/>
-      <ellipse cx="76" cy="77" rx="3" ry="2.2" fill="#5d4c41"/>
-      <path d="M76 79.5 Q73 83 70 81.5 M76 79.5 Q79 83 82 81.5" fill="none" stroke="#5d4c41" stroke-width="1.8" stroke-linecap="round"/>
-      <ellipse cx="66" cy="92" rx="7" ry="4.5" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2"/><ellipse cx="86" cy="92" rx="7" ry="4.5" fill="#e9ddd0" stroke="#5d4c41" stroke-width="2"/>
-      <text x="126" y="42" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#6f845c">z</text>
-      <text x="138" y="33" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#6f845c">z</text>
-      <text x="152" y="23" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#6f845c">z</text>
-    </svg>
   </aside>
 
   <main id="main-content">
