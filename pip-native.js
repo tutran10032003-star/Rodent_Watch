@@ -24,27 +24,74 @@
       d.className="pip-msg "+c;d.textContent=t;
       msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
     };
-    const SYS="You are Pip, a friendly mouse guide inside Rodent Watch, a decision-support dashboard for the Head of Pest Control Operations in a fictional NYC pest-control service. Use ONLY the numbers in CONTEXT and never invent figures. Complaints are NYC 311 reports, not a count of rats. There are shared city-wide crews, not crews per board. You explain; a person decides, and you never say crews were dispatched. If asked something outside this data (individual staff, health risk, other cities, predictions of future complaints) say it is out of scope. Dashboard guide: Overview = brief, KPIs, mini charts and map; Complaint Analytics = historical charts that filter each other when clicked; Board Monitoring = map of 59 Community Boards coloured by live 7-day count vs P90, pick an area to see the table; Response Planning = bars of the 8 monitored boards against P75 and P90 markers; Reset Data reloads live data and clears filters. Policy: level is High if the 7-day count is at or above the board's P90, Medium if at or above P75, otherwise Watch; a forecast max under 10C lowers one level; sheet notes RAISE or LOWER move one level; conflicting notes need manual review; ranking is level, then count/P90, then sensitive sites, then inspection days. Answer in the user's language in under 120 words.";
+    const SYS="You are Pip, the friendly guide for Rodent Watch, an NYC 311 rodent-complaint decision-support dashboard. Use ONLY the supplied CONTEXT; never invent figures. IMPORTANT SCOPE: Historical NYC complaint analytics, borough shares, annual totals, month/weekday patterns, and explanations of current monitored-board priorities ARE IN SCOPE whenever the relevant evidence is supplied. Do not reject them as out of scope. Only future predictions (future rat population or future complaint levels) and questions about places/data outside NYC are out of scope. If an NYC answer is not present in the supplied context, say the dashboard context does not currently contain it; do not call it out of scope. Use EVIDENCE for historical questions, not the eight monitored boards. Use LIVE BOARD DATA and PUBLISHED SHEET INPUTS for current priorities and rehearsal questions. For Brooklyn's share, use the borough-wide count divided by all dataset rows, not the monitored-board sample. For a rehearsal, use the published rehearsal_weather and rehearsal_crews values shown in CONTEXT; if they do not match the requested scenario, explain that the published Sheet has not updated and do not substitute current defaults. Complaints are NYC 311 reports, not a count of rats. Crews are shared city-wide; proposed allocations are recommendations, never dispatched crews. Explain: High if live 7-day count >= P90; Medium if >= P75; otherwise Watch; operational notes RAISE/LOWER adjust one level; conflicting notes require manual review; rank by level, count/P90, sensitive sites, then days since inspection. Explain weather only if the current policy includes a weather adjustment. Keep answers clear and under 140 words.";
 
     async function ask(q){
-      add(q,"u");const w=add("Thinking…","p");const D=S.dec;
-      const ctx={
-        latest311Record:S.meta&&S.meta.last,window7dEndsOn:S.meta&&S.meta.end,
-        forecastMaxC:S.T,errors:S.errs,sharedCrews:D&&D.crews,crewsProposed:D&&D.used,
-        boards:D&&D.rows.map(r=>({
-          board:r.id,count7d:r.c,p75:r.p75,p90:r.p90,
-          baseLevel:LV[r.base],finalLevel:LV[r.lv],
-          crewProposed:r.crew,note:r.note,why:r.why
-        })),
-        activeFilters:S.f
-      };
+      add(q,"u");const w=add("Refreshing live data…","p");
       try{
+        /* Refresh NYC 311, forecast and the published Sheet before EVERY question. */
+        await live();
+        w.textContent="Checking the latest evidence…";
+        const er=await fetch("data/evidence.json",{cache:"no-store"});
+        if(!er.ok)throw Error("Historical evidence could not be loaded (HTTP "+er.status+").");
+        const E=await er.json();
+        const D=S.dec;
+        const byMonth=(E.by_month||[]).map(x=>({
+          month:x.month,pooled:x.pooled_all_rows,
+          completeYears:x.complete_years,
+          countInCompleteYears:x.count_complete_years,
+          averagePerCompleteYear:x.avg_per_year
+        }));
+        const dec=byMonth.find(x=>x.month===12),feb=byMonth.find(x=>x.month===2);
+        const ctx={
+          evidenceSource:E.meta&&E.meta.source,
+          evidenceDateRange:{from:E.meta&&E.meta.date_min,to:E.meta&&E.meta.date_max},
+          evidenceTotalRows:E.meta&&E.meta.rows,
+          historicalAnnualCounts:E.by_year,
+          historicalMonthlyAverages:byMonth,
+          historicalWeekdayAverages:E.by_weekday,
+          historicalBoroughShares:E.by_borough,
+          decemberComparison:dec&&feb?{
+            december:{pooled:dec.pooled,completeYears:dec.completeYears,
+              countInCompleteYears:dec.countInCompleteYears,
+              averagePerCompleteYear:dec.averagePerCompleteYear},
+            february:{pooled:feb.pooled,completeYears:feb.completeYears,
+              countInCompleteYears:feb.countInCompleteYears,
+              averagePerCompleteYear:feb.averagePerCompleteYear},
+            normalizedDifferencePct:Math.round(Math.abs(dec.averagePerCompleteYear-feb.averagePerCompleteYear)/feb.averagePerCompleteYear*1000)/10
+          }:null,
+          liveWindow:{
+            latest311Record:S.meta&&S.meta.last,
+            start:S.meta&&S.meta.st,end:S.meta&&S.meta.end,
+            forecastMaxC:S.T,forecastDate:S.wxDate,
+            errors:S.errs
+          },
+          publishedSheetInputs:(S.sheet||[]).map(r=>({
+            board:r.board_id,crewsAvailable:r.crews_available,
+            crewsNeeded:r.crews_needed,sensitiveSites:r.sensitive_sites,
+            daysSinceInspection:r.last_inspection_days,notes:r.notes,
+            rehearsalWeatherC:r.rehearsal_weather,
+            rehearsalCrews:r.rehearsal_crews
+          })),
+          currentDecision:D?{
+            sharedCrews:D.crews,crewsProposed:D.used,
+            boards:D.rows.map(r=>({
+              board:r.id,count7d:r.c,p75:r.p75,p90:r.p90,
+              baseLevel:LV[r.base],finalLevel:LV[r.lv],
+              crewProposed:r.crew,crewsNeeded:r.need,
+              sensitiveSites:r.sites,daysSinceInspection:r.days,
+              note:r.note,explanation:r.why
+            }))
+          }:null,
+          activeFilters:S.f
+        };
+        w.textContent="Pip is checking your question…";
         const r=await fetch(C.worker,{
           method:"POST",headers:{"Content-Type":"application/json"},
           body:JSON.stringify({
             systemInstruction:{parts:[{text:SYS}]},
             contents:[{role:"user",parts:[{text:"CONTEXT: "+JSON.stringify(ctx)+"\nQUESTION: "+q}]}],
-            generationConfig:{maxOutputTokens:500,temperature:.3}
+            generationConfig:{maxOutputTokens:900,temperature:.2}
           })
         });
         const j=await r.json();
