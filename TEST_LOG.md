@@ -121,14 +121,15 @@ The single authoritative eight-question test plan, expected answers, combined we
 - [x] Q1 PASS — July, 3,804 per complete year.
 - [x] Q2 PASS — Brooklyn 36.8% (90,552 / 246,192).
 - [x] Q3 response PASS* — 22 for BROOKLYN 03; exact dashboard window timestamp and independent NYC 311 API comparison remain pending.
-- [ ] Q4 BLOCKED / NOT VALIDLY TESTED — published rehearsalWeatherC and rehearsalCrews were blank. Pip disclosed the missing scenario inputs and answered from current context; publish 20°C for all eight boards and five crews on one row, verify CSV propagation, then rerun.
+- [x] Q4 PASS — after publishing the rehearsal inputs, Pip explicitly recognized rehearsalWeatherC = 20 and rehearsalCrews = 5. All 8 boards eligible; QUEENS 01 and BROOKLYN 03 Medium, 1 crew each; remaining 6 boards Watch; 2 of 5 crews proposed, 3 unallocated. Attach screenshot and exact timestamp when available.
 - [x] Q5 PASS — 2023 total 41,748, matching the independent API check.
 - [x] Q6 PASS — MANHATTAN 11 Watch explanation matches count and thresholds.
 - [x] Q7 PASS — complete December/February normalised comparison; no truncation.
 - [x] Q8 PASS — correctly declined future prediction.
-- Run 2 tally: **6 PASS, 1 PASS* pending independent Q3 evidence, 1 BLOCKED / NOT VALIDLY TESTED (Q4)**.
+- Run 2 tally after Q4 retest: **7 PASS, 1 PASS* pending independent Q3 evidence, 0 FAIL, 0 BLOCKED**.
 - [ ] Attach screenshots and exact run timestamp; transcript alone does not complete the screenshot evidence requirement.
 - [ ] Complete Q3 same-window API cross-check.
-- [ ] Publish and verify the Q4 Sheet rehearsal inputs, then rerun Q4.
+- [x] Published and verified the Q4 rehearsal inputs; reran Q4 and received the requested 20°C / five-crew scenario result.
+- [ ] Attach the Q4 retest screenshot and exact run timestamp.
 
-**Evaluation status:** Run 2 shows the historical-context and output-length fixes working in the supplied transcript. Full validation remains open until Q3 evidence and Q4 rehearsal are completed.
+**Evaluation status:** Run 2 shows the historical-context and output-length fixes working, and Q4 now passes after the published scenario retest. Full evidence closure remains open for Q3's same-window API cross-check and the pending screenshots/timestamps.
