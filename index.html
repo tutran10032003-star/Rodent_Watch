@@ -1337,7 +1337,7 @@ function drawCharts(){
   const boroughs=S.cube.boro,bv=boroughs.map(b=>S.cube.rows.reduce((s,r)=>s+(b===boroughs[r[4]]&&(f.d==null||r[3]===f.d)&&(f.m==null||r[1]-1===f.m)&&(f.w==null||r[2]===f.w)&&(f.y==null||r[0]===f.y)?r[5]:0),0)),bm=Math.max(...bv,1);
   $("bb").innerHTML=boroughs.map((b,i)=>'<button class="borough-row" data-borough="'+b+'"><b>'+b+'</b><span class="borough-track"><i style="width:'+(bv[i]/bm*100)+'%"></i></span><span>'+fmt(bv[i])+'</span></button>').join("");
 
-  $("bsel").value=f.b||"";
+  $("bsel").value=f.b||($("bsel").value==="ALL"?"ALL":"");
   if($("ov-bsel"))$("ov-bsel").value=f.b||"";
 }
 
