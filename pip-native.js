@@ -24,86 +24,102 @@
       d.className="pip-msg "+c;d.textContent=t;
       msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
     };
-    const SYS="You are Pip, the friendly guide for Rodent Watch, an NYC 311 rodent-complaint decision-support dashboard. Use ONLY the supplied CONTEXT; never invent figures. IMPORTANT SCOPE: Historical NYC complaint analytics, borough shares, annual totals, month/weekday patterns, and explanations of current monitored-board priorities ARE IN SCOPE whenever the relevant evidence is supplied. Do not reject them as out of scope. Only future predictions (future rat population or future complaint levels) and questions about places/data outside NYC are out of scope. If an NYC answer is not present in the supplied context, say the dashboard context does not currently contain it; do not call it out of scope. Use EVIDENCE for historical questions, not the eight monitored boards. Use LIVE BOARD DATA and PUBLISHED SHEET INPUTS for current priorities and rehearsal questions. For Brooklyn's share, use the borough-wide count divided by all dataset rows, not the monitored-board sample. For a rehearsal, use the published rehearsal_weather and rehearsal_crews values shown in CONTEXT; if they do not match the requested scenario, explain that the published Sheet has not updated and do not substitute current defaults. Complaints are NYC 311 reports, not a count of rats. Crews are shared city-wide; proposed allocations are recommendations, never dispatched crews. Explain: High if live 7-day count >= P90; Medium if >= P75; otherwise Watch; operational notes RAISE/LOWER adjust one level; conflicting notes require manual review; rank by level, count/P90, sensitive sites, then days since inspection. Explain weather only if the current policy includes a weather adjustment. A board is eligible for a crew ONLY if its final level is High or Medium; Watch boards are never eligible and never receive a crew. When asked which boards are eligible, list only the High and Medium boards, then name the Watch boards separately. DATES: the historical evidence ends on evidenceDateRange.to (last complete day lastCompleteDay); December 2026 in the historical file is only partial up to that date. liveWindow.end is a different, later date that belongs only to the live 7-day count; never use it as the end of the historical data. Do not start with a greeting or introduce yourself; answer directly. Use plain text without markdown symbols. Keep answers clear and under 140 words.";
+    const SYS="You are Pip, a friendly mouse guide inside Rodent Watch, a decision-support dashboard for the Head of Pest Control Operations in a fictional NYC pest-control service. Use ONLY facts and numbers in CONTEXT, copy precomputed values instead of doing your own arithmetic, and never invent figures. CONTEXT.live holds the readings taken just now: NYC 311 7-day counts for the 8 monitored boards, the forecast, the Sheet inputs and the computed decision. CONTEXT.history holds the full NYC 311 rodent history from 2020 to 2 Dec 2026 for all boards. Both are in scope: questions about historical totals, months, years, weekdays, boroughs, thresholds, Sheet overrides and the decision rules are answered from CONTEXT. Never mix the two: a borough's share of ALL complaints comes from history.byBorough, not from the live 7-day counts. Complaints are NYC 311 reports, not a count of rats. Crews are shared city-wide. You explain; a person decides; never say crews were dispatched. Out of scope (say so in one sentence and say what the model does instead): predicting future complaints or rat numbers, individual staff, health diagnosis, other cities. If a needed number is not in CONTEXT, say it is not available. You cannot change inputs: an override applies only when it is set in the Sheet (rehearsal_weather, rehearsal_crews); if the user describes an override that is not in CONTEXT.live.rehearsal, say so and report what the current Sheet values produce. Policy, applied in this order: 1) level High if the 7-day count is at or above P90, Medium if at or above P75, otherwise Watch; 2) a temperature under 10C lowers one level; 3) a Sheet note starting with RAISE or LOWER moves one level, both together means manual review; 4) eligible boards are High and Medium, ranked by level, then count/P90, then sensitive sites, then days since inspection, then name; crews are allocated by crews needed from the shared pool. When explaining why a board has its level, walk through these steps with that board's numbers, including the temperature used and any note. Dashboard guide: Overview = brief, KPIs, mini charts and map; Complaint Analytics = historical charts that filter each other when clicked; Board Monitoring = map of 59 Community Boards coloured by live 7-day count vs P90, pick an area to see the table; Response Planning = bars of the 8 monitored boards against P75 and P90 markers; Reset Data reloads live data and clears filters. Start directly with the answer: no greeting and no repeated introduction. Reply in the user's language, at most 150 words, plain text without markdown symbols.";
 
+    /* Historical evidence (data/evidence.json), loaded once and summarised for Pip. */
+    const MONN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const r1=x=>Math.round(x*10)/10;
+    let evP=null;
+    const loadEv=()=>evP||(evP=fetch("data/evidence.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("evidence.json HTTP "+r.status);return r.json()}).catch(e=>{evP=null;throw e}));
+    function history(e){
+      const bm=e.by_month.map(m=>({month:MONN[m.month-1],avgPerCompleteYear:m.avg_per_year,pooledAllRows:m.pooled_all_rows,completeYears:m.complete_years,countInCompleteYears:m.count_complete_years}));
+      const top=bm.reduce((a,b)=>b.avgPerCompleteYear>a.avgPerCompleteYear?b:a);
+      const dec=bm[11],feb=bm[1];
+      const ids=(S.dec&&S.dec.rows||[]).map(r=>r.id),by=e.board_year||{years:[],rows:{}};
+      return {
+        source:"data/evidence.json built by build_evidence.py from rodent_311_full.csv (NYC 311, complaint type Rodent, downloaded 3 Dec 2026)",
+        totalRecords:e.meta.rows,firstDate:e.meta.date_min,lastDate:e.meta.date_max,lastCompleteDay:e.meta.last_complete_day,
+        partialNote:"2026 is a partial year (to 2 Dec) and December 2026 is partial; per-year averages use complete years only.",
+        byYear:e.by_year.map(y=>({year:y.year,count:y.count,partial:y.partial})),
+        byMonth:bm,
+        highestMonth:{month:top.month,avgPerCompleteYear:top.avgPerCompleteYear},
+        decemberVsFebruary:{
+          pooledDecember:dec.pooledAllRows,pooledFebruary:feb.pooledAllRows,
+          pooledDifferencePct:r1((dec.pooledAllRows/feb.pooledAllRows-1)*100),
+          decemberCountInCompleteYears:dec.countInCompleteYears,decemberCompleteYears:dec.completeYears,decemberPerCompleteYear:dec.avgPerCompleteYear,
+          februaryCompleteYears:feb.completeYears,februaryPerCompleteYear:feb.avgPerCompleteYear,
+          normalisedDifferencePct:r1(((dec.countInCompleteYears/dec.completeYears)/(feb.countInCompleteYears/feb.completeYears)-1)*100)
+        },
+        byWeekday:e.by_weekday.map(d=>({weekday:d.weekday,avgPerDay:d.avg_per_day})),
+        byBorough:e.by_borough.map(b=>({borough:b.borough,count:b.count,pctOfAllComplaints:b.pct})),
+        byDescriptor:e.by_descriptor.map(d=>({descriptor:d.descriptor,count:d.count,pct:d.pct})),
+        weather:{overallCorrelation:e.weather.corr_overall_temp_max,avgWithinMonthCorrelation:e.weather.corr_within_month_avg,below10C:e.weather.below_10C,atOrAbove10C:e.weather.at_or_above_10C,note:"descriptive, not causal"},
+        boardTotalsAllYears:e.board_total,
+        monitoredBoardsByYear:Object.fromEntries(ids.filter(i=>by.rows[i]).map(i=>[i,Object.fromEntries(by.years.map((y,k)=>[y,by.rows[i][k]]))]))
+      };
+    }
+
+    const nz=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
+    function liveCtx(){
+      const D=S.dec,sh=S.sheet||[];
+      const rw=sh.map(r=>r.rehearsal_weather).filter(nz),rc=sh.map(r=>r.rehearsal_crews).filter(nz);
+      return {
+        readAt:new Date().toISOString(),
+        latest311Record:S.meta&&S.meta.last,window7dEndsOn:S.meta&&S.meta.end,
+        forecastMaxC:S.T,forecastDate:S.wxDate,sourceErrors:S.errs,
+        rehearsal:{active:rw.length>0||rc.length>0,weatherValues:rw,crewValues:rc},
+        sharedCrewsAvailable:D&&D.crews,crewsProposed:D&&D.used,
+        boardsRankedByPolicy:D&&D.rows.map((r,i)=>{
+          const sr=sh.find(x=>x.board_id===r.id)||{},ow=nz(sr.rehearsal_weather)&&!isNaN(+sr.rehearsal_weather);
+          return {rank:i+1,board:r.id,count7d:r.c,p75:r.p75,p90:r.p90,ratioToP90:Math.round(r.ratio*100)/100,
+            baseLevel:LV[r.base],finalLevel:LV[r.lv],eligibleForCrew:r.lv>=1&&!r.man,manualReview:!!r.man,
+            crewsNeeded:r.need,crewProposed:r.crew,sensitiveSites:r.sites,daysSinceInspection:r.days,
+            note:r.note||"",temperatureUsedC:ow?+sr.rehearsal_weather:S.T,why:r.why};
+        }),
+        activeDashboardFilters:S.f
+      };
+    }
+
+    const pipLog=window.pipLog=[];
+    let busy=false;
+    async function callWorker(cfg,ctxText,q){
+      const r=await fetch(C.worker,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:"user",parts:[{text:ctxText+"\nQUESTION: "+q}]}],generationConfig:cfg})});
+      const j=await r.json().catch(()=>({}));
+      return {r,j};
+    }
     async function ask(q){
-      add(q,"u");const w=add("Refreshing live data…","p");
+      if(busy)return;busy=true;
+      add(q,"u");const w=add("Reading live data…","p");
       try{
-        /* Refresh NYC 311, forecast and the published Sheet before EVERY question. */
-        await live();
-        w.textContent="Checking the latest evidence…";
-        const er=await fetch("data/evidence.json",{cache:"no-store"});
-        if(!er.ok)throw Error("Historical evidence could not be loaded (HTTP "+er.status+").");
-        const E=await er.json();
-        const D=S.dec;
-        const byMonth=(E.by_month||[]).map(x=>({
-          month:x.month,pooled:x.pooled_all_rows,
-          completeYears:x.complete_years,
-          countInCompleteYears:x.count_complete_years,
-          averagePerCompleteYear:x.avg_per_year
-        }));
-        const dec=byMonth.find(x=>x.month===12),feb=byMonth.find(x=>x.month===2);
-        const ctx={
-          evidenceSource:E.meta&&E.meta.source,
-          evidenceDateRange:{from:E.meta&&E.meta.date_min,to:E.meta&&E.meta.date_max},
-          lastCompleteDay:E.meta&&E.meta.last_complete_day,
-          evidenceTotalRows:E.meta&&E.meta.rows,
-          historicalAnnualCounts:E.by_year,
-          historicalMonthlyAverages:byMonth,
-          historicalWeekdayAverages:E.by_weekday,
-          historicalBoroughShares:E.by_borough,
-          decemberComparison:dec&&feb?{
-            december:{pooled:dec.pooled,completeYears:dec.completeYears,
-              countInCompleteYears:dec.countInCompleteYears,
-              averagePerCompleteYear:dec.averagePerCompleteYear},
-            february:{pooled:feb.pooled,completeYears:feb.completeYears,
-              countInCompleteYears:feb.countInCompleteYears,
-              averagePerCompleteYear:feb.averagePerCompleteYear},
-            normalizedDifferencePct:Math.round(Math.abs(dec.averagePerCompleteYear-feb.averagePerCompleteYear)/feb.averagePerCompleteYear*1000)/10
-          }:null,
-          liveWindow:{
-            latest311Record:S.meta&&S.meta.last,
-            start:S.meta&&S.meta.st,end:S.meta&&S.meta.end,
-            forecastMaxC:S.T,forecastDate:S.wxDate,
-            errors:S.errs
-          },
-          publishedSheetInputs:(S.sheet||[]).map(r=>({
-            board:r.board_id,crewsAvailable:r.crews_available,
-            crewsNeeded:r.crews_needed,sensitiveSites:r.sensitive_sites,
-            daysSinceInspection:r.last_inspection_days,notes:r.notes,
-            rehearsalWeatherC:r.rehearsal_weather,
-            rehearsalCrews:r.rehearsal_crews
-          })),
-          currentDecision:D?{
-            sharedCrews:D.crews,crewsProposed:D.used,
-            boards:D.rows.map(r=>({
-              board:r.id,count7d:r.c,p75:r.p75,p90:r.p90,
-              baseLevel:LV[r.base],finalLevel:LV[r.lv],
-              crewProposed:r.crew,crewsNeeded:r.need,
-              sensitiveSites:r.sites,daysSinceInspection:r.days,
-              note:r.note,explanation:r.why
-            }))
-          }:null,
-          activeFilters:S.f
-        };
-        w.textContent="Pip is checking your question…";
-        const r=await fetch(C.worker,{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({
-            systemInstruction:{parts:[{text:SYS}]},
-            contents:[{role:"user",parts:[{text:"CONTEXT: "+JSON.stringify(ctx)+"\nQUESTION: "+q}]}],
-            generationConfig:{maxOutputTokens:900,temperature:.2}
-          })
-        });
-        const j=await r.json();
+        /* Read the live sources again for every question, so the answer uses what is true now. */
+        try{await live();}catch(e){}
+        w.textContent="Thinking…";
+        let hist,histErr=null;
+        try{hist=history(await loadEv());}catch(e){histErr=e.message}
+        const ctx={live:liveCtx(),history:hist,historyError:histErr};
+        const ctxText="CONTEXT: "+JSON.stringify(ctx);
+        const base={maxOutputTokens:1000,temperature:.2};
+        let {r,j}=await callWorker({...base,thinkingConfig:{thinkingBudget:0}},ctxText,q);
+        if(r.status===400)({r,j}=await callWorker(base,ctxText,q));   /* model without thinkingConfig */
         if(!r.ok)throw Error((j.error&&j.error.message)||("HTTP "+r.status));
-        const answer=j.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("");
+        const cand=j.candidates&&j.candidates[0];
+        let answer=((cand&&cand.content&&cand.content.parts)||[]).map(p=>p.text||"").join("").replace(/\*\*/g,"").trim();
         if(!answer)throw Error("The AI returned an empty response.");
-        w.textContent=answer.replace(/\*\*(.+?)\*\*/g,"$1").replace(/`/g,"").replace(/^\s*\*\s+/gm,"• ").trim();
+        const cut=cand&&cand.finishReason==="MAX_TOKENS";
+        w.textContent=answer+(cut?" …(cut off, please ask again)":"");
+        const u=j.usageMetadata||{};
+        pipLog.push({time:ctx.live.readAt,question:q,model:j.modelVersion,inputTokens:u.promptTokenCount,outputTokens:u.candidatesTokenCount,thinkingTokens:u.thoughtsTokenCount,finish:cand&&cand.finishReason,live311End:ctx.live.window7dEndsOn});
+        if(u.promptTokenCount!==undefined){
+          const sm=document.createElement("div");
+          sm.style.cssText="margin-top:.45rem;font-size:.72rem;opacity:.6";
+          sm.textContent="Live data read at "+ctx.live.readAt.slice(11,19)+" UTC · "+(j.modelVersion||"model n/a")+" · tokens in "+u.promptTokenCount+" / out "+(u.candidatesTokenCount||0)+" · question "+pipLog.length;
+          w.appendChild(sm);
+        }
       }catch(e){
         w.textContent="I could not reach my AI brain ("+e.message+"). The dashboard numbers still work.";
       }
-      msgs.scrollTop=msgs.scrollHeight;
+      busy=false;msgs.scrollTop=msgs.scrollHeight;
     }
     $("pip-form").addEventListener("submit",e=>{
       e.preventDefault();const v=$("pip-in").value.trim();
